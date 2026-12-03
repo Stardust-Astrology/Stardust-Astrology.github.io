@@ -47,7 +47,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Public read-only endpoint for published public Musings (excludes Private Entry)
+    // Public read-only endpoint for published public Musings (strictly excludes Private Entry)
     if (url.pathname === "/api/public/musings" && request.method === "GET") {
       if (!env.STARDUST_VAULT) {
         return jsonResponse({ entries: [] });
@@ -55,9 +55,41 @@ export default {
       const raw = await env.STARDUST_VAULT.get("collection:musings");
       const all = raw ? JSON.parse(raw) : [];
       const publicEntries = Array.isArray(all)
-        ? all.filter(e => e && e.section !== "Private Entry" && e.visibility !== "private" && e.published !== false)
+        ? all.filter(
+            e =>
+              e &&
+              e.section !== "Private Entry" &&
+              e.visibility !== "private" &&
+              e.published !== false
+          )
         : [];
       return jsonResponse({ entries: publicEntries });
+    }
+
+    // Public read-only endpoint for published Vox Lumina manuscript additions
+    if (url.pathname === "/api/public/vox" && request.method === "GET") {
+      if (!env.STARDUST_VAULT) {
+        return jsonResponse({ passages: [] });
+      }
+      const raw = await env.STARDUST_VAULT.get("collection:vox");
+      const all = raw ? JSON.parse(raw) : [];
+      const passages = Array.isArray(all)
+        ? all.filter(p => p && p.published !== false)
+        : [];
+      return jsonResponse({ passages });
+    }
+
+    // Public read-only endpoint for published Workbook lessons
+    if (url.pathname === "/api/public/workbook" && request.method === "GET") {
+      if (!env.STARDUST_VAULT) {
+        return jsonResponse({ lessons: [] });
+      }
+      const raw = await env.STARDUST_VAULT.get("collection:workbook");
+      const all = raw ? JSON.parse(raw) : [];
+      const lessons = Array.isArray(all)
+        ? all.filter(l => l && l.published !== false)
+        : [];
+      return jsonResponse({ lessons });
     }
 
     // Tamper-evident single-owner Private Journal API (/api/journal)
@@ -86,7 +118,6 @@ export default {
       const ownerRaw = await env.STARDUST_VAULT.get("journal:owner");
       let ownerEmail = ownerRaw ? ownerRaw.trim().toLowerCase() : "";
 
-      // Bind ownership strictly to the very first authenticated user (Janie)
       if (!ownerEmail) {
         ownerEmail = userEmail;
         await env.STARDUST_VAULT.put("journal:owner", ownerEmail);
@@ -99,7 +130,6 @@ export default {
         });
       }
 
-      // Reject & log any second email even if added to Cloudflare Access later
       if (userEmail !== ownerEmail) {
         await appendJournalAudit(env.STARDUST_VAULT, {
           event: "UNAUTHORIZED_USER_BLOCKED",
@@ -110,7 +140,10 @@ export default {
           severity: "alert"
         });
         return jsonResponse(
-          { error: "Access denied. This private journal is locked to a single owner and this attempt has been logged." },
+          {
+            error:
+              "Access denied. This private journal is locked to a single owner and this attempt has been logged."
+          },
           403
         );
       }
@@ -146,7 +179,6 @@ export default {
           return jsonResponse({ error: "Invalid JSON payload." }, 400);
         }
 
-        // Allow client to log a failed passphrase unlock attempt without modifying vault data
         if (payload && payload.action === "log_failed_unlock") {
           const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
             event: "FAILED_PASSPHRASE_ATTEMPT",
@@ -164,7 +196,10 @@ export default {
 
         await env.STARDUST_VAULT.put(vaultKey, JSON.stringify(payload.vault));
         const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
-          event: payload.action === "vault_created" ? "PASSPHRASE_VAULT_CREATED" : "VAULT_SAVED",
+          event:
+            payload.action === "vault_created"
+              ? "PASSPHRASE_VAULT_CREATED"
+              : "VAULT_SAVED",
           email: userEmail,
           country,
           ua,
@@ -208,7 +243,11 @@ export default {
 
       if (request.method === "GET") {
         const raw = await env.STARDUST_VAULT.get(kvKey);
-        const data = raw ? JSON.parse(raw) : (collection === "studio-draft" ? null : []);
+        const data = raw
+          ? JSON.parse(raw)
+          : collection === "studio-draft"
+          ? null
+          : [];
         return jsonResponse({
           ok: true,
           user: userEmail,
@@ -225,9 +264,10 @@ export default {
           return jsonResponse({ error: "Invalid JSON payload." }, 400);
         }
 
-        const valueToStore = payload && Object.prototype.hasOwnProperty.call(payload, "data")
-          ? payload.data
-          : payload;
+        const valueToStore =
+          payload && Object.prototype.hasOwnProperty.call(payload, "data")
+            ? payload.data
+            : payload;
 
         await env.STARDUST_VAULT.put(kvKey, JSON.stringify(valueToStore));
         return jsonResponse({

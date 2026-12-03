@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Musings — Reflections, Public Journal &amp; Affirmations</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .musings-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .musings-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .musings-search {
+      max-width: 320px;
+      width: 100%;
+    }
+    .musings-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 20px;
+    }
+    .musing-article {
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    @media (min-width: 720px) {
+      .musing-article {
+        padding: 28px 32px;
+      }
+    }
+    .musing-article.is-affirmation {
+      border-color: rgba(214, 179, 106, 0.34);
+      background: radial-gradient(circle at 50% 0%, rgba(214, 179, 106, 0.1), rgba(15, 18, 26, 0.98) 70%);
+    }
+    .musing-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .musing-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .musing-meta {
+      font-size: 0.82rem;
+      color: var(--muted, #9aa4b2);
+      margin-bottom: 14px;
+    }
+    .musing-body {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.78;
+      color: var(--text, #eef2f7);
+    }
+    .musing-body p {
+      margin: 0 0 14px;
+    }
+    .musing-body p:last-child {
+      margin-bottom: 0;
+    }
+    .musing-article.is-affirmation .musing-body {
+      font-size: 1.18rem;
+      font-style: italic;
+      color: #f7e6bf;
+    }
+    .musing-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.82rem;
+      color: var(--muted, #9aa4b2);
+    }
+    .musing-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .musing-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 179, 106, 0.28);
+      background: rgba(214, 179, 106, 0.08);
+      color: var(--gold, #d6b36a);
+      font-size: 0.76rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">Musings • Reflections, Journal &amp; Affirmations</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">Living Field Notes &amp; Sanctuary</div>
+      <h1>Musings</h1>
+      <p>
+        Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations—updated live from the Stardust Author Desk.
+      </p>
+
+      <div class="musings-toolbar">
+        <div class="musings-pills" id="musingsFilterPills" role="group" aria-label="Filter musings by section">
+          <button type="button" class="chip active" data-section="All">All Posts</button>
+          <button type="button" class="chip" data-section="Reflections">Reflections</button>
+          <button type="button" class="chip" data-section="Public Journal">Public Journal</button>
+          <button type="button" class="chip" data-section="Affirmations">Affirmations</button>
+        </div>
+        <input id="musingsSearch" class="input musings-search" type="search" placeholder="Search reflections, tags, or mood..." />
+      </div>
+    </section>
+
+    <section id="musingsFeed" class="musings-feed" aria-live="polite">
+      <div class="musing-article">
+        <div class="small muted">Loading published Musings…</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Stardust Tarot • Musings</div>
+      <div class="small">Synced live from Stardust Cloud Vault • Private entries remain strictly hidden.</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    (function () {
+      let entries = [];
+      let activeSection = "All";
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatParagraphs(text) {
+        return String(text || "")
+          .split(/\n\s*\n/)
+          .map(p => p.trim())
+          .filter(Boolean)
+          .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
+          .join("");
+      }
+
+      function renderFeed() {
+        const feed = document.getElementById("musingsFeed");
+        const query = (document.getElementById("musingsSearch").value || "").trim().toLowerCase();
+
+        const filtered = entries.filter(entry => {
+          if (!entry || entry.section === "Private Entry" || entry.visibility === "private" || entry.published === false) {
+            return false;
+          }
+          if (activeSection !== "All" && entry.section !== activeSection) {
+            return false;
+          }
+          if (!query) return true;
+          const hay = [
+            entry.title || "",
+            entry.body || "",
+            entry.section || "",
+            entry.inspiration || "",
+            ...(Array.isArray(entry.keywords) ? entry.keywords : [])
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(query);
+        });
+
+        if (!filtered.length) {
+          feed.innerHTML = `
+            <div class="musing-article">
+              <div class="small muted">
+                ${entries.length ? "No posts match your current filter." : "No public Musings published yet—check back soon."}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        feed.innerHTML = filtered
+          .map(entry => {
+            const isAff = entry.section === "Affirmations";
+            const dateStr = new Date(entry.createdAt || entry.updatedAt || Date.now()).toLocaleDateString([], {
+              month: "long",
+              day: "numeric",
+              year: "numeric"
+            });
+            const tags = Array.isArray(entry.keywords) ? entry.keywords : [];
+            return `
+              <article class="musing-article ${isAff ? "is-affirmation" : ""}">
+                <div class="musing-header">
+                  ${entry.title ? `<h2 class="musing-title">${escapeHtml(entry.title)}</h2>` : `<span class="kicker" style="margin:0;">${escapeHtml(entry.section || "Musing")}</span>`}
+                  <span class="badge">${escapeHtml(entry.section || "Reflections")}</span>
+                </div>
+                <div class="musing-meta">${escapeHtml(dateStr)}</div>
+                <div class="musing-body">${formatParagraphs(entry.body)}</div>
+                ${
+                  tags.length || entry.inspiration
+                    ? `<div class="musing-footer">
+                        <div class="musing-tags">
+                          ${tags.map(t => `<span class="musing-tag">${escapeHtml(t)}</span>`).join("")}
+                        </div>
+                        ${entry.inspiration ? `<div>✧ ${escapeHtml(entry.inspiration)}</div>` : ""}
+                      </div>`
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      document.querySelectorAll("#musingsFilterPills .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSection = btn.dataset.section;
+          document.querySelectorAll("#musingsFilterPills .chip").forEach(b => b.classList.toggle("active", b === btn));
+          renderFeed();
+        });
+      });
+
+      document.getElementById("musingsSearch").addEventListener("input", renderFeed);
+
+      async function init() {
+        try {
+          const res = await fetch("/api/public/musings", { cache: "no-store" });
+          if (res.ok) {
+            const payload = await res.json();
+            entries = Array.isArray(payload.entries) ? payload.entries : [];
+          }
+        } catch (err) {
+          console.warn("Could not load public musings:", err);
+        }
+        renderFeed();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
