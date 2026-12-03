@@ -1,10 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Workbook — Illustrated Spreads &amp; Visual Study</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta name="description" content="Card-by-card visual breakdowns, live spread walkthroughs, and teaching syntheses for Stardust Tarot.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
   <style>
     .wb-toolbar {
       display: flex;
@@ -12,7 +14,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-top: 16px;
+      margin-bottom: 1.25rem;
     }
     .wb-search {
       max-width: 340px;
@@ -22,7 +24,6 @@
       display: flex;
       flex-direction: column;
       gap: 22px;
-      margin-top: 20px;
     }
     .wb-lesson-card {
       background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
@@ -164,50 +165,65 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-badge">✦</div>
-        <div>
-          <div class="brand-title">Stardust Tarot</div>
-          <div class="brand-sub">The Workbook • Visual Spreads &amp; Lessons</div>
-        </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
       </a>
-      <nav class="nav" aria-label="Primary"></nav>
-    </div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./book.html" aria-current="page">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="kicker">Stardust Library • Book III</div>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Stardust Library · Book III</p>
       <h1>The Workbook</h1>
-      <p>
-        Card-by-card visual breakdowns, live spread walkthroughs, and teaching syntheses published directly from the Live Draw Studio.
-      </p>
+      <p class="hero-lead">Card-by-card visual breakdowns, live spread walkthroughs, and teaching syntheses.</p>
+    </section>
+
+    <section class="container">
       <div class="wb-toolbar">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn" href="book.html">← All Books</a>
-          <a class="btn" href="voxlumina.html">Vox Lumina</a>
-          <a class="btn" href="musings.html">Musings</a>
+          <a class="btn btn-secondary btn-sm" href="./book.html">&larr; All Books</a>
+          <a class="btn btn-secondary btn-sm" href="./voxlumina.html">Vox Lumina</a>
+          <a class="btn btn-secondary btn-sm" href="./musings.html">Musings</a>
         </div>
         <input id="wbSearch" class="input wb-search" type="search" placeholder="Search lessons, spreads, or cards..." />
       </div>
-    </section>
 
-    <section id="wbLessonsContainer" class="wb-lessons" aria-live="polite">
-      <div class="wb-lesson-card">
-        <div class="small muted">Loading Workbook lessons…</div>
-      </div>
+      <section id="wbLessonsContainer" class="wb-lessons" aria-live="polite">
+        <div class="wb-lesson-card">
+          <div style="font-size:0.9rem;color:var(--muted);">Loading Workbook lessons…</div>
+        </div>
+      </section>
     </section>
-
-    <footer class="footer">
-      <div>Stardust Tarot • The Workbook</div>
-      <div class="small">Lessons sync live from the Stardust Studio Cloud Vault.</div>
-    </footer>
   </main>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/common.js"></script>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
   <script>
     (function () {
       let lessons = [];
@@ -260,8 +276,8 @@
         if (!filtered.length) {
           container.innerHTML = `
             <div class="wb-lesson-card">
-              <div class="small muted">
-                ${lessons.length ? "No Workbook lessons match your search." : "No Workbook lessons published yet—publish a spread from Live Draw Studio to see it appear here automatically."}
+              <div style="font-size:0.9rem;color:var(--muted);">
+                ${lessons.length ? "No Workbook lessons match your search." : "No Workbook lessons published yet—check back soon."}
               </div>
             </div>
           `;
@@ -282,7 +298,7 @@
                 <div class="wb-lesson-header">
                   <div>
                     <h2 class="wb-lesson-title">${escapeHtml(lesson.title || "Workbook Lesson")}</h2>
-                    ${lesson.subtitle ? `<div class="small muted">${escapeHtml(lesson.subtitle)}</div>` : ""}
+                    ${lesson.subtitle ? `<div style="font-size:0.88rem;color:var(--muted);">${escapeHtml(lesson.subtitle)}</div>` : ""}
                   </div>
                   <div class="wb-badges">
                     ${badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}

@@ -1,10 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Musings — Reflections, Public Journal &amp; Affirmations</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musings — Stardust Astrology</title>
+  <meta name="description" content="Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations from Stardust Astrology.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
   <style>
     .musings-toolbar {
       display: flex;
@@ -27,7 +29,6 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
-      margin-top: 20px;
     }
     .musing-article {
       background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
@@ -110,28 +111,39 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-badge">✦</div>
-        <div>
-          <div class="brand-title">Stardust Tarot</div>
-          <div class="brand-sub">Musings • Reflections, Journal &amp; Affirmations</div>
-        </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
       </a>
-      <nav class="nav" aria-label="Primary"></nav>
-    </div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./book.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html" aria-current="page">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="kicker">Living Field Notes &amp; Sanctuary</div>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Living Field Notes &amp; Sanctuary</p>
       <h1>Musings</h1>
-      <p>
-        Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations—updated live from the Stardust Author Desk.
-      </p>
+      <p class="hero-lead">Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations from Stardust Astrology.</p>
+    </section>
 
-      <div class="musings-toolbar">
+    <section class="container">
+      <div class="musings-toolbar" style="margin-top:0;margin-bottom:1.25rem;">
         <div class="musings-pills" id="musingsFilterPills" role="group" aria-label="Filter musings by section">
           <button type="button" class="chip active" data-section="All">All Posts</button>
           <button type="button" class="chip" data-section="Reflections">Reflections</button>
@@ -140,22 +152,25 @@
         </div>
         <input id="musingsSearch" class="input musings-search" type="search" placeholder="Search reflections, tags, or mood..." />
       </div>
-    </section>
 
-    <section id="musingsFeed" class="musings-feed" aria-live="polite">
-      <div class="musing-article">
-        <div class="small muted">Loading published Musings…</div>
-      </div>
+      <section id="musingsFeed" class="musings-feed" aria-live="polite">
+        <div class="musing-article">
+          <div style="font-size:0.9rem;color:var(--muted);">Loading published Musings…</div>
+        </div>
+      </section>
     </section>
-
-    <footer class="footer">
-      <div>Stardust Tarot • Musings</div>
-      <div class="small">Synced live from Stardust Cloud Vault • Private entries remain strictly hidden.</div>
-    </footer>
   </main>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/common.js"></script>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
   <script>
     (function () {
       let entries = [];
@@ -205,7 +220,7 @@
         if (!filtered.length) {
           feed.innerHTML = `
             <div class="musing-article">
-              <div class="small muted">
+              <div style="font-size:0.9rem;color:var(--muted);">
                 ${entries.length ? "No posts match your current filter." : "No public Musings published yet—check back soon."}
               </div>
             </div>

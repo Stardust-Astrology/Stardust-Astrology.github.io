@@ -2,13 +2,18 @@
 
 Maintained in-line alongside `/Gemini/CHANGELOG.md` on Google Drive.
 
+## [2026-12-03] — Unified Public Navigation, Untethered Creator Satellites & QR Target
+- **Standardized Public Navigation & Headers:** Replaced legacy `./journal.html` links in public navbars with **Books** (`./book.html`) and **Musings** (`./musings.html`), upgraded `book.html`, `stardustEA.html`, `voxlumina.html`, `workbook.html`, and `musings.html` to the unified `.site-header` and `.site-footer`, and synchronized active nav rendering in `assets/js/site-config.js` and `assets/js/common.js`.
+- **Untethered Creator Satellites:** Removed `assets/js/desk-link.js` and stripped all links/references to `desk.html`, `author.html`, `studio.html`, and `journal.html` from public pages and scripts so creator tools remain unlinked satellites gated by Cloudflare Zero Trust.
+- **Books Hub & Label Alignment:** Converted `book.html` into the central **Books & Readers** hub linking *The Sovereign Luminary Companion* (`./companion.html`), *Stardust: Encyclopedia Arcana* (`./stardustEA.html`), *Vox Lumina* (`./voxlumina.html`), and *The Workbook* (`./workbook.html`). Updated `index.html` to label `./musings.html` consistently as **Musings**.
+- **Production Domain & QR Target:** Set `productionUrl: 'https://stardustastrology.net/'` in `assets/js/site-config.js` and standardized `downloads.html` (`https://stardustastrology.net/downloads`) as the target landing page for the deck's QR code.
+
 ## [2026-12-03] — Zoho Domain Email (`stardustastrology.net`) & Creator Desk Mail Card
 - **Configured Zoho Mail Forever Free:** Verified `stardustastrology.net` via Cloudflare Domain Connect (MX, SPF, DKIM active) and created mailboxes (`seth@stardustastrology.net` and `janie@stardustastrology.net`).
-- **Updated `desk.html`:** Added the **Stardust Mail** launch card (`https://mail.zoho.com/`, `target="_blank"`) in a balanced 2×2 workspace grid alongside **Author Desk**, **Live Draw Studio**, and **Private Sanctuary Journal**.
+- **Updated `desk.html` (`8030354`):** Added the **Stardust Mail** launch card (`https://mail.zoho.com/`, `target="_blank"`) in a balanced 2×2 workspace grid alongside **Author Desk**, **Live Draw Studio**, and **Private Sanctuary Journal**.
 
 ## [2026-12-03] — Unified Creator Desk (`/desk`) & Inline Changelog Workflow
 - **Added `desk.html` (`bf2d9f2`):** Unified Creator Desk workspace hub displaying live Google sign-in status, entry/passage/draft counts from `STARDUST_VAULT`, one-tap cards for **Author Desk** (`/author`), **Live Draw Studio** (`/studio`), and **Private Sanctuary Journal** (`/journal`), plus quick preview links to live public pages (`musings.html`, `voxlumina.html`, `workbook.html`, `book.html`).
-- **Added `assets/js/desk-link.js` (`bf2d9f2`):** Helper script to inject a discreet `✦ Creator Desk` link into `footer.footer` without altering public top navigation.
 - **Established `CHANGELOG.md` (`c90194f`):** Created `/Gemini/CHANGELOG.md` on Google Drive and `CHANGELOG.md` in the repository, wired in-line into `/Gemini/SOP.md`.
 
 ## [2026-12-03] — Live Public Readers Connected to `STARDUST_VAULT`

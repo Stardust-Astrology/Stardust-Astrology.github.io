@@ -20,9 +20,10 @@
       },
       site: {
         stagingUrl: 'https://gcw1977.github.io/Stardust-Companion/',
-        productionUrl: null,
+        productionUrl: 'https://stardustastrology.net/',
         basePath: './'
       },
+      nav: [],
       socials: [],
       plannedModules: []
     };
@@ -43,40 +44,6 @@
     } catch (e) {
       console.error('Failed to load Stardust data:', e);
       return { cards: [], spreads: [] };
-    }
-  }
-
-  function sortJournalEntries(entries) {
-    return (entries || []).slice().sort(function (a, b) {
-      const da = String(a && (a.publishedAt || a.date) || '');
-      const db = String(b && (b.publishedAt || b.date) || '');
-      return db.localeCompare(da);
-    });
-  }
-
-  async function loadJournalData() {
-    if (window.STARDUST_JOURNAL && Array.isArray(window.STARDUST_JOURNAL.entries)) {
-      return {
-        title: window.STARDUST_JOURNAL.title || 'Written In The Stars',
-        subtitle: window.STARDUST_JOURNAL.subtitle || 'Musings from Stardust Astrology',
-        entries: sortJournalEntries(window.STARDUST_JOURNAL.entries)
-      };
-    }
-    try {
-      const res = await fetch('./assets/data/journal.json');
-      const json = await res.json();
-      return {
-        title: json.title || 'Written In The Stars',
-        subtitle: json.subtitle || 'Musings from Stardust Astrology',
-        entries: sortJournalEntries(json.entries || [])
-      };
-    } catch (e) {
-      console.error('Failed to load journal data:', e);
-      return {
-        title: 'Written In The Stars',
-        subtitle: 'Musings from Stardust Astrology',
-        entries: []
-      };
     }
   }
 
@@ -147,9 +114,27 @@
       }).join(' ');
   }
 
+  function syncNavLinks(menu) {
+    const cfg = getConfig();
+    const items = Array.isArray(cfg.nav) ? cfg.nav : [];
+    if (!menu || !items.length) return;
+    const seg = ((typeof window !== 'undefined' && window.location && window.location.pathname) || '')
+      .split('/')
+      .pop()
+      .toLowerCase();
+    menu.innerHTML = items.map(function (item) {
+      const matches = Array.isArray(item.match) ? item.match : [];
+      const isCurrent = matches.indexOf(seg) !== -1;
+      return '<li><a href="' + esc(item.href) + '"' + (isCurrent ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a></li>';
+    }).join('');
+  }
+
   function initNav() {
     const btn = document.getElementById('nav-toggle');
     const menu = document.getElementById('nav-links');
+    if (menu) {
+      syncNavLinks(menu);
+    }
     if (btn && menu) {
       btn.addEventListener('click', function () {
         const open = menu.classList.toggle('open');
@@ -167,8 +152,6 @@
     esc: esc,
     getConfig: getConfig,
     loadStardustData: loadStardustData,
-    loadJournalData: loadJournalData,
-    sortJournalEntries: sortJournalEntries,
     shuffleCrypto: shuffleCrypto,
     randomBoolCrypto: randomBoolCrypto,
     dealSpread: dealSpread,

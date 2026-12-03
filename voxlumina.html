@@ -1,16 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vox Lumina — Living Tarot Manuscript</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta name="description" content="Vox Lumina — Philosophy of interpretation, energetic practice, and living card reflections from Stardust Astrology.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
   <style>
     .vox-layout {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
-      margin-top: 18px;
       align-items: start;
     }
     @media (min-width: 900px) {
@@ -159,50 +160,64 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-badge">✦</div>
-        <div>
-          <div class="brand-title">Stardust Tarot</div>
-          <div class="brand-sub">Vox Lumina • Living Manuscript</div>
-        </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
       </a>
-      <nav class="nav" aria-label="Primary"></nav>
-    </div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./book.html" aria-current="page">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="kicker">Stardust Library • Book II</div>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Stardust Library · Book II</p>
       <h1>Vox Lumina</h1>
-      <p>
-        Philosophy of interpretation, energetic practice, and living card reflections—expanding chapter by chapter directly from the Stardust Author Desk.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-        <a class="btn" href="book.html">← All Books</a>
-        <a class="btn" href="musings.html">Musings</a>
-        <a class="btn" href="workbook.html">The Workbook</a>
+      <p class="hero-lead">Philosophy of interpretation, energetic practice, and living card reflections—expanding chapter by chapter.</p>
+      <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
+        <a class="btn btn-secondary btn-sm" href="./book.html">&larr; All Books</a>
+        <a class="btn btn-secondary btn-sm" href="./musings.html">Musings</a>
+        <a class="btn btn-secondary btn-sm" href="./workbook.html">The Workbook</a>
       </div>
     </section>
 
-    <div class="vox-layout">
-      <aside class="vox-toc" aria-label="Chapters">
-        <div class="vox-toc-title">Chapters</div>
-        <div id="voxTocList" class="vox-toc-list"></div>
-      </aside>
+    <section class="container">
+      <div class="vox-layout">
+        <aside class="vox-toc" aria-label="Chapters">
+          <div class="vox-toc-title">Chapters</div>
+          <div id="voxTocList" class="vox-toc-list"></div>
+        </aside>
 
-      <section id="voxChaptersContainer" class="vox-chapters" aria-live="polite"></section>
-    </div>
-
-    <footer class="footer">
-      <div>Stardust Tarot • Vox Lumina</div>
-      <div class="small">Manuscript additions sync live from the Stardust Cloud Vault.</div>
-    </footer>
+        <section id="voxChaptersContainer" class="vox-chapters" aria-live="polite"></section>
+      </div>
+    </section>
   </main>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/common.js"></script>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
   <script>
     (function () {
       const VOX_CHAPTERS = [
@@ -374,7 +389,7 @@
               const matching = passages
                 .filter(p => p.chapterId === ch.chapterId && p.segmentId === seg.id)
                 .slice()
-                .reverse(); // chronological order within each manuscript segment
+                .reverse();
 
               const passagesHtml = matching.length
                 ? matching
@@ -399,7 +414,7 @@
                       `;
                     })
                     .join("")
-                : `<div class="small muted" style="font-style:italic;">Chapter segment open for upcoming manuscript notes.</div>`;
+                : `<div style="font-size:0.86rem;color:var(--muted);font-style:italic;">Chapter segment open for upcoming manuscript notes.</div>`;
 
               return `
                 <div class="vox-segment" id="${escapeHtml(ch.chapterId)}--${escapeHtml(seg.id)}">

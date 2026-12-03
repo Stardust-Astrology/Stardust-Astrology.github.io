@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home — Stardust Tarot</title>
-  <meta name="description" content="Stardust Tarot — Sovereign Luminary Edition digital companion, 78-card library, spreads, and offline downloads.">
+  <meta name="description" content="Stardust Tarot — Sovereign Luminary Edition digital companion, 78-card library, spreads, books, and offline downloads.">
   <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
   <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
@@ -20,15 +20,15 @@
         </span>
       </a>
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-            <ul id="nav-links" class="nav-links">
-          <li><a href="./index.html" aria-current="page">Home</a></li>
-          <li><a href="./companion.html">Companion</a></li>
-          <li><a href="./library.html">Card Library</a></li>
-          <li><a href="./draw.html">Card Draw</a></li>
-          <li><a href="./spreads.html">Spreads</a></li>
-          <li><a href="./journal.html">Journal</a></li>
-          <li><a href="./socials.html">Socials</a></li>
-          <li><a href="./downloads.html">Downloads</a></li>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html" aria-current="page">Home</a></li>
+        <li><a href="./book.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
       </ul>
     </nav>
   </header>
@@ -41,7 +41,7 @@
       <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;">
         <a class="btn btn-primary" href="./draw.html">Draw a Card</a>
         <a class="btn btn-secondary" href="./library.html">Explore All 78 Cards</a>
-        <a class="btn btn-secondary" href="./companion.html">Read the Companion</a>
+        <a class="btn btn-secondary" href="./book.html">Explore the Books</a>
       </div>
       <div class="dedication-box">
         <img class="dedication-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
@@ -54,10 +54,13 @@
     <section class="container">
       <div class="grid-3">
         <article class="panel">
-          <span class="badge">Full Book</span>
-          <h2 style="margin-top:0.6rem;font-size:1.25rem;">The Sovereign Luminary Companion</h2>
-          <p style="color:var(--muted);font-size:0.93rem;">Read the complete authored guidebook in semantic HTML with live full-text search, highlighted matches, chapter navigation, and direct card anchors.</p>
-          <a class="btn btn-secondary btn-sm" href="./companion.html">Open Companion</a>
+          <span class="badge">Books &amp; Readers</span>
+          <h2 style="margin-top:0.6rem;font-size:1.25rem;">The Stardust Library</h2>
+          <p style="color:var(--muted);font-size:0.93rem;">Read <em>The Sovereign Luminary Companion</em>, explore <em>Stardust: Encyclopedia Arcana</em>, follow <em>Vox Lumina</em>, or study illustrated spreads in <em>The Workbook</em>.</p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a class="btn btn-secondary btn-sm" href="./book.html">All Books</a>
+            <a class="btn btn-secondary btn-sm" href="./companion.html">Companion</a>
+          </div>
         </article>
         <article class="panel">
           <span class="badge">78 Cards</span>
@@ -68,7 +71,7 @@
         <article class="panel">
           <span class="badge">Reflective Practice</span>
           <h2 style="margin-top:0.6rem;font-size:1.25rem;">Interactive Draws &amp; Spreads</h2>
-          <p style="color:var(--muted);font-size:0.93rem;">Draw 1 to 5 cards or lay out any of the five documented companion spreads—using local browser randomness with zero duplicate cards per reading.</p>
+          <p style="color:var(--muted);font-size:0.93rem;">Draw 1 to 12 cards or lay out any of the five documented companion spreads—using local browser randomness with zero duplicate cards per reading.</p>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <a class="btn btn-secondary btn-sm" href="./draw.html">Card Draw</a>
             <a class="btn btn-secondary btn-sm" href="./spreads.html">Spreads</a>
@@ -85,12 +88,14 @@
       <article class="panel" style="margin-top:1.75rem;">
         <span class="badge">Stardust Astrology Ecosystem</span>
         <h2 style="margin-top:0.6rem;font-size:1.35rem;">Companion Pages &amp; Planned Modules</h2>
-        <p style="color:var(--muted);font-size:0.93rem;">The Stardust Tarot Digital Companion operates as a standalone archive today and is structured for future integration under the Stardust Astrology umbrella.</p>
+        <p style="color:var(--muted);font-size:0.93rem;">The Stardust Tarot Digital Companion operates as a live archive today and is structured for ongoing expansion under the Stardust Astrology umbrella.</p>
         <div class="grid-2" style="margin-top:1rem;">
           <div>
             <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Active in This Release</h3>
             <ul style="margin:0;padding-left:1.15rem;color:var(--muted);font-size:0.92rem;display:flex;flex-direction:column;gap:0.35rem;">
-              <li><a href="./journal.html">Written In The Stars</a> — Musings from Stardust Astrology (journal index &amp; template)</li>
+              <li><a href="./musings.html">Musings</a> — Reflections, public journal, and daily affirmations from Stardust Astrology</li>
+              <li><a href="./voxlumina.html">Vox Lumina</a> — Living manuscript on intuitive tarot and energetic practice</li>
+              <li><a href="./workbook.html">The Workbook</a> — Illustrated spread breakdowns and visual walkthroughs</li>
               <li><a href="./socials.html">Stardust's Socials</a> — Social channels directory</li>
             </ul>
           </div>
@@ -107,7 +112,7 @@
     </section>
   </main>
 
-    <footer class="site-footer">
+  <footer class="site-footer">
     <div class="footer-inner">
       <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
       <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
@@ -118,6 +123,5 @@
   <script src="./assets/js/data-bundle.js"></script>
   <script src="./assets/js/site-config.js"></script>
   <script src="./assets/js/common.js"></script>
-
 </body>
 </html>

@@ -1,16 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stardust: Encyclopedia Arcana — Reference Compendium</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta name="description" content="Complete card-by-card reference dictionary, astrological correspondences, and spread guides for Stardust Tarot.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
   <style>
     .reader-toolbar {
       display: grid;
       grid-template-columns: 1fr;
       gap: 10px;
-      margin-top: 14px;
     }
     @media (min-width: 720px) {
       .reader-toolbar {
@@ -255,7 +256,6 @@
       gap: 6px;
       margin-top: 12px;
     }
-    /* Full-size artwork lightbox */
     .card-lightbox {
       position: fixed;
       inset: 0;
@@ -306,68 +306,90 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-badge">✦</div>
-        <div>
-          <div class="brand-title">Stardust Tarot</div>
-          <div class="brand-sub">Encyclopedia Arcana</div>
-        </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
       </a>
-      <nav class="nav" aria-label="Primary"></nav>
-    </div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./book.html" aria-current="page">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="kicker">Digital Compendium • Reference Edition</div>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Digital Compendium · Reference Edition</p>
       <h1>Stardust: Encyclopedia Arcana</h1>
-      <p>
-        The complete card-by-card reference dictionary, astrological correspondences, and spread guides for the Stardust Tarot deck.
-      </p>
-
-      <div class="reader-toolbar">
-        <div>
-          <label class="small muted" for="bookSearch" style="display:block;margin-bottom:4px;">Search encyclopedia &amp; meanings</label>
-          <input id="bookSearch" class="input" type="search" placeholder="Search card name, crystal, zodiac, or phrase..." autocomplete="off" />
-        </div>
-        <div>
-          <label class="small muted" for="bookJump" style="display:block;margin-bottom:4px;">Jump to section or card</label>
-          <select id="bookJump" class="select"></select>
-        </div>
-        <div style="align-self:end;">
-          <a class="btn" href="downloads.html">Download PDF / EPUB</a>
-        </div>
+      <p class="hero-lead">The complete card-by-card reference dictionary, astrological correspondences, and spread guides for the Stardust Tarot deck.</p>
+      <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
+        <a class="btn btn-secondary btn-sm" href="./book.html">&larr; All Books</a>
+        <a class="btn btn-secondary btn-sm" href="./companion.html">Companion</a>
+        <a class="btn btn-secondary btn-sm" href="./voxlumina.html">Vox Lumina</a>
+        <a class="btn btn-secondary btn-sm" href="./workbook.html">The Workbook</a>
       </div>
-
-      <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
-      <div id="chapterChips" class="reader-toc-chips" aria-label="Book sections"></div>
     </section>
 
-    <article id="readerStage" class="reader-stage" aria-live="polite">
-      <p class="muted">Loading Encyclopedia Arcana...</p>
-    </article>
+    <section class="container">
+      <div class="panel">
+        <div class="reader-toolbar">
+          <div>
+            <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:4px;" for="bookSearch">Search encyclopedia &amp; meanings</label>
+            <input id="bookSearch" class="input" type="search" placeholder="Search card name, crystal, zodiac, or phrase..." autocomplete="off" style="width:100%;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:4px;" for="bookJump">Jump to section or card</label>
+            <select id="bookJump" class="select" style="width:100%;"></select>
+          </div>
+          <div style="align-self:end;">
+            <a class="btn btn-secondary btn-sm" href="./downloads.html">Download PDF / EPUB</a>
+          </div>
+        </div>
 
-    <footer class="footer">
-      <div>Stardust: Encyclopedia Arcana • Digital Reference Compendium</div>
-      <div class="small">Tip: Tap any card thumbnail to view full size, or swipe / use ← → keys to turn pages.</div>
-    </footer>
+        <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
+        <div id="chapterChips" class="reader-toc-chips" aria-label="Book sections"></div>
+      </div>
+
+      <article id="readerStage" class="reader-stage" aria-live="polite">
+        <p style="color:var(--muted);">Loading Encyclopedia Arcana...</p>
+      </article>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
 
   <div id="cardLightbox" class="card-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
     <div class="card-lightbox-dialog">
       <img id="lightboxImg" src="" alt="" />
       <div class="card-lightbox-bar">
         <span id="lightboxTitle" class="card-lightbox-title"></span>
-        <button type="button" class="btn" id="lightboxClose">Close</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="lightboxClose">Close</button>
       </div>
     </div>
   </div>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/data-bundle.js"></script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+  <script src="./assets/js/data-bundle.js"></script>
   <script>
     (function () {
       const SUIT_ORDER = [
@@ -508,7 +530,7 @@
             chapter: "Part VI • Spread Guides",
             chapterKey: "Spreads",
             title,
-            subtitle: sp.card_count ? `${sp.card_count}-Card Spread` : "Tarot Spread",
+            subtitle: sp.cardCount ? `${sp.cardCount}-Card Spread` : "Tarot Spread",
             sections,
             searchText: `${title} spread ${sp.description || ""} ${positions}`.toLowerCase()
           });
@@ -642,9 +664,9 @@
           </div>
           ${bodyHtml}
           <div class="reader-nav-bar">
-            <button type="button" class="btn" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
-            <span class="small muted">${currentIndex + 1} / ${pages.length}</span>
-            <button type="button" class="btn primary" id="nextPageBtn" ${currentIndex === pages.length - 1 ? "disabled" : ""}>Next →</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <span style="font-size:0.85rem;color:var(--muted);">${currentIndex + 1} / ${pages.length}</span>
+            <button type="button" class="btn btn-primary btn-sm" id="nextPageBtn" ${currentIndex === pages.length - 1 ? "disabled" : ""}>Next →</button>
           </div>
         `;
 
@@ -687,7 +709,7 @@
           }
 
           if (!matches.length) {
-            box.innerHTML = `<div class="small muted" style="padding:10px 12px;">No matching passages found for "${escapeHtml(input.value)}".</div>`;
+            box.innerHTML = `<div style="font-size:0.85rem;color:var(--muted);padding:10px 12px;">No matching passages found for "${escapeHtml(input.value)}".</div>`;
             box.classList.add("open");
             return;
           }
@@ -759,8 +781,11 @@
           if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.cards)) {
             cards = window.STARDUST_DATA.cards;
           } else {
-            const res = await fetch("assets/data/cards.json");
-            if (res.ok) cards = await res.json();
+            const res = await fetch("./assets/data/cards.json");
+            if (res.ok) {
+              const json = await res.json();
+              cards = Array.isArray(json) ? json : (json.cards || []);
+            }
           }
         } catch (err) {
           console.warn("Could not load cards data:", err);
@@ -770,8 +795,11 @@
           if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.spreads)) {
             spreads = window.STARDUST_DATA.spreads;
           } else {
-            const res = await fetch("assets/data/spreads.json");
-            if (res.ok) spreads = await res.json();
+            const res = await fetch("./assets/data/spreads.json");
+            if (res.ok) {
+              const json = await res.json();
+              spreads = Array.isArray(json) ? json : (json.spreads || []);
+            }
           }
         } catch (err) {
           console.warn("Could not load spreads data:", err);

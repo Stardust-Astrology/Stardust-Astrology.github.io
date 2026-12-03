@@ -1,602 +1,104 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Stardust Tarot — Virtual Book Reader</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
-  <style>
-    .reader-toolbar {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    @media (min-width: 720px) {
-      .reader-toolbar {
-        grid-template-columns: 1.4fr 1fr auto;
-        align-items: center;
-      }
-    }
-    .reader-stage {
-      margin-top: 16px;
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-    .reader-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .reader-chapter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: rgba(214, 179, 106, 0.14);
-      border: 1px solid rgba(214, 179, 106, 0.32);
-      color: var(--gold, #d6b36a);
-    }
-    .reader-page-count {
-      font-size: 0.85rem;
-      color: var(--muted, #9aa4b2);
-    }
-    .reader-card-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (min-width: 760px) {
-      .reader-card-layout.has-art {
-        grid-template-columns: 220px 1fr;
-      }
-    }
-    .reader-card-art {
-      width: 100%;
-      max-width: 220px;
-      margin: 0 auto;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(214, 179, 106, 0.28);
-      background: #0d1017;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-    }
-    .reader-card-art img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .reader-body h2 {
-      margin: 0 0 6px;
-      font-size: 1.55rem;
-    }
-    .reader-subtitle {
-      color: var(--muted, #9aa4b2);
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-    }
-    .reader-section {
-      margin-top: 14px;
-    }
-    .reader-section-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold, #d6b36a);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .reader-prose {
-      line-height: 1.68;
-      font-size: 1rem;
-      color: var(--text, #eef2f7);
-    }
-    .reader-prose p {
-      margin: 0 0 12px;
-    }
-    .reader-prose p:last-child {
-      margin-bottom: 0;
-    }
-    .reader-keywords {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .reader-nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .reader-nav-bar .btn {
-      min-width: 112px;
-      justify-content: center;
-    }
-    .reader-search-results {
-      margin-top: 10px;
-      display: none;
-      max-height: 260px;
-      overflow-y: auto;
-      background: rgba(13, 16, 23, 0.98);
-      border: 1px solid rgba(214, 179, 106, 0.3);
-      border-radius: 12px;
-      padding: 6px;
-    }
-    .reader-search-results.open {
-      display: block;
-    }
-    .reader-search-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 0;
-      color: inherit;
-      padding: 9px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .reader-search-item:hover,
-    .reader-search-item:focus {
-      background: rgba(214, 179, 106, 0.14);
-      outline: none;
-    }
-    .reader-search-item small {
-      color: var(--muted, #9aa4b2);
-      white-space: nowrap;
-    }
-    .reader-toc-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books &amp; Readers — Stardust Tarot</title>
+  <meta name="description" content="Explore the Stardust Library: The Sovereign Luminary Companion, Stardust: Encyclopedia Arcana, Vox Lumina, and The Workbook.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-badge">✦</div>
-        <div>
-          <div class="brand-title">Stardust Tarot</div>
-          <div class="brand-sub">Virtual Companion Reader</div>
-        </div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
       </a>
-      <nav class="nav" aria-label="Primary"></nav>
-    </div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./book.html" aria-current="page">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="kicker">Digital Companion • Interactive Edition</div>
-      <h1>Virtual Book Reader</h1>
-      <p>
-        Browse chapter by chapter, jump directly to any card or spread guide, or search across the companion text.
-      </p>
-
-      <div class="reader-toolbar">
-        <div>
-          <label class="small muted" for="bookSearch" style="display:block;margin-bottom:4px;">Search book &amp; meanings</label>
-          <input id="bookSearch" class="input" type="search" placeholder="Search card name, keyword, zodiac, or phrase..." autocomplete="off" />
-        </div>
-        <div>
-          <label class="small muted" for="bookJump" style="display:block;margin-bottom:4px;">Jump to section or card</label>
-          <select id="bookJump" class="select"></select>
-        </div>
-        <div style="align-self:end;">
-          <a class="btn" href="downloads.html">Download PDF / EPUB</a>
-        </div>
-      </div>
-
-      <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
-      <div id="chapterChips" class="reader-toc-chips" aria-label="Book sections"></div>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Stardust Library · Digital Editions &amp; Living Works</p>
+      <h1>Books &amp; Readers</h1>
+      <p class="hero-lead">Read the complete 78-card guidebook online, look up every card and correspondence in the reference compendium, or explore living manuscripts and illustrated spread lessons.</p>
     </section>
 
-    <article id="readerStage" class="reader-stage" aria-live="polite">
-      <p class="muted">Loading virtual companion...</p>
-    </article>
+    <section class="container">
+      <div class="grid-2">
+        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge">Book I · Complete Guidebook</span>
+            <h2 style="margin-top:0.65rem;font-size:1.35rem;">The Sovereign Luminary Companion</h2>
+            <p style="color:var(--muted);margin-bottom:0;">The full 244-page authored guidebook in searchable web format with chapter navigation, card anchors, upright and reversed meanings, Golden Dawn astrology, and mineral folklore.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+            <a class="btn btn-primary btn-sm" href="./companion.html">Read Online</a>
+            <a class="btn btn-secondary btn-sm" href="./downloads.html">Download PDF / EPUB</a>
+          </div>
+        </article>
 
-    <footer class="footer">
-      <div>Stardust Tarot Companion • Virtual Reader Prototype</div>
-      <div class="small">Tip: Swipe left/right on mobile or use ← / → arrow keys to turn pages.</div>
-    </footer>
+        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge">Reference Compendium</span>
+            <h2 style="margin-top:0.65rem;font-size:1.35rem;">Stardust: Encyclopedia Arcana</h2>
+            <p style="color:var(--muted);margin-bottom:0;">A page-turnable, searchable reference dictionary covering all 78 cards, full-resolution plate previews, correspondences, and spread guides.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+            <a class="btn btn-primary btn-sm" href="./stardustEA.html">Open Encyclopedia</a>
+          </div>
+        </article>
+
+        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge">Book II · Living Manuscript</span>
+            <h2 style="margin-top:0.65rem;font-size:1.35rem;">Vox Lumina</h2>
+            <p style="color:var(--muted);margin-bottom:0;">An evolving manuscript on intuitive tarot philosophy, energy work, space-holding, and personal card reflections—updated chapter by chapter.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+            <a class="btn btn-primary btn-sm" href="./voxlumina.html">Read Vox Lumina</a>
+          </div>
+        </article>
+
+        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge">Book III · Visual Study</span>
+            <h2 style="margin-top:0.65rem;font-size:1.35rem;">The Workbook</h2>
+            <p style="color:var(--muted);margin-bottom:0;">Card-by-card spread breakdowns, teaching notes, and visual walkthroughs designed for hands-on study alongside the deck.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+            <a class="btn btn-primary btn-sm" href="./workbook.html">Open The Workbook</a>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/data-bundle.js"></script>
-  <script>
-    (function () {
-      const SUIT_ORDER = [
-        { key: "Major Arcana", label: "Part I • Major Arcana" },
-        { key: "Wands", label: "Part II • Suit of Wands" },
-        { key: "Cups", label: "Part III • Suit of Cups" },
-        { key: "Swords", label: "Part IV • Suit of Swords" },
-        { key: "Pentacles", label: "Part V • Suit of Pentacles" }
-      ];
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
 
-      let pages = [];
-      let currentIndex = 0;
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function normalizeList(val) {
-        if (!val) return [];
-        if (Array.isArray(val)) return val.map(String).filter(Boolean);
-        return String(val).split(/[,;•|]/).map(s => s.trim()).filter(Boolean);
-      }
-
-      function formatParagraphs(text) {
-        const clean = String(text || "").trim();
-        if (!clean) return "";
-        return clean
-          .split(/\n{2,}|\r\n\r\n/)
-          .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-          .join("");
-      }
-
-      function buildBookPages(cards, spreads) {
-        const bookPages = [];
-
-        bookPages.push({
-          id: "cover",
-          chapter: "Front Matter",
-          chapterKey: "Front Matter",
-          title: "Stardust Tarot: Digital Companion",
-          subtitle: "Interactive Virtual Edition",
-          isIntro: true,
-          sections: [
-            {
-              label: "About This Virtual Book",
-              body: "Welcome to the interactive edition of the Stardust Tarot Digital Companion. Use the section chips above to jump straight into the Major Arcana, any Minor Arcana suit, or Spread Guides, or use the search bar to look up any card, astrological correspondence, or keyword."
-            },
-            {
-              label: "Offline Reading",
-              body: "Prefer reading in Apple Books, Kindle, or a standalone PDF viewer? Tap 'Download PDF / EPUB' in the toolbar above at any time."
-            }
-          ],
-          searchText: "stardust tarot digital companion welcome introduction guide"
-        });
-
-        SUIT_ORDER.forEach(group => {
-          const matching = (cards || []).filter(c => {
-            const s = (c.suit || c.arcana || "").toLowerCase();
-            if (group.key === "Major Arcana") {
-              return s.includes("major") || (!c.suit && (c.arcana || "").toLowerCase().includes("major"));
-            }
-            return s === group.key.toLowerCase();
-          });
-
-          matching.forEach((card, idx) => {
-            const title = card.name || card.title || `Card ${idx + 1}`;
-            const numLabel = card.number !== undefined && card.number !== null && card.number !== ""
-              ? `${card.number} • `
-              : "";
-            const astro = [card.astrology, card.zodiac, card.planet, card.element]
-              .filter(Boolean)
-              .join(" • ");
-            const keywords = normalizeList(card.keywords || card.upright_keywords);
-            const sections = [];
-
-            const upright = card.upright || card.meaning_upright || card.meaning || card.description;
-            if (upright) {
-              sections.push({ label: "Upright Meaning", body: upright });
-            }
-            const reversed = card.reversed || card.meaning_reversed || card.shadow;
-            if (reversed) {
-              sections.push({ label: "Reversed & Shadow", body: reversed });
-            }
-            const symbolism = card.symbolism || card.imagery || card.notes;
-            if (symbolism) {
-              sections.push({ label: "Symbolism & Imagery", body: symbolism });
-            }
-            const reflection = card.reflection || card.prompt || card.journal_prompt || card.affirmation;
-            if (reflection) {
-              sections.push({ label: "Reflection & Journal Prompt", body: reflection });
-            }
-            if (!sections.length) {
-              sections.push({
-                label: "Card Overview",
-                body: JSON.stringify(card)
-              });
-            }
-
-            const img = card.image || card.img || (card.id ? `assets/cards/${card.id}.webp` : "");
-            const searchBlob = [
-              title,
-              group.key,
-              astro,
-              keywords.join(" "),
-              sections.map(s => s.body).join(" ")
-            ].join(" ").toLowerCase();
-
-            bookPages.push({
-              id: card.id || `card-${bookPages.length}`,
-              chapter: group.label,
-              chapterKey: group.key,
-              title: `${numLabel}${title}`,
-              subtitle: astro || group.key,
-              image: img,
-              keywords,
-              sections,
-              searchText: searchBlob
-            });
-          });
-        });
-
-        (spreads || []).forEach((sp, idx) => {
-          const title = sp.name || sp.title || `Spread ${idx + 1}`;
-          const positions = Array.isArray(sp.positions)
-            ? sp.positions.map((p, i) => `${i + 1}. ${typeof p === "string" ? p : (p.name || p.label || "")}${p.meaning || p.description ? ` — ${p.meaning || p.description}` : ""}`).join("\n")
-            : "";
-          const sections = [];
-          if (sp.description || sp.overview) {
-            sections.push({ label: "Overview", body: sp.description || sp.overview });
-          }
-          if (positions) {
-            sections.push({ label: "Card Positions", body: positions });
-          }
-          bookPages.push({
-            id: sp.id || `spread-${idx}`,
-            chapter: "Part VI • Spread Guides",
-            chapterKey: "Spreads",
-            title,
-            subtitle: sp.card_count ? `${sp.card_count}-Card Spread` : "Tarot Spread",
-            sections,
-            searchText: `${title} spread ${sp.description || ""} ${positions}`.toLowerCase()
-          });
-        });
-
-        return bookPages;
-      }
-
-      function renderControls() {
-        const jump = document.getElementById("bookJump");
-        const chips = document.getElementById("chapterChips");
-
-        const groups = new Map();
-        pages.forEach((p, idx) => {
-          if (!groups.has(p.chapter)) groups.set(p.chapter, []);
-          groups.get(p.chapter).push({ p, idx });
-        });
-
-        jump.innerHTML = "";
-        groups.forEach((items, chapter) => {
-          const og = document.createElement("optgroup");
-          og.label = chapter;
-          items.forEach(({ p, idx }) => {
-            const opt = document.createElement("option");
-            opt.value = String(idx);
-            opt.textContent = p.title;
-            og.appendChild(opt);
-          });
-          jump.appendChild(og);
-        });
-
-        chips.innerHTML = "";
-        groups.forEach((items, chapter) => {
-          const firstIdx = items[0].idx;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip";
-          btn.dataset.chapter = chapter;
-          btn.textContent = chapter.replace(/^Part [IVX]+ • /, "");
-          btn.addEventListener("click", () => goToPage(firstIdx));
-          chips.appendChild(btn);
-        });
-      }
-
-      function renderPage(idx) {
-        if (!pages.length) return;
-        currentIndex = Math.max(0, Math.min(pages.length - 1, idx));
-        const page = pages[currentIndex];
-        const stage = document.getElementById("readerStage");
-
-        const jump = document.getElementById("bookJump");
-        if (jump) jump.value = String(currentIndex);
-
-        document.querySelectorAll("#chapterChips .chip").forEach(ch => {
-          ch.classList.toggle("active", ch.dataset.chapter === page.chapter);
-        });
-
-        const hasArt = Boolean(page.image);
-        const artHtml = hasArt
-          ? `<div class="reader-card-art"><img src="${escapeHtml(page.image)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
-          : "";
-
-        const keywordsHtml = page.keywords && page.keywords.length
-          ? `<div class="reader-keywords">${page.keywords.map(k => `<span class="badge">${escapeHtml(k)}</span>`).join("")}</div>`
-          : "";
-
-        const sectionsHtml = (page.sections || [])
-          .map(sec => `
-            <div class="reader-section">
-              <div class="reader-section-label">${escapeHtml(sec.label)}</div>
-              <div class="reader-prose">${formatParagraphs(sec.body)}</div>
-            </div>
-          `)
-          .join("");
-
-        stage.innerHTML = `
-          <div class="reader-meta">
-            <span class="reader-chapter-pill">${escapeHtml(page.chapter)}</span>
-            <span class="reader-page-count">Page ${currentIndex + 1} of ${pages.length}</span>
-          </div>
-          <div class="reader-card-layout ${hasArt ? "has-art" : ""}">
-            ${artHtml}
-            <div class="reader-body">
-              <h2>${escapeHtml(page.title)}</h2>
-              ${page.subtitle ? `<div class="reader-subtitle">${escapeHtml(page.subtitle)}</div>` : ""}
-              ${keywordsHtml}
-              ${sectionsHtml}
-            </div>
-          </div>
-          <div class="reader-nav-bar">
-            <button type="button" class="btn" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
-            <span class="small muted">${currentIndex + 1} / ${pages.length}</span>
-            <button type="button" class="btn primary" id="nextPageBtn" ${currentIndex === pages.length - 1 ? "disabled" : ""}>Next →</button>
-          </div>
-        `;
-
-        document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(currentIndex - 1));
-        document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(currentIndex + 1));
-
-        if (history.replaceState) {
-          history.replaceState(null, "", `#${encodeURIComponent(page.id)}`);
-        }
-      }
-
-      function goToPage(idx, scrollTop = true) {
-        renderPage(idx);
-        if (scrollTop) {
-          document.getElementById("readerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-
-      function setupSearch() {
-        const input = document.getElementById("bookSearch");
-        const box = document.getElementById("searchResults");
-
-        input.addEventListener("input", () => {
-          const q = input.value.trim().toLowerCase();
-          if (!q) {
-            box.classList.remove("open");
-            box.innerHTML = "";
-            return;
-          }
-
-          const matches = [];
-          for (let i = 0; i < pages.length; i++) {
-            if (pages[i].searchText.includes(q)) {
-              matches.push({ page: pages[i], idx: i });
-              if (matches.length >= 25) break;
-            }
-          }
-
-          if (!matches.length) {
-            box.innerHTML = `<div class="small muted" style="padding:10px 12px;">No matching passages found for "${escapeHtml(input.value)}".</div>`;
-            box.classList.add("open");
-            return;
-          }
-
-          box.innerHTML = matches
-            .map(({ page, idx }) => `
-              <button type="button" class="reader-search-item" data-idx="${idx}">
-                <span><strong>${escapeHtml(page.title)}</strong></span>
-                <small>${escapeHtml(page.chapter.replace(/^Part [IVX]+ • /, ""))} • p.${idx + 1}</small>
-              </button>
-            `)
-            .join("");
-
-          box.querySelectorAll(".reader-search-item").forEach(btn => {
-            btn.addEventListener("click", () => {
-              const target = Number(btn.dataset.idx);
-              box.classList.remove("open");
-              goToPage(target);
-            });
-          });
-
-          box.classList.add("open");
-        });
-      }
-
-      function setupGesturesAndKeys() {
-        document.addEventListener("keydown", e => {
-          if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-          if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
-          if (e.key === "ArrowRight") goToPage(currentIndex + 1);
-        });
-
-        let touchStartX = 0;
-        let touchStartY = 0;
-        const stage = document.getElementById("readerStage");
-        stage.addEventListener("touchstart", e => {
-          if (e.changedTouches.length === 1) {
-            touchStartX = e.changedTouches[0].clientX;
-            touchStartY = e.changedTouches[0].clientY;
-          }
-        }, { passive: true });
-
-        stage.addEventListener("touchend", e => {
-          if (e.changedTouches.length !== 1) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) goToPage(currentIndex + 1);
-            else goToPage(currentIndex - 1);
-          }
-        }, { passive: true });
-      }
-
-      async function init() {
-        let cards = [];
-        let spreads = [];
-
-        try {
-          if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.cards)) {
-            cards = window.STARDUST_DATA.cards;
-          } else {
-            const res = await fetch("assets/data/cards.json");
-            if (res.ok) cards = await res.json();
-          }
-        } catch (err) {
-          console.warn("Could not load cards data:", err);
-        }
-
-        try {
-          if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.spreads)) {
-            spreads = window.STARDUST_DATA.spreads;
-          } else {
-            const res = await fetch("assets/data/spreads.json");
-            if (res.ok) spreads = await res.json();
-          }
-        } catch (err) {
-          console.warn("Could not load spreads data:", err);
-        }
-
-        pages = buildBookPages(cards, spreads);
-        renderControls();
-        setupSearch();
-        setupGesturesAndKeys();
-
-        document.getElementById("bookJump").addEventListener("change", e => {
-          goToPage(Number(e.target.value));
-        });
-
-        const hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
-        const startIdx = hash ? pages.findIndex(p => p.id === hash) : 0;
-        renderPage(startIdx >= 0 ? startIdx : 0);
-      }
-
-      init();
-    })();
-  </script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
 </body>
 </html>
