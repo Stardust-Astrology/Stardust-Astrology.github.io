@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stardust Workbook — Teaching Spreads &amp; Video Walkthroughs</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .reader-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 720px) {
+      .reader-toolbar {
+        grid-template-columns: 1.3fr 1fr auto;
+        align-items: center;
+      }
+    }
+    .reader-stage {
+      margin-top: 16px;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    @media (min-width: 720px) {
+      .reader-stage {
+        padding: 34px 42px;
+      }
+    }
+    .reader-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .reader-chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.32);
+      color: var(--gold, #d6b36a);
+    }
+    .reader-page-count {
+      font-size: 0.85rem;
+      color: var(--muted, #9aa4b2);
+    }
+    .book-cover-spread {
+      max-width: 560px;
+      margin: 8px auto 16px;
+      text-align: center;
+      padding: 36px 22px 28px;
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 18%, rgba(214, 179, 106, 0.14), rgba(13, 16, 23, 0.92) 72%);
+      box-shadow: inset 0 0 0 6px rgba(214, 179, 106, 0.06);
+    }
+    .book-cover-ornament {
+      font-size: 1.5rem;
+      letter-spacing: 0.35em;
+      color: var(--gold, #d6b36a);
+      margin-bottom: 16px;
+    }
+    .book-cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.85rem, 4.4vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: var(--text, #eef2f7);
+    }
+    .book-cover-subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.12rem;
+      color: var(--gold, #d6b36a);
+      margin: 0 0 24px;
+    }
+    .book-cover-rule {
+      width: 96px;
+      height: 1px;
+      margin: 0 auto 24px;
+      background: linear-gradient(90deg, transparent, rgba(214, 179, 106, 0.65), transparent);
+    }
+    .book-cover-edition {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted, #9aa4b2);
+      margin-bottom: 24px;
+    }
+    .book-cover-note {
+      max-width: 440px;
+      margin: 0 auto;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--muted, #9aa4b2);
+    }
+    .workbook-entry {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .workbook-entry h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      margin: 0 0 6px;
+    }
+    .workbook-subtitle {
+      color: var(--muted, #9aa4b2);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .workbook-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .video-slot {
+      margin: 18px 0 22px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(214, 179, 106, 0.28);
+      background: rgba(11, 14, 20, 0.95);
+    }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+    }
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-placeholder {
+      padding: 24px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .video-placeholder-icon {
+      font-size: 1.4rem;
+      color: var(--gold, #d6b36a);
+      margin-bottom: 6px;
+    }
+    .video-placeholder-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .video-placeholder-sub {
+      font-size: 0.84rem;
+      color: var(--muted, #9aa4b2);
+    }
+    .spread-positions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    @media (min-width: 640px) {
+      .spread-positions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .position-slot {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .position-slot-num {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold, #d6b36a);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .position-slot-card {
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .position-slot-note {
+      font-size: 0.88rem;
+      color: var(--muted, #9aa4b2);
+      line-height: 1.55;
+    }
+    .anchor-block {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px dashed rgba(214, 179, 106, 0.34);
+      background: rgba(214, 179, 106, 0.04);
+    }
+    .anchor-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold, #d6b36a);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .anchor-prompt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      line-height: 1.68;
+      font-size: 0.99rem;
+      color: var(--muted, #9aa4b2);
+      margin: 0;
+    }
+    .reader-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .reader-nav-bar .btn {
+      min-width: 112px;
+      justify-content: center;
+    }
+    .reader-search-results {
+      margin-top: 10px;
+      display: none;
+      max-height: 260px;
+      overflow-y: auto;
+      background: rgba(13, 16, 23, 0.98);
+      border: 1px solid rgba(214, 179, 106, 0.3);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .reader-search-results.open {
+      display: block;
+    }
+    .reader-search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .reader-search-item:hover,
+    .reader-search-item:focus {
+      background: rgba(214, 179, 106, 0.14);
+      outline: none;
+    }
+    .reader-search-item small {
+      color: var(--muted, #9aa4b2);
+      white-space: nowrap;
+    }
+    .reader-toc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">The Workbook • Teaching Archive</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">Volume III • Teaching Spreads &amp; Walkthroughs</div>
+      <h1>The Stardust Workbook</h1>
+      <p>
+        Example readings pulled from the deck, paired with card-by-card teaching notes and archived video walkthroughs for visual learners.
+      </p>
+
+      <div class="reader-toolbar">
+        <div>
+          <label class="small muted" for="bookSearch" style="display:block;margin-bottom:4px;">Search case studies &amp; spreads</label>
+          <input id="bookSearch" class="input" type="search" placeholder="Search spread type, lesson theme, or card..." autocomplete="off" />
+        </div>
+        <div>
+          <label class="small muted" for="bookJump" style="display:block;margin-bottom:4px;">Jump to reading</label>
+          <select id="bookJump" class="select"></select>
+        </div>
+        <div style="align-self:end;">
+          <a class="btn" href="draw.html">Open Draw Table</a>
+        </div>
+      </div>
+
+      <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="chapterChips" class="reader-toc-chips" aria-label="Workbook sections"></div>
+    </section>
+
+    <article id="readerStage" class="reader-stage" aria-live="polite">
+      <p class="muted">Opening workbook...</p>
+    </article>
+
+    <footer class="footer">
+      <div>The Stardust Workbook • Teaching Spreads &amp; Video Walkthrough Archive</div>
+      <div class="small">Tip: Swipe left/right on mobile or use ← / → arrow keys to turn pages.</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    (function () {
+      const PAGES = [
+        {
+          id: "title-page",
+          part: "Title Page",
+          title: "The Stardust Workbook",
+          isCover: true,
+          searchText: "stardust workbook teaching spreads example readings video walkthroughs"
+        },
+        {
+          id: "lesson-1-single-card",
+          part: "Lesson I • Foundations",
+          title: "Example Reading I: Daily Energy & Single-Card Pull",
+          subtitle: "How to read a single card deeply without overcomplicating the message",
+          badges: ["1-Card Pull", "Beginner Friendly", "Video Slot Ready"],
+          youtubeId: "",
+          positions: [
+            { slot: "Position 1 • Core Energy", card: "Pulled via Draw Table", note: "Reserved for the card pulled in this example reading and its orientation (Upright / Reversed)." }
+          ],
+          anchors: [
+            {
+              label: "Teaching Note • Setting the Question",
+              prompt: "Reserved for how you framed the intention before pulling the card on stream or camera."
+            },
+            {
+              label: "Teaching Note • Visual & Intuitive Breakdown",
+              prompt: "Reserved for what you point out first in the artwork, how the energy feels, and how learners can apply this method."
+            }
+          ],
+          searchText: "lesson 1 single card pull daily energy beginner foundation"
+        },
+        {
+          id: "lesson-2-three-card",
+          part: "Lesson II • Narrative Flow",
+          title: "Example Reading II: Three-Card Spread",
+          subtitle: "Connecting Past, Present, and Trajectory into a single story",
+          badges: ["3-Card Spread", "Storytelling & Synthesis", "Video Slot Ready"],
+          youtubeId: "",
+          positions: [
+            { slot: "Position 1 • Root / Past", card: "Pulled via Draw Table", note: "Reserved for Card 1 and what it anchors in the reading." },
+            { slot: "Position 2 • Present Current", card: "Pulled via Draw Table", note: "Reserved for Card 2 and how it interacts with Position 1." },
+            { slot: "Position 3 • Emerging Path", card: "Pulled via Draw Table", note: "Reserved for Card 3 and the directional takeaway." }
+          ],
+          anchors: [
+            {
+              label: "Teaching Note • Reading Cards in Relationship",
+              prompt: "Reserved for your walkthrough on elemental flow, suit shifts, and how the three cards speak to one another."
+            },
+            {
+              label: "Teaching Note • Key Takeaway for Students",
+              prompt: "Reserved for the core lesson visual learners should notice when watching the archived session."
+            }
+          ],
+          searchText: "lesson 2 three card spread past present trajectory narrative flow"
+        },
+        {
+          id: "lesson-3-crossroads",
+          part: "Lesson III • Decision & Shadow",
+          title: "Example Reading III: Five-Card Crossroads",
+          subtitle: "Navigating choices, hidden blocks, and aligned action",
+          badges: ["5-Card Crossroads", "Intermediate", "Video Slot Ready"],
+          youtubeId: "",
+          positions: [
+            { slot: "Position 1 • The Heart of the Matter", card: "Pulled via Draw Table", note: "Reserved for the central card." },
+            { slot: "Position 2 • What Supports You", card: "Pulled via Draw Table", note: "Reserved for helpful momentum or allies." },
+            { slot: "Position 3 • What Resists or Clouds", card: "Pulled via Draw Table", note: "Reserved for friction, shadow, or blind spots." },
+            { slot: "Position 4 • Path A / Known Option", card: "Pulled via Draw Table", note: "Reserved for the first trajectory." },
+            { slot: "Position 5 • Path B / Aligned Shift", card: "Pulled via Draw Table", note: "Reserved for the alternative trajectory." }
+          ],
+          anchors: [
+            {
+              label: "Teaching Note • Synthesizing Tension & Choice",
+              prompt: "Reserved for how you weigh competing energies without giving fatalistic answers."
+            }
+          ],
+          searchText: "lesson 3 five card crossroads decision shadow choice"
+        },
+        {
+          id: "lesson-4-deep-dive",
+          part: "Lesson IV • Mastery Layouts",
+          title: "Example Reading IV: Celtic Cross / Twelve-House Case Study",
+          subtitle: "Full-session walkthrough for complex multi-layered readings",
+          badges: ["Full Spread", "Advanced Synthesis", "Video Slot Ready"],
+          youtubeId: "",
+          positions: [
+            { slot: "Core Cross & Foundation", card: "Pulled via Draw Table", note: "Reserved for Positions 1–6 summary." },
+            { slot: "Staff & Culmination", card: "Pulled via Draw Table", note: "Reserved for Positions 7–10 (or Houses 1–12) synthesis." }
+          ],
+          anchors: [
+            {
+              label: "Teaching Note • Pacing a Full Reading",
+              prompt: "Reserved for how you hold the thread of a large spread on stream without losing clarity."
+            },
+            {
+              label: "Teaching Note • Session Archive & Q&A Notes",
+              prompt: "Reserved for follow-up reflections and student questions from the recorded session."
+            }
+          ],
+          searchText: "lesson 4 celtic cross twelve house mastery full spread case study"
+        }
+      ];
+
+      let currentIndex = 0;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderControls() {
+        const jump = document.getElementById("bookJump");
+        const chips = document.getElementById("chapterChips");
+
+        const groups = new Map();
+        PAGES.forEach((p, idx) => {
+          if (!groups.has(p.part)) groups.set(p.part, []);
+          groups.get(p.part).push({ p, idx });
+        });
+
+        jump.innerHTML = "";
+        groups.forEach((items, part) => {
+          const og = document.createElement("optgroup");
+          og.label = part;
+          items.forEach(({ p, idx }) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = p.title;
+            og.appendChild(opt);
+          });
+          jump.appendChild(og);
+        });
+
+        chips.innerHTML = "";
+        PAGES.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.dataset.idx = String(idx);
+          btn.textContent = p.isCover ? "Title Page" : p.part.replace(/^Lesson [IVX]+ • /, "");
+          btn.addEventListener("click", () => goToPage(idx));
+          chips.appendChild(btn);
+        });
+      }
+
+      function renderPage(idx) {
+        currentIndex = Math.max(0, Math.min(PAGES.length - 1, idx));
+        const page = PAGES[currentIndex];
+        const stage = document.getElementById("readerStage");
+
+        const jump = document.getElementById("bookJump");
+        if (jump) jump.value = String(currentIndex);
+
+        document.querySelectorAll("#chapterChips .chip").forEach(ch => {
+          ch.classList.toggle("active", Number(ch.dataset.idx) === currentIndex);
+        });
+
+        let bodyHtml = "";
+        if (page.isCover) {
+          bodyHtml = `
+            <div class="book-cover-spread">
+              <div class="book-cover-ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
+              <h2 class="book-cover-title">The Stardust<br>Workbook</h2>
+              <div class="book-cover-subtitle">Example Readings, Spread Breakdowns &amp; Visual Walkthroughs</div>
+              <div class="book-cover-rule"></div>
+              <div class="book-cover-edition">Volume III • Teaching &amp; Study Companion</div>
+              <p class="book-cover-note">
+                A living collection of spreads pulled on the Stardust Draw Table—pairing written position-by-position breakdowns with archived video walkthroughs for visual learners.
+              </p>
+            </div>
+          `;
+        } else {
+          const badgesHtml = (page.badges || []).length
+            ? `<div class="workbook-badges">${page.badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}</div>`
+            : "";
+
+          const videoHtml = page.youtubeId
+            ? `
+              <div class="video-slot">
+                <div class="video-frame-wrap">
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(page.youtubeId)}"
+                    title="${escapeHtml(page.title)} Video Walkthrough"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"></iframe>
+                </div>
+              </div>
+            `
+            : `
+              <div class="video-slot">
+                <div class="video-placeholder">
+                  <div class="video-placeholder-icon">▶</div>
+                  <div class="video-placeholder-title">Archived Video Walkthrough Slot</div>
+                  <div class="video-placeholder-sub">Ready for YouTube archive embed from Twitch / TikTok / Instagram live reading</div>
+                </div>
+              </div>
+            `;
+
+          const positionsHtml = (page.positions || []).length
+            ? `
+              <div class="spread-positions-grid">
+                ${page.positions.map(pos => `
+                  <div class="position-slot">
+                    <div class="position-slot-num">${escapeHtml(pos.slot)}</div>
+                    <div class="position-slot-card">${escapeHtml(pos.card)}</div>
+                    <div class="position-slot-note">${escapeHtml(pos.note)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            `
+            : "";
+
+          const anchorsHtml = (page.anchors || [])
+            .map(a => `
+              <div class="anchor-block">
+                <div class="anchor-label">${escapeHtml(a.label)}</div>
+                <p class="anchor-prompt">${escapeHtml(a.prompt)}</p>
+              </div>
+            `)
+            .join("");
+
+          bodyHtml = `
+            <div class="workbook-entry">
+              <h2>${escapeHtml(page.title)}</h2>
+              ${page.subtitle ? `<div class="workbook-subtitle">${escapeHtml(page.subtitle)}</div>` : ""}
+              ${badgesHtml}
+              ${videoHtml}
+              ${positionsHtml}
+              ${anchorsHtml}
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="reader-meta">
+            <span class="reader-chapter-pill">${escapeHtml(page.part)}</span>
+            <span class="reader-page-count">Page ${currentIndex + 1} of ${PAGES.length}</span>
+          </div>
+          ${bodyHtml}
+          <div class="reader-nav-bar">
+            <button type="button" class="btn" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <span class="small muted">${currentIndex + 1} / ${PAGES.length}</span>
+            <button type="button" class="btn primary" id="nextPageBtn" ${currentIndex === PAGES.length - 1 ? "disabled" : ""}>Next →</button>
+          </div>
+        `;
+
+        document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(currentIndex - 1));
+        document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(currentIndex + 1));
+
+        if (history.replaceState) {
+          history.replaceState(null, "", `#${encodeURIComponent(page.id)}`);
+        }
+      }
+
+      function goToPage(idx, scrollTop = true) {
+        renderPage(idx);
+        if (scrollTop) {
+          document.getElementById("readerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function setupSearch() {
+        const input = document.getElementById("bookSearch");
+        const box = document.getElementById("searchResults");
+
+        input.addEventListener("input", () => {
+          const q = input.value.trim().toLowerCase();
+          if (!q) {
+            box.classList.remove("open");
+            box.innerHTML = "";
+            return;
+          }
+
+          const matches = [];
+          for (let i = 0; i < PAGES.length; i++) {
+            const p = PAGES[i];
+            const haystack = `${p.title} ${p.subtitle || ""} ${p.searchText || ""}`.toLowerCase();
+            if (haystack.includes(q)) {
+              matches.push({ page: p, idx: i });
+            }
+          }
+
+          if (!matches.length) {
+            box.innerHTML = `<div class="small muted" style="padding:10px 12px;">No matching readings found for "${escapeHtml(input.value)}".</div>`;
+            box.classList.add("open");
+            return;
+          }
+
+          box.innerHTML = matches
+            .map(({ page, idx }) => `
+              <button type="button" class="reader-search-item" data-idx="${idx}">
+                <span><strong>${escapeHtml(page.title)}</strong></span>
+                <small>${escapeHtml(page.part)} • p.${idx + 1}</small>
+              </button>
+            `)
+            .join("");
+
+          box.querySelectorAll(".reader-search-item").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const target = Number(btn.dataset.idx);
+              box.classList.remove("open");
+              goToPage(target);
+            });
+          });
+
+          box.classList.add("open");
+        });
+      }
+
+      function setupGesturesAndKeys() {
+        document.addEventListener("keydown", e => {
+          if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
+          if (e.key === "ArrowRight") goToPage(currentIndex + 1);
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const stage = document.getElementById("readerStage");
+        stage.addEventListener("touchstart", e => {
+          if (e.changedTouches.length === 1) {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+          }
+        }, { passive: true });
+
+        stage.addEventListener("touchend", e => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToPage(currentIndex + 1);
+            else goToPage(currentIndex - 1);
+          }
+        }, { passive: true });
+      }
+
+      renderControls();
+      setupSearch();
+      setupGesturesAndKeys();
+
+      document.getElementById("bookJump").addEventListener("change", e => {
+        goToPage(Number(e.target.value));
+      });
+
+      const hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+      const startIdx = hash ? PAGES.findIndex(p => p.id === hash) : 0;
+      renderPage(startIdx >= 0 ? startIdx : 0);
+    })();
+  </script>
+</body>
+</html>
