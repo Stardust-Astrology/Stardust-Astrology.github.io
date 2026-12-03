@@ -59,7 +59,7 @@
         <div id="spread-info" style="margin-top:1rem;"></div>
       </div>
 
-      <div id="spread-stage" class="drawn-grid"></div>
+      <div id="spread-stage" class="drawn-grid tarot-cloth-stage"></div>
     </section>
   </main>
 
@@ -93,8 +93,8 @@
 
     function applySpreadLayoutClass(sp) {
       stageEl.className = sp && sp.id
-        ? `drawn-grid spread-layout-${sp.id}`
-        : 'drawn-grid';
+        ? `drawn-grid tarot-cloth-stage spread-layout-${sp.id}`
+        : 'drawn-grid tarot-cloth-stage';
     }
 
     function updateSpreadChipStates(selectedId) {

@@ -60,7 +60,7 @@
         <p id="draw-status" aria-live="polite" style="margin:0.85rem 0 0;color:var(--muted);font-size:0.9rem;">Choose a spread configuration and press "Shuffle &amp; Draw" to begin.</p>
       </div>
 
-      <div id="draw-stage" class="drawn-grid"></div>
+      <div id="draw-stage" class="drawn-grid tarot-cloth-stage"></div>
     </section>
   </main>
 
@@ -95,8 +95,8 @@
 
     function applySpreadLayoutClass(sp) {
       stageEl.className = sp && sp.id
-        ? `drawn-grid spread-layout-${sp.id}`
-        : 'drawn-grid';
+        ? `drawn-grid tarot-cloth-stage spread-layout-${sp.id}`
+        : 'drawn-grid tarot-cloth-stage';
     }
 
     function renderSpreadInfo(sp) {
