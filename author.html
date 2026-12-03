@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stardust Author — Writing Desk &amp; Site Requests</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .author-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .author-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      color: var(--gold, #d6b36a);
+    }
+
+    .workspace-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .workspace-switcher .chip {
+      padding: 9px 14px;
+      font-size: 0.9rem;
+    }
+
+    .author-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 16px;
+      align-items: start;
+    }
+    @media (min-width: 920px) {
+      .author-grid {
+        grid-template-columns: 1.45fr 1fr;
+      }
+    }
+
+    .author-panel {
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    @media (min-width: 720px) {
+      .author-panel {
+        padding: 26px 28px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .section-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .section-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text, #eef2f7);
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .section-pill:hover,
+    .section-pill:focus {
+      border-color: rgba(214, 179, 106, 0.45);
+      outline: none;
+    }
+    .section-pill.active {
+      background: rgba(214, 179, 106, 0.18);
+      border-color: var(--gold, #d6b36a);
+      color: var(--gold, #d6b36a);
+      font-weight: 600;
+    }
+    .section-pill.private-pill.active {
+      background: rgba(168, 130, 255, 0.18);
+      border-color: #b794f6;
+      color: #d6bcfa;
+    }
+
+    .privacy-notice {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      border: 1px solid rgba(214, 179, 106, 0.24);
+      background: rgba(214, 179, 106, 0.06);
+      color: var(--muted, #9aa4b2);
+    }
+    .privacy-notice.is-private {
+      border-color: rgba(183, 148, 246, 0.36);
+      background: rgba(168, 130, 255, 0.09);
+      color: #e9d8fd;
+    }
+
+    .author-field {
+      margin-bottom: 14px;
+    }
+    .author-field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold, #d6b36a);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .author-field label span.hint {
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 400;
+      color: var(--muted, #9aa4b2);
+      font-size: 0.8rem;
+    }
+    .author-textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.02rem;
+      line-height: 1.72;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 14, 21, 0.92);
+      color: var(--text, #eef2f7);
+    }
+    .author-textarea:focus {
+      outline: none;
+      border-color: var(--gold, #d6b36a);
+    }
+
+    .meta-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .meta-two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .author-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .status-line {
+      font-size: 0.84rem;
+      color: #7ee2b8;
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    /* Right-hand Log / History List */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .entry-card {
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .entry-card.is-private {
+      border-color: rgba(183, 148, 246, 0.3);
+      background: rgba(168, 130, 255, 0.05);
+    }
+    .entry-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .entry-card-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      line-height: 1.35;
+    }
+    .entry-card-meta {
+      font-size: 0.78rem;
+      color: var(--muted, #9aa4b2);
+      margin-bottom: 7px;
+    }
+    .entry-card-excerpt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--muted, #9aa4b2);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .entry-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .entry-card-actions .btn {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    .anchor-preview-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed rgba(214, 179, 106, 0.32);
+      background: rgba(214, 179, 106, 0.04);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--muted, #9aa4b2);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">Author • Writing Desk &amp; Site Requests</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="author-header-bar">
+        <div class="kicker" style="margin:0;">Author Desk • Non-Destructive Publishing</div>
+        <span class="author-status-badge" id="authorAuthBadge">Local Draft Mode • Gmail Gate Pending</span>
+      </div>
+      <h1>Stardust Author Desk</h1>
+      <p>
+        Write entries for Musings, add passages directly into <em>Vox Lumina</em> chapters, or log site changes you want Seth to make—without ever touching code or overwriting past work.
+      </p>
+
+      <div class="workspace-switcher" role="tablist" aria-label="Author workspaces">
+        <button type="button" class="chip active" data-workspace="musings">✦ Musings Journal</button>
+        <button type="button" class="chip" data-workspace="vox">✧ Vox Lumina Manuscript</button>
+        <button type="button" class="chip" data-workspace="requests">⚙ Site Change Requests</button>
+        <a class="btn" href="studio.html" style="margin-left:auto;">Open Live Draw Studio →</a>
+      </div>
+    </section>
+
+    <!-- WORKSPACE 1: MUSINGS (LIVEJOURNAL-STYLE EDITOR) -->
+    <section id="ws-musings" class="author-grid" aria-label="Musings editor">
+      <div class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="musingsFormHeading">New Musings Post</h2>
+            <div class="small muted">Choose a section, write freely, and save non-destructively</div>
+          </div>
+          <a class="btn" href="musings.html">View Public Musings</a>
+        </div>
+
+        <div class="author-field">
+          <label>Section</label>
+          <div class="section-pills" id="musingsSectionPills" role="group" aria-label="Musings section">
+            <button type="button" class="section-pill active" data-section="Reflections">Reflections</button>
+            <button type="button" class="section-pill" data-section="Public Journal">Public Journal</button>
+            <button type="button" class="section-pill private-pill" data-section="Private Entry">🔒 Private Entry</button>
+            <button type="button" class="section-pill" data-section="Affirmations">Affirmations</button>
+          </div>
+          <div id="musingsPrivacyBanner" class="privacy-notice">
+            <strong>Public Section:</strong> Visible on <code>stardustastrology.net/musings</code> once published.
+          </div>
+        </div>
+
+        <div class="author-field">
+          <label for="musingsTitle">Entry Title <span class="hint">Optional for short affirmations</span></label>
+          <input id="musingsTitle" class="input" type="text" placeholder="e.g., Full Moon Reflections on the High Priestess..." />
+        </div>
+
+        <div class="author-field">
+          <label for="musingsBody">Writing <span class="hint">Blank lines separate paragraphs</span></label>
+          <textarea
+            id="musingsBody"
+            class="author-textarea"
+            placeholder="Write what is moving through your practice, your thoughts, or your heart today..."></textarea>
+        </div>
+
+        <div class="meta-two-col">
+          <div class="author-field">
+            <label for="musingsKeywords">Keywords / Hashtags <span class="hint">Optional</span></label>
+            <input id="musingsKeywords" class="input" type="text" placeholder="#intuition, #moonwork, #highpriestess" />
+          </div>
+          <div class="author-field">
+            <label for="musingsInspiration">Mood / Song / Book <span class="hint">Optional</span></label>
+            <input id="musingsInspiration" class="input" type="text" placeholder="Listening to..., Reading..., or Current mood..." />
+          </div>
+        </div>
+
+        <div class="author-actions">
+          <button type="button" class="btn primary" id="saveMusingsBtn">✦ Save Musings Entry</button>
+          <button type="button" class="btn" id="resetMusingsBtn">Clear / New Post</button>
+        </div>
+        <div id="musingsStatus" class="status-line" aria-live="polite"></div>
+      </div>
+
+      <!-- Saved Musings History -->
+      <aside class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Saved Entries</h2>
+            <div class="small muted">Revisions preserved automatically on edit</div>
+          </div>
+          <button type="button" class="btn" id="exportMusingsBtn">Export JSON</button>
+        </div>
+
+        <div class="section-pills" id="musingsFilterPills">
+          <button type="button" class="section-pill active" data-filter="All">All</button>
+          <button type="button" class="section-pill" data-filter="Reflections">Reflections</button>
+          <button type="button" class="section-pill" data-filter="Public Journal">Public Journal</button>
+          <button type="button" class="section-pill private-pill" data-filter="Private Entry">🔒 Private</button>
+          <button type="button" class="section-pill" data-filter="Affirmations">Affirmations</button>
+        </div>
+
+        <div id="musingsEntryList" class="entry-list"></div>
+      </aside>
+    </section>
+
+    <!-- WORKSPACE 2: VOX LUMINA MANUSCRIPT EDITOR -->
+    <section id="ws-vox" class="author-grid" style="display:none;" aria-label="Vox Lumina editor">
+      <div class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Write Into <em>Vox Lumina</em></h2>
+            <div class="small muted">Select a chapter &amp; segment to inject your voice into the manuscript</div>
+          </div>
+          <a class="btn" href="voxlumina.html">Open Vox Lumina</a>
+        </div>
+
+        <div class="author-field">
+          <label for="voxChapterSelect">1. Select Chapter</label>
+          <select id="voxChapterSelect" class="select"></select>
+        </div>
+
+        <div class="author-field">
+          <label for="voxSegmentSelect">2. Select Anchor Segment</label>
+          <select id="voxSegmentSelect" class="select"></select>
+        </div>
+
+        <div id="voxAnchorContext" class="anchor-preview-box"></div>
+
+        <div class="author-field">
+          <label for="voxPassageTitle">Passage Heading <span class="hint">Optional subheading inside this segment</span></label>
+          <input id="voxPassageTitle" class="input" type="text" placeholder="e.g., Listening Beneath the Symbols..." />
+        </div>
+
+        <div class="author-field">
+          <label for="voxPassageBody">Manuscript Text</label>
+          <textarea
+            id="voxPassageBody"
+            class="author-textarea"
+            placeholder="Start typing your passage for this segment of Vox Lumina..."></textarea>
+        </div>
+
+        <div class="meta-two-col">
+          <div class="author-field">
+            <label for="voxKeywords">Keywords / Hashtags <span class="hint">Optional</span></label>
+            <input id="voxKeywords" class="input" type="text" placeholder="#arcanavoice, #energywork, #wands" />
+          </div>
+          <div class="author-field">
+            <label for="voxInspiration">Inspiration / Song / Book <span class="hint">Optional</span></label>
+            <input id="voxInspiration" class="input" type="text" placeholder="Inspired by song, book, or session..." />
+          </div>
+        </div>
+
+        <div class="author-actions">
+          <button type="button" class="btn primary" id="saveVoxBtn">✧ Save to Vox Lumina</button>
+          <button type="button" class="btn" id="resetVoxBtn">New Passage</button>
+        </div>
+        <div id="voxStatus" class="status-line" aria-live="polite"></div>
+      </div>
+
+      <aside class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Manuscript Additions</h2>
+            <div class="small muted">Appended non-destructively to chapters</div>
+          </div>
+          <button type="button" class="btn" id="exportVoxBtn">Export JSON</button>
+        </div>
+        <div id="voxEntryList" class="entry-list"></div>
+      </aside>
+    </section>
+
+    <!-- WORKSPACE 3: SITE CHANGE REQUESTS -->
+    <section id="ws-requests" class="author-grid" style="display:none;" aria-label="Site change requests">
+      <div class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Site Change Request</h2>
+            <div class="small muted">Log tweaks, layout wishes, or bugs for Seth—no texts or calls needed</div>
+          </div>
+        </div>
+
+        <div class="meta-two-col">
+          <div class="author-field">
+            <label for="reqArea">Page or Feature</label>
+            <select id="reqArea" class="select">
+              <option value="Live Draw Studio">Live Draw Studio</option>
+              <option value="Vox Lumina">Vox Lumina (Book)</option>
+              <option value="Encyclopedia Arcana">Encyclopedia Arcana (Book)</option>
+              <option value="The Workbook">The Workbook (Book)</option>
+              <option value="Musings Journal">Musings Journal</option>
+              <option value="Card Library & Spreads">Card Library &amp; Spreads</option>
+              <option value="Colors, Fonts & Vibe">Colors, Fonts &amp; Vibe</option>
+              <option value="Other / New Idea">Other / New Idea</option>
+            </select>
+          </div>
+          <div class="author-field">
+            <label for="reqPriority">Priority / Vibe</label>
+            <select id="reqPriority" class="select">
+              <option value="Idea / Nice to have">Idea / Nice to have</option>
+              <option value="Whenever you have time">Whenever you have time</option>
+              <option value="Next update please">Next update please</option>
+              <option value="Something looks broken">Something looks broken</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="author-field">
+          <label for="reqSummary">Short Summary</label>
+          <input id="reqSummary" class="input" type="text" placeholder="e.g., Make the font slightly larger on the Vox reader on my tablet" />
+        </div>
+
+        <div class="author-field">
+          <label for="reqDetails">Details &amp; How You Picture It</label>
+          <textarea
+            id="reqDetails"
+            class="author-textarea"
+            style="min-height: 160px;"
+            placeholder="Describe what you noticed or what would make it feel even better to use..."></textarea>
+        </div>
+
+        <div class="author-actions">
+          <button type="button" class="btn primary" id="saveReqBtn">⚙ Submit Change Request</button>
+        </div>
+        <div id="reqStatus" class="status-line" aria-live="polite"></div>
+      </div>
+
+      <aside class="author-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Request Log</h2>
+            <div class="small muted">Permanent record of requested updates</div>
+          </div>
+          <button type="button" class="btn" id="exportReqBtn">Export JSON</button>
+        </div>
+        <div id="reqEntryList" class="entry-list"></div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <div>Stardust Author Desk • Non-Destructive Publishing &amp; Change Log</div>
+      <div class="small">Entries save locally on this device and export cleanly for Cloudflare + GitHub sync.</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    (function () {
+      const KEYS = {
+        musings: "stardust_author_musings_v1",
+        vox: "stardust_author_vox_v1",
+        requests: "stardust_author_requests_v1"
+      };
+
+      const VOX_STRUCTURE = [
+        {
+          chapterId: "chapter-1-philosophy",
+          chapterTitle: "Chapter I: Philosophy of Interpretation",
+          segments: [
+            { id: "core-beliefs", label: "Core Beliefs on Tarot", prompt: "Your foundational philosophy: what tarot is to you, how you approach a reading, and the principles that guide your voice." },
+            { id: "intuition-tradition", label: "Intuition & Tradition", prompt: "Reflections on balancing traditional card symbolism with direct intuitive knowing." }
+          ]
+        },
+        {
+          chapterId: "chapter-2-energy-work",
+          chapterTitle: "Chapter II: Energy Work & Practice",
+          segments: [
+            { id: "preparing-space", label: "Preparing the Space & Self", prompt: "How you ground, clear energy, center yourself, and attune to the deck before opening a session." },
+            { id: "ethics-boundaries", label: "Ethics, Boundaries & Flow", prompt: "Your approach to energetic boundaries, intention-setting, and closing a reading cleanly." }
+          ]
+        },
+        {
+          chapterId: "chapter-3-major-arcana",
+          chapterTitle: "Chapter III: The Major Arcana",
+          segments: [
+            { id: "understanding-major", label: "Understanding the Major Arcana", prompt: "Your interpretation of the 22 Major Arcana as spiritual milestones, energetic currents, and archetypal teachers." },
+            { id: "major-card-notes", label: "Personal Card Notes", prompt: "Individual Major Arcana reflections and cards that carry special resonance in your practice." }
+          ]
+        },
+        {
+          chapterId: "chapter-4-wands",
+          chapterTitle: "Chapter IV: The Suit of Wands",
+          segments: [
+            { id: "interpreting-wands", label: "Interpreting Wands", prompt: "How you read the Fire element, inspiration, momentum, and spiritual drive across the Suit of Wands." },
+            { id: "wands-card-notes", label: "Individual Card Reflections", prompt: "Notes on specific Wands cards, court personalities, and energetic patterns." }
+          ]
+        },
+        {
+          chapterId: "chapter-5-cups",
+          chapterTitle: "Chapter V: The Suit of Cups",
+          segments: [
+            { id: "interpreting-cups", label: "Interpreting Cups", prompt: "How you read the Water element, emotional currents, empathy, and relational energy across the Suit of Cups." },
+            { id: "cups-card-notes", label: "Individual Card Reflections", prompt: "Notes on specific Cups cards, court personalities, and emotional archetypes." }
+          ]
+        },
+        {
+          chapterId: "chapter-6-swords",
+          chapterTitle: "Chapter VI: The Suit of Swords",
+          segments: [
+            { id: "interpreting-swords", label: "Interpreting Swords", prompt: "How you read the Air element, mental clarity, discernment, shadow beliefs, and truth across the Suit of Swords." },
+            { id: "swords-card-notes", label: "Individual Card Reflections", prompt: "Notes on specific Swords cards, court personalities, and breakthroughs." }
+          ]
+        },
+        {
+          chapterId: "chapter-7-pentacles",
+          chapterTitle: "Chapter VII: The Suit of Pentacles",
+          segments: [
+            { id: "interpreting-pentacles", label: "Interpreting Pentacles", prompt: "How you read the Earth element, physical grounding, abundance, patience, and manifestation across the Suit of Pentacles." },
+            { id: "pentacles-card-notes", label: "Individual Card Reflections", prompt: "Notes on specific Pentacles cards, court personalities, and grounded wisdom." }
+          ]
+        },
+        {
+          chapterId: "chapter-8-spreads-and-voice",
+          chapterTitle: "Chapter VIII: Signature Spreads & Living Notes",
+          segments: [
+            { id: "original-spreads", label: "Original Spreads", prompt: "Spreads you design yourself—their positions, intentions, and energetic flow." },
+            { id: "field-notes", label: "Field Notes & Evolution", prompt: "Ongoing observations, reading insights, and chapters yet to be dreamed into form." }
+          ]
+        }
+      ];
+
+      let musingsEntries = [];
+      let voxEntries = [];
+      let requestEntries = [];
+
+      let activeMusingsSection = "Reflections";
+      let musingsFilter = "All";
+      let editingMusingsId = null;
+      let editingVoxId = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function readStore(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function writeStore(key, arr) {
+        try {
+          localStorage.setItem(key, JSON.stringify(arr));
+        } catch (err) {
+          console.warn("Storage write failed:", err);
+        }
+      }
+
+      function parseTags(str) {
+        return String(str || "")
+          .split(/[,;\s]+/)
+          .map(t => t.trim())
+          .filter(Boolean)
+          .map(t => (t.startsWith("#") ? t : `#${t}`));
+      }
+
+      function downloadJson(filename, data) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // Workspace Tab Switching
+      document.querySelectorAll(".workspace-switcher .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ws = btn.dataset.workspace;
+          document.querySelectorAll(".workspace-switcher .chip").forEach(b => b.classList.toggle("active", b === btn));
+          document.getElementById("ws-musings").style.display = ws === "musings" ? "grid" : "none";
+          document.getElementById("ws-vox").style.display = ws === "vox" ? "grid" : "none";
+          document.getElementById("ws-requests").style.display = ws === "requests" ? "grid" : "none";
+        });
+      });
+
+      // ---------------- MUSINGS LOGIC ----------------
+      function updateMusingsSectionUI() {
+        document.querySelectorAll("#musingsSectionPills .section-pill").forEach(pill => {
+          pill.classList.toggle("active", pill.dataset.section === activeMusingsSection);
+        });
+        const banner = document.getElementById("musingsPrivacyBanner");
+        if (activeMusingsSection === "Private Entry") {
+          banner.classList.add("is-private");
+          banner.innerHTML = "<strong>🔒 Private Entry (Off-Site Only):</strong> Stored strictly in your private author vault (Cloudflare KV once connected) and <strong>never</strong> published to the public site or GitHub.";
+        } else {
+          banner.classList.remove("is-private");
+          banner.innerHTML = `<strong>Public Section (${escapeHtml(activeMusingsSection)}):</strong> Appears under <em>${escapeHtml(activeMusingsSection)}</em> on <code>stardustastrology.net/musings</code>.`;
+        }
+      }
+
+      function resetMusingsForm() {
+        editingMusingsId = null;
+        document.getElementById("musingsFormHeading").textContent = "New Musings Post";
+        document.getElementById("musingsTitle").value = "";
+        document.getElementById("musingsBody").value = "";
+        document.getElementById("musingsKeywords").value = "";
+        document.getElementById("musingsInspiration").value = "";
+        document.getElementById("saveMusingsBtn").textContent = "✦ Save Musings Entry";
+      }
+
+      function renderMusingsList() {
+        const list = document.getElementById("musingsEntryList");
+        const filtered = musingsEntries.filter(e => musingsFilter === "All" || e.section === musingsFilter);
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="small muted">No entries in ${escapeHtml(musingsFilter)} yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered
+          .map(entry => {
+            const isPriv = entry.section === "Private Entry";
+            const revCount = Array.isArray(entry.revisions) ? entry.revisions.length : 0;
+            const dateStr = new Date(entry.updatedAt || entry.createdAt).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+            return `
+              <div class="entry-card ${isPriv ? "is-private" : ""}">
+                <div class="entry-card-top">
+                  <div class="entry-card-title">${escapeHtml(entry.title || "(Untitled Entry)")}</div>
+                  <span class="badge">${isPriv ? "🔒 Private" : escapeHtml(entry.section)}</span>
+                </div>
+                <div class="entry-card-meta">
+                  ${dateStr}${revCount ? ` • ${revCount} prior revision${revCount > 1 ? "s" : ""} kept` : ""}${entry.published === false ? " • Hidden" : ""}
+                </div>
+                <div class="entry-card-excerpt">${escapeHtml(entry.body)}</div>
+                <div class="entry-card-actions">
+                  <button type="button" class="btn" data-edit-musings="${escapeHtml(entry.id)}">Edit</button>
+                  <button type="button" class="btn" data-toggle-musings="${escapeHtml(entry.id)}">${entry.published === false ? "Restore" : "Hide"}</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        list.querySelectorAll("[data-edit-musings]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = musingsEntries.find(e => e.id === btn.dataset.editMusings);
+            if (!target) return;
+            editingMusingsId = target.id;
+            activeMusingsSection = target.section || "Reflections";
+            updateMusingsSectionUI();
+            document.getElementById("musingsFormHeading").textContent = "Editing Entry (Prior Version Preserved)";
+            document.getElementById("musingsTitle").value = target.title || "";
+            document.getElementById("musingsBody").value = target.body || "";
+            document.getElementById("musingsKeywords").value = (target.keywords || []).join(" ");
+            document.getElementById("musingsInspiration").value = target.inspiration || "";
+            document.getElementById("saveMusingsBtn").textContent = "✦ Update Entry (Keep Revision)";
+          });
+        });
+
+        list.querySelectorAll("[data-toggle-musings]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = musingsEntries.find(e => e.id === btn.dataset.toggleMusings);
+            if (!target) return;
+            target.published = target.published === false ? true : false;
+            target.updatedAt = new Date().toISOString();
+            writeStore(KEYS.musings, musingsEntries);
+            renderMusingsList();
+          });
+        });
+      }
+
+      document.querySelectorAll("#musingsSectionPills .section-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          activeMusingsSection = pill.dataset.section;
+          updateMusingsSectionUI();
+        });
+      });
+
+      document.querySelectorAll("#musingsFilterPills .section-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          musingsFilter = pill.dataset.filter;
+          document.querySelectorAll("#musingsFilterPills .section-pill").forEach(p => p.classList.toggle("active", p === pill));
+          renderMusingsList();
+        });
+      });
+
+      document.getElementById("saveMusingsBtn").addEventListener("click", () => {
+        const body = document.getElementById("musingsBody").value.trim();
+        if (!body) {
+          document.getElementById("musingsStatus").textContent = "Write a few lines first before saving.";
+          return;
+        }
+        const title = document.getElementById("musingsTitle").value.trim();
+        const keywords = parseTags(document.getElementById("musingsKeywords").value);
+        const inspiration = document.getElementById("musingsInspiration").value.trim();
+        const now = new Date().toISOString();
+
+        if (editingMusingsId) {
+          const existing = musingsEntries.find(e => e.id === editingMusingsId);
+          if (existing) {
+            existing.revisions = existing.revisions || [];
+            existing.revisions.push({
+              savedAt: existing.updatedAt || existing.createdAt,
+              section: existing.section,
+              title: existing.title,
+              body: existing.body
+            });
+            existing.section = activeMusingsSection;
+            existing.title = title;
+            existing.body = body;
+            existing.keywords = keywords;
+            existing.inspiration = inspiration;
+            existing.updatedAt = now;
+          }
+          document.getElementById("musingsStatus").textContent = "Entry updated (previous version safely archived in revision history).";
+        } else {
+          musingsEntries.unshift({
+            id: `musing-${Date.now()}`,
+            section: activeMusingsSection,
+            visibility: activeMusingsSection === "Private Entry" ? "private" : "public",
+            title,
+            body,
+            keywords,
+            inspiration,
+            published: true,
+            createdAt: now,
+            updatedAt: now,
+            revisions: []
+          });
+          document.getElementById("musingsStatus").textContent = `Saved to ${activeMusingsSection}!`;
+        }
+
+        writeStore(KEYS.musings, musingsEntries);
+        resetMusingsForm();
+        renderMusingsList();
+      });
+
+      document.getElementById("resetMusingsBtn").addEventListener("click", resetMusingsForm);
+      document.getElementById("exportMusingsBtn").addEventListener("click", () => {
+        const publicOnly = musingsEntries.filter(e => e.section !== "Private Entry");
+        downloadJson("musings.json", { entries: publicOnly });
+        document.getElementById("musingsStatus").textContent = `Exported ${publicOnly.length} public entries to musings.json (Private Entries excluded).`;
+      });
+
+      // ---------------- VOX LUMINA LOGIC ----------------
+      function populateVoxSelectors() {
+        const chSel = document.getElementById("voxChapterSelect");
+        chSel.innerHTML = VOX_STRUCTURE
+          .map(ch => `<option value="${escapeHtml(ch.chapterId)}">${escapeHtml(ch.chapterTitle)}</option>`)
+          .join("");
+        updateVoxSegments();
+      }
+
+      function updateVoxSegments() {
+        const chId = document.getElementById("voxChapterSelect").value;
+        const chapter = VOX_STRUCTURE.find(c => c.chapterId === chId) || VOX_STRUCTURE[0];
+        const segSel = document.getElementById("voxSegmentSelect");
+        segSel.innerHTML = chapter.segments
+          .map(seg => `<option value="${escapeHtml(seg.id)}">${escapeHtml(seg.label)}</option>`)
+          .join("");
+        updateVoxPromptPreview();
+      }
+
+      function updateVoxPromptPreview() {
+        const chId = document.getElementById("voxChapterSelect").value;
+        const segId = document.getElementById("voxSegmentSelect").value;
+        const chapter = VOX_STRUCTURE.find(c => c.chapterId === chId) || VOX_STRUCTURE[0];
+        const seg = chapter.segments.find(s => s.id === segId) || chapter.segments[0];
+        document.getElementById("voxAnchorContext").innerHTML = `
+          <strong style="color:var(--gold,#d6b36a);">${escapeHtml(chapter.chapterTitle)} → ${escapeHtml(seg.label)}</strong><br>
+          <span>${escapeHtml(seg.prompt)}</span>
+        `;
+      }
+
+      function resetVoxForm() {
+        editingVoxId = null;
+        document.getElementById("voxPassageTitle").value = "";
+        document.getElementById("voxPassageBody").value = "";
+        document.getElementById("voxKeywords").value = "";
+        document.getElementById("voxInspiration").value = "";
+        document.getElementById("saveVoxBtn").textContent = "✧ Save to Vox Lumina";
+      }
+
+      function renderVoxList() {
+        const list = document.getElementById("voxEntryList");
+        if (!voxEntries.length) {
+          list.innerHTML = `<div class="small muted">No manuscript passages added yet. Select a chapter on the left to begin writing.</div>`;
+          return;
+        }
+        list.innerHTML = voxEntries
+          .map(item => `
+            <div class="entry-card">
+              <div class="entry-card-top">
+                <div class="entry-card-title">${escapeHtml(item.passageTitle || item.segmentLabel)}</div>
+                <span class="badge">${escapeHtml(item.chapterTitle.replace(/^Chapter [IVX]+:\s*/, ""))}</span>
+              </div>
+              <div class="entry-card-meta">Segment: ${escapeHtml(item.segmentLabel)}</div>
+              <div class="entry-card-excerpt">${escapeHtml(item.body)}</div>
+              <div class="entry-card-actions">
+                <button type="button" class="btn" data-edit-vox="${escapeHtml(item.id)}">Edit</button>
+              </div>
+            </div>
+          `)
+          .join("");
+
+        list.querySelectorAll("[data-edit-vox]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = voxEntries.find(v => v.id === btn.dataset.editVox);
+            if (!target) return;
+            editingVoxId = target.id;
+            document.getElementById("voxChapterSelect").value = target.chapterId;
+            updateVoxSegments();
+            document.getElementById("voxSegmentSelect").value = target.segmentId;
+            updateVoxPromptPreview();
+            document.getElementById("voxPassageTitle").value = target.passageTitle || "";
+            document.getElementById("voxPassageBody").value = target.body || "";
+            document.getElementById("voxKeywords").value = (target.keywords || []).join(" ");
+            document.getElementById("voxInspiration").value = target.inspiration || "";
+            document.getElementById("saveVoxBtn").textContent = "✧ Update Passage (Keep Revision)";
+          });
+        });
+      }
+
+      document.getElementById("voxChapterSelect").addEventListener("change", updateVoxSegments);
+      document.getElementById("voxSegmentSelect").addEventListener("change", updateVoxPromptPreview);
+
+      document.getElementById("saveVoxBtn").addEventListener("click", () => {
+        const body = document.getElementById("voxPassageBody").value.trim();
+        if (!body) {
+          document.getElementById("voxStatus").textContent = "Write a passage first before saving.";
+          return;
+        }
+        const chId = document.getElementById("voxChapterSelect").value;
+        const segId = document.getElementById("voxSegmentSelect").value;
+        const chapter = VOX_STRUCTURE.find(c => c.chapterId === chId) || VOX_STRUCTURE[0];
+        const seg = chapter.segments.find(s => s.id === segId) || chapter.segments[0];
+        const now = new Date().toISOString();
+
+        if (editingVoxId) {
+          const existing = voxEntries.find(v => v.id === editingVoxId);
+          if (existing) {
+            existing.revisions = existing.revisions || [];
+            existing.revisions.push({ savedAt: existing.updatedAt || existing.createdAt, body: existing.body });
+            existing.chapterId = chapter.chapterId;
+            existing.chapterTitle = chapter.chapterTitle;
+            existing.segmentId = seg.id;
+            existing.segmentLabel = seg.label;
+            existing.passageTitle = document.getElementById("voxPassageTitle").value.trim();
+            existing.body = body;
+            existing.keywords = parseTags(document.getElementById("voxKeywords").value);
+            existing.inspiration = document.getElementById("voxInspiration").value.trim();
+            existing.updatedAt = now;
+          }
+          document.getElementById("voxStatus").textContent = "Vox Lumina passage updated (prior revision preserved).";
+        } else {
+          voxEntries.unshift({
+            id: `vox-${Date.now()}`,
+            chapterId: chapter.chapterId,
+            chapterTitle: chapter.chapterTitle,
+            segmentId: seg.id,
+            segmentLabel: seg.label,
+            passageTitle: document.getElementById("voxPassageTitle").value.trim(),
+            body,
+            keywords: parseTags(document.getElementById("voxKeywords").value),
+            inspiration: document.getElementById("voxInspiration").value.trim(),
+            createdAt: now,
+            updatedAt: now,
+            revisions: []
+          });
+          document.getElementById("voxStatus").textContent = `Added to ${chapter.chapterTitle}!`;
+        }
+
+        writeStore(KEYS.vox, voxEntries);
+        resetVoxForm();
+        renderVoxList();
+      });
+
+      document.getElementById("resetVoxBtn").addEventListener("click", resetVoxForm);
+      document.getElementById("exportVoxBtn").addEventListener("click", () => {
+        downloadJson("voxlumina-entries.json", { passages: voxEntries });
+        document.getElementById("voxStatus").textContent = "Exported voxlumina-entries.json.";
+      });
+
+      // ---------------- SITE CHANGE REQUESTS LOGIC ----------------
+      function renderRequestList() {
+        const list = document.getElementById("reqEntryList");
+        if (!requestEntries.length) {
+          list.innerHTML = `<div class="small muted">No change requests logged yet.</div>`;
+          return;
+        }
+        list.innerHTML = requestEntries
+          .map(req => {
+            const dateStr = new Date(req.createdAt).toLocaleDateString([], { month: "short", day: "numeric" });
+            return `
+              <div class="entry-card">
+                <div class="entry-card-top">
+                  <div class="entry-card-title">${escapeHtml(req.summary)}</div>
+                  <span class="badge">${escapeHtml(req.status || "New")}</span>
+                </div>
+                <div class="entry-card-meta">${escapeHtml(req.area)} • ${escapeHtml(req.priority)} • ${dateStr}</div>
+                ${req.details ? `<div class="entry-card-excerpt">${escapeHtml(req.details)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("saveReqBtn").addEventListener("click", () => {
+        const summary = document.getElementById("reqSummary").value.trim();
+        const details = document.getElementById("reqDetails").value.trim();
+        if (!summary) {
+          document.getElementById("reqStatus").textContent = "Add a short summary so Seth knows what you want changed.";
+          return;
+        }
+        requestEntries.unshift({
+          id: `req-${Date.now()}`,
+          area: document.getElementById("reqArea").value,
+          priority: document.getElementById("reqPriority").value,
+          summary,
+          details,
+          status: "New",
+          createdAt: new Date().toISOString()
+        });
+        writeStore(KEYS.requests, requestEntries);
+        document.getElementById("reqSummary").value = "";
+        document.getElementById("reqDetails").value = "";
+        document.getElementById("reqStatus").textContent = "Change request logged!";
+        renderRequestList();
+      });
+
+      document.getElementById("exportReqBtn").addEventListener("click", () => {
+        downloadJson("change-requests.json", { requests: requestEntries });
+        document.getElementById("reqStatus").textContent = "Exported change-requests.json.";
+      });
+
+      // Init
+      musingsEntries = readStore(KEYS.musings);
+      voxEntries = readStore(KEYS.vox);
+      requestEntries = readStore(KEYS.requests);
+
+      updateMusingsSectionUI();
+      renderMusingsList();
+      populateVoxSelectors();
+      renderVoxList();
+      renderRequestList();
+    })();
+  </script>
+</body>
+</html>
