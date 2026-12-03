@@ -42,15 +42,15 @@
 
     <section class="container">
       <div class="panel">
-        <div class="filter-row">
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
-            <label for="draw-spread" style="font-weight:600;">Spread Configuration:</label>
-            <select id="draw-spread" class="select"></select>
-            <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem;">
-              <input id="draw-reversals" type="checkbox"> Include Reversals (Opt-in)
-            </label>
-          </div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <p id="draw-spread-label" style="font-weight:600;margin:0 0 0.65rem;">Spread Configuration:</p>
+          <div id="draw-spread-chips" class="spread-picker-groups" role="group" aria-labelledby="draw-spread-label"></div>
+        </div>
+        <div class="draw-controls-bar">
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem;">
+            <input id="draw-reversals" type="checkbox"> Include Reversals (Opt-in)
+          </label>
+          <div class="draw-actions">
             <button id="draw-btn" class="btn btn-primary" type="button">Shuffle &amp; Draw</button>
             <button id="reveal-all-btn" class="btn btn-secondary" type="button" disabled>Reveal All</button>
             <button id="reset-draw-btn" class="btn btn-secondary" type="button">New Reading / Reset</button>
@@ -84,7 +84,7 @@
     let activeSpread = null;
     let currentDraw = [];
 
-    const spreadEl = document.getElementById('draw-spread');
+    const spreadChipsEl = document.getElementById('draw-spread-chips');
     const revEl = document.getElementById('draw-reversals');
     const drawBtn = document.getElementById('draw-btn');
     const revealAllBtn = document.getElementById('reveal-all-btn');
@@ -159,10 +159,19 @@
       }).join('');
     }
 
+    function updateSpreadChipStates(selectedId) {
+      spreadChipsEl.querySelectorAll('.chip[data-spread-id]').forEach(btn => {
+        const isActive = btn.dataset.spreadId === selectedId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
     function selectSpreadById(id) {
       const sp = allSpreads.find(x => x.id === id) || allSpreads[0] || null;
       activeSpread = sp;
       currentDraw = [];
+      updateSpreadChipStates(sp ? sp.id : '');
       renderSpreadInfo(sp);
       renderDraw();
       if (sp) {
@@ -170,8 +179,10 @@
       }
     }
 
-    spreadEl.addEventListener('change', () => {
-      selectSpreadById(spreadEl.value);
+    spreadChipsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.chip[data-spread-id]');
+      if (!btn) return;
+      selectSpreadById(btn.dataset.spreadId);
     });
 
     drawBtn.addEventListener('click', () => {
@@ -209,15 +220,22 @@
       allSpreads = data.spreads || [];
       const docSpreads = allSpreads.filter(s => s.source === 'companion' || s.isDocumented);
       const supSpreads = allSpreads.filter(s => !(s.source === 'companion' || s.isDocumented));
-      const optHtml = (list) => list.map(s =>
-        `<option value="${C.esc(s.id)}">${C.esc(s.name)} (${s.cardCount} card${s.cardCount > 1 ? 's' : ''})</option>`
+      const chipsHtml = (list) => list.map(s =>
+        `<button class="chip" type="button" data-spread-id="${C.esc(s.id)}" aria-pressed="false">${C.esc(s.name)} (${s.cardCount} card${s.cardCount > 1 ? 's' : ''})</button>`
       ).join('');
-      spreadEl.innerHTML =
-        (docSpreads.length ? `<optgroup label="Documented Companion Spreads">${optHtml(docSpreads)}</optgroup>` : '') +
-        (supSpreads.length ? `<optgroup label="Supplemental Standard Layouts">${optHtml(supSpreads)}</optgroup>` : '');
+      spreadChipsEl.innerHTML =
+        (docSpreads.length ? `
+          <div class="spread-picker-group">
+            <span class="spread-picker-heading">Documented Companion Spreads</span>
+            <div class="chip-group">${chipsHtml(docSpreads)}</div>
+          </div>` : '') +
+        (supSpreads.length ? `
+          <div class="spread-picker-group">
+            <span class="spread-picker-heading">Supplemental Layouts</span>
+            <div class="chip-group">${chipsHtml(supSpreads)}</div>
+          </div>` : '');
       const defaultSpread = allSpreads.find(s => s.id === 'three-card-horizon') || allSpreads[0];
       if (defaultSpread) {
-        spreadEl.value = defaultSpread.id;
         selectSpreadById(defaultSpread.id);
       }
     });

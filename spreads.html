@@ -42,15 +42,15 @@
 
     <section class="container">
       <div class="panel">
-        <div class="filter-row">
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
-            <label for="spread-select" style="font-weight:600;">Spread:</label>
-            <select id="spread-select" class="select"></select>
-            <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem;">
-              <input id="spread-reversals" type="checkbox"> Include Reversals (Opt-in)
-            </label>
-          </div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <p id="spread-select-label" style="font-weight:600;margin:0 0 0.65rem;">Spread:</p>
+          <div id="spread-chips" class="chip-group" role="group" aria-labelledby="spread-select-label"></div>
+        </div>
+        <div class="draw-controls-bar">
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem;">
+            <input id="spread-reversals" type="checkbox"> Include Reversals (Opt-in)
+          </label>
+          <div class="draw-actions">
             <button id="spread-draw-btn" class="btn btn-primary" type="button">Shuffle &amp; Deal Spread</button>
             <button id="spread-reveal-btn" class="btn btn-secondary" type="button" disabled>Reveal All</button>
             <button id="spread-reset-btn" class="btn btn-secondary" type="button">Clear</button>
@@ -83,7 +83,7 @@
     let activeSpread = null;
     let slots = [];
 
-    const selectEl = document.getElementById('spread-select');
+    const spreadChipsEl = document.getElementById('spread-chips');
     const revEl = document.getElementById('spread-reversals');
     const drawBtn = document.getElementById('spread-draw-btn');
     const revealBtn = document.getElementById('spread-reveal-btn');
@@ -91,8 +91,17 @@
     const infoEl = document.getElementById('spread-info');
     const stageEl = document.getElementById('spread-stage');
 
+    function updateSpreadChipStates(selectedId) {
+      spreadChipsEl.querySelectorAll('.chip[data-spread-id]').forEach(btn => {
+        const isActive = btn.dataset.spreadId === selectedId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
     function initSpread(sp) {
       activeSpread = sp;
+      updateSpreadChipStates(sp ? sp.id : '');
       slots = sp.positions.map(pos => ({ pos: pos, card: null, reversed: false, revealed: false }));
       infoEl.innerHTML = `
         <h2 style="font-size:1.3rem;margin-bottom:0.35rem;">${C.esc(sp.name)} (${sp.cardCount} Card${sp.cardCount > 1 ? 's' : ''})</h2>
@@ -144,8 +153,10 @@
       }).join('');
     }
 
-    selectEl.addEventListener('change', () => {
-      const sp = allSpreads.find(x => x.id === selectEl.value);
+    spreadChipsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.chip[data-spread-id]');
+      if (!btn) return;
+      const sp = allSpreads.find(x => x.id === btn.dataset.spreadId);
       if (sp) initSpread(sp);
     });
 
@@ -192,7 +203,9 @@
     C.loadStardustData().then(data => {
       allCards = data.cards;
       allSpreads = (data.spreads || []).filter(function (s) { return s.source === 'companion' || s.isDocumented; });
-      selectEl.innerHTML = allSpreads.map(s => `<option value="${C.esc(s.id)}">${C.esc(s.name)} (${s.cardCount})</option>`).join('');
+      spreadChipsEl.innerHTML = allSpreads.map(s =>
+        `<button class="chip" type="button" data-spread-id="${C.esc(s.id)}" aria-pressed="false">${C.esc(s.name)} (${s.cardCount})</button>`
+      ).join('');
       if (allSpreads.length) initSpread(allSpreads[0]);
     });
   })();
