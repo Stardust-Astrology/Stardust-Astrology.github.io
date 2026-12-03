@@ -74,7 +74,7 @@
       </div>
 
       <div id="lib-status" aria-live="polite" style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Showing 78 of 78 cards</div>
-      <div id="gallery-grid" class="gallery-grid"></div>
+      <div id="gallery-grid" class="library-suit-sections"></div>
     </section>
 
     <div id="card-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -133,6 +133,14 @@
     let modalIndex = -1;
     let modalReversed = false;
 
+    const SUIT_SECTIONS = [
+      { key: 'Major', title: 'Major Arcana', subtitle: '22 · Archetypal Thresholds', symbol: '✦' },
+      { key: 'Wands', title: 'Wands', subtitle: 'Fire · Will & Creative Action', symbol: '🜂' },
+      { key: 'Cups', title: 'Cups', subtitle: 'Water · Heart & Intuition', symbol: '🜄' },
+      { key: 'Swords', title: 'Swords', subtitle: 'Air · Mind & Discernment', symbol: '🜁' },
+      { key: 'Pentacles', title: 'Pentacles', subtitle: 'Earth · Craft & Livelihood', symbol: '🜃' }
+    ];
+
     const grid = document.getElementById('gallery-grid');
     const status = document.getElementById('lib-status');
     const searchEl = document.getElementById('lib-search');
@@ -173,18 +181,35 @@
 
     function renderGrid() {
       status.textContent = `Showing ${filtered.length} of ${allCards.length} cards`;
-      grid.innerHTML = filtered.map((c, idx) => `
-        <button class="card-tile" type="button" data-idx="${idx}" aria-label="Inspect ${C.esc(c.title)}">
-          <div class="card-img-wrap">
-            <img src="./${C.esc(c.thumb_image)}" alt="${C.esc(c.title)}" loading="lazy" class="${isReversed ? 'reversed' : ''}">
-          </div>
-          <div class="card-meta">
-            <span class="${C.suitBadgeClass(c.suit)}">${C.esc(c.suit)}</span>
-            <div class="card-title">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</div>
-            <div class="card-sub">${C.esc(c.astrological_correspondence)}</div>
-          </div>
-        </button>
-      `).join('');
+      const indexed = filtered.map((card, idx) => ({ card, idx }));
+      grid.innerHTML = SUIT_SECTIONS.map(sec => {
+        const items = indexed.filter(entry => entry.card.suit === sec.key);
+        if (!items.length) return '';
+        const cardsHtml = items.map(({ card: c, idx }) => `
+          <button class="card-tile" type="button" data-idx="${idx}" aria-label="Inspect ${C.esc(c.title)}">
+            <div class="card-img-wrap">
+              <img src="./${C.esc(c.thumb_image)}" alt="${C.esc(c.title)}" loading="lazy" class="${isReversed ? 'reversed' : ''}">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</div>
+              <div class="card-sub">${C.esc(c.astrological_correspondence)}</div>
+            </div>
+          </button>
+        `).join('');
+        return `
+          <section class="library-suit-section" aria-labelledby="suit-heading-${sec.key.toLowerCase()}">
+            <header class="library-suit-header">
+              <div class="library-suit-heading-inner">
+                <span class="library-suit-symbol" aria-hidden="true">${sec.symbol}</span>
+                <h2 id="suit-heading-${sec.key.toLowerCase()}" class="library-suit-title">${C.esc(sec.title)}</h2>
+                <span class="library-suit-subtitle">${C.esc(sec.subtitle)}</span>
+                <span class="library-suit-count">${items.length}</span>
+              </div>
+            </header>
+            <div class="gallery-grid">${cardsHtml}</div>
+          </section>
+        `;
+      }).join('');
     }
 
     function openModal(idx) {

@@ -156,7 +156,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; color: var(--ivory
 .badge-swords { border-color: var(--swords); color: #C5D3DF; }
 .badge-pentacles { border-color: var(--pentacles); color: #84D49A; }
 
-/* Gallery Grid */
+/* Gallery Grid & Library Suit Sections */
 .filter-bar {
   background: rgba(11, 14, 23, 0.9); border: 1px solid var(--gold-soft);
   border-radius: var(--radius); padding: 1rem; margin-bottom: 1.25rem;
@@ -180,11 +180,82 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; color: var(--ivory
 }
 .input:focus, .select:focus { border-color: var(--gold); outline: none; }
 
+.library-suit-sections {
+  display: flex;
+  flex-direction: column;
+}
+.library-suit-section {
+  margin-top: 2.75rem;
+}
+.library-suit-section:first-child {
+  margin-top: 1rem;
+}
+.library-suit-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+.library-suit-header::before,
+.library-suit-header::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+}
+.library-suit-header::before {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.58) 100%);
+}
+.library-suit-header::after {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.58) 0%, rgba(212, 175, 55, 0) 100%);
+}
+.library-suit-heading-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  padding: 0.25rem 0.65rem;
+}
+.library-suit-symbol {
+  font-size: 1.05rem;
+  color: var(--gold-bright);
+  line-height: 1;
+}
+.library-suit-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+}
+.library-suit-subtitle {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+.library-suit-count {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-soft);
+  background: rgba(21, 27, 46, 0.9);
+  color: var(--gold-bright);
+}
+
 .gallery-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 1.1rem;
 }
 @media (max-width: 520px) {
   .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .library-suit-section { margin-top: 2.1rem; }
+  .library-suit-title { font-size: 1.15rem; }
   .draw-actions { width: 100%; flex-direction: column; }
   .draw-actions .btn { width: 100%; }
 }
