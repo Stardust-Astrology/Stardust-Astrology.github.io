@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stardust Creator Desk — Workspace Hub</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .desk-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .desk-auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      color: var(--gold, #d6b36a);
+    }
+    .desk-auth-badge.is-verified {
+      background: rgba(126, 226, 184, 0.14);
+      border-color: rgba(126, 226, 184, 0.38);
+      color: #7ee2b8;
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (min-width: 780px) {
+      .desk-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .desk-card {
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .desk-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(214, 179, 106, 0.42);
+    }
+    .desk-card.is-sanctuary {
+      border-color: rgba(183, 148, 246, 0.32);
+      background: radial-gradient(circle at 50% 0%, rgba(168, 130, 255, 0.1), rgba(15, 18, 26, 0.98) 72%);
+    }
+    .desk-card.is-sanctuary:hover {
+      border-color: rgba(183, 148, 246, 0.58);
+    }
+
+    .desk-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      color: var(--gold, #d6b36a);
+      margin-bottom: 12px;
+    }
+    .desk-card.is-sanctuary .desk-icon {
+      background: rgba(168, 130, 255, 0.16);
+      border-color: rgba(183, 148, 246, 0.38);
+      color: #d6bcfa;
+    }
+
+    .desk-card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      margin: 0 0 8px;
+    }
+    .desk-card-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--muted, #9aa4b2);
+      margin: 0;
+    }
+    .desk-card-stat {
+      font-size: 0.8rem;
+      color: var(--gold, #d6b36a);
+      margin-top: 10px;
+    }
+    .desk-card.is-sanctuary .desk-card-stat {
+      color: #d6bcfa;
+    }
+
+    .desk-live-strip {
+      margin-top: 20px;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.92), rgba(15, 18, 26, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .desk-live-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">Creator Desk • Unified Workspace Hub</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="desk-header-bar">
+        <div class="kicker" style="margin:0;">Creator Workspace • Single Sign-On Hub</div>
+        <span class="desk-auth-badge" id="deskAuthBadge">Verifying Session…</span>
+      </div>
+      <h1>Stardust Creator Desk</h1>
+      <p>
+        Your central home base for writing, live tarot breakdowns, and private journaling—bookmark this single page to jump into any workspace with one tap.
+      </p>
+    </section>
+
+    <section class="desk-grid" aria-label="Creator Workspaces">
+      <!-- Card 1: Author Desk -->
+      <article class="desk-card">
+        <div>
+          <div class="desk-icon">✦</div>
+          <h2 class="desk-card-title">Author Desk</h2>
+          <p class="desk-card-desc">
+            Write posts for <em>Musings</em>, add passages directly into <em>Vox Lumina</em> chapters, or log site layout requests for Seth.
+          </p>
+          <div class="desk-card-stat" id="authorStat">Cloud Vault Synced</div>
+        </div>
+        <a class="btn primary" href="author.html" style="width:100%;text-align:center;">Open Author Desk →</a>
+      </article>
+
+      <!-- Card 2: Live Draw Studio -->
+      <article class="desk-card">
+        <div>
+          <div class="desk-icon">✧</div>
+          <h2 class="desk-card-title">Live Draw Studio</h2>
+          <p class="desk-card-desc">
+            Pull spreads for camera or study, write card-by-card breakdowns in the 50/50 split desk, and reopen saved drafts anytime.
+          </p>
+          <div class="desk-card-stat" id="studioStat">Multi-Session Drafts Ready</div>
+        </div>
+        <a class="btn primary" href="studio.html" style="width:100%;text-align:center;">Open Live Draw Studio →</a>
+      </article>
+
+      <!-- Card 3: Private Sanctuary Journal -->
+      <article class="desk-card is-sanctuary">
+        <div>
+          <div class="desk-icon">🔒</div>
+          <h2 class="desk-card-title">Private Sanctuary Journal</h2>
+          <p class="desk-card-desc">
+            Your end-to-end encrypted personal journal. Protected by your personal passphrase and locked strictly to your account alone.
+          </p>
+          <div class="desk-card-stat">Passphrase-Locked • Single-Owner Vault</div>
+        </div>
+        <a class="btn" href="journal.html" style="width:100%;text-align:center;border-color:rgba(183,148,246,0.48);color:#e9d8fd;">Open Private Journal →</a>
+      </article>
+    </section>
+
+    <!-- Live Public Readers Preview Bar -->
+    <section class="desk-live-strip" aria-label="Public Reader Pages">
+      <div>
+        <strong>View Live Public Pages</strong>
+        <div class="small muted">See how your published entries appear to visitors on stardustastrology.net</div>
+      </div>
+      <div class="desk-live-links">
+        <a class="btn" href="musings.html">Musings</a>
+        <a class="btn" href="voxlumina.html">Vox Lumina</a>
+        <a class="btn" href="workbook.html">The Workbook</a>
+        <a class="btn" href="book.html">Library Hub</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Stardust Creator Desk • Unified Workspace</div>
+      <div class="small">Protected by Google Sign-In • Synced across devices via Cloudflare KV.</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    (function () {
+      async function init() {
+        const badge = document.getElementById("deskAuthBadge");
+        const authorStat = document.getElementById("authorStat");
+        const studioStat = document.getElementById("studioStat");
+
+        try {
+          const [musingsRes, voxRes, draftsRes] = await Promise.all([
+            fetch("/api/vault/musings", { credentials: "same-origin" }),
+            fetch("/api/vault/vox", { credentials: "same-origin" }),
+            fetch("/api/vault/studio-drafts", { credentials: "same-origin" })
+          ]);
+
+          if (musingsRes.ok) {
+            const mPayload = await musingsRes.json();
+            const vPayload = voxRes.ok ? await voxRes.json() : { data: [] };
+            const dPayload = draftsRes.ok ? await draftsRes.json() : { data: [] };
+
+            const email = mPayload.user || dPayload.user || "";
+            badge.classList.add("is-verified");
+            badge.textContent = email ? `✦ Signed In • ${email}` : "✦ Signed In • Cloud Vault Active";
+
+            const mCount = Array.isArray(mPayload.data) ? mPayload.data.length : 0;
+            const vCount = Array.isArray(vPayload.data) ? vPayload.data.length : 0;
+            const dCount = Array.isArray(dPayload.data) ? dPayload.data.filter(d => !d.archived).length : 0;
+
+            authorStat.textContent = `${mCount} Musings • ${vCount} Vox Passages`;
+            studioStat.textContent = `${dCount} Active Spread Draft${dCount === 1 ? "" : "s"}`;
+          } else {
+            badge.textContent = "Sign-In Required";
+          }
+        } catch (err) {
+          badge.textContent = "Workspace Ready";
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
