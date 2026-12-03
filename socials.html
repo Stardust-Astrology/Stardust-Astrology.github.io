@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stardust's Socials — Stardust Astrology</title>
+  <meta name="description" content="Official social channels for Stardust Astrology and Stardust Tarot.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./companion.html">Companion</a></li>
+          <li><a href="./library.html">Card Library</a></li>
+          <li><a href="./draw.html">Card Draw</a></li>
+          <li><a href="./spreads.html">Spreads</a></li>
+          <li><a href="./journal.html">Journal</a></li>
+          <li><a href="./socials.html" aria-current="page">Socials</a></li>
+          <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Stardust Astrology · Official Channels</p>
+      <h1>Stardust's Socials</h1>
+      <p class="hero-lead">Official social channels for Stardust Astrology will be linked here as they launch. No third-party tracking or external embeds are loaded on this page.</p>
+    </section>
+
+    <section class="container">
+      <div id="socials-grid" class="grid-2">
+        <article class="social-card">
+          <span class="badge">Social Channel</span>
+          <h2 style="font-size:1.3rem;margin:0;">Instagram</h2>
+          <p class="social-status-plain">Instagram — coming soon</p>
+        </article>
+        <article class="social-card">
+          <span class="badge">Social Channel</span>
+          <h2 style="font-size:1.3rem;margin:0;">TikTok</h2>
+          <p class="social-status-plain">TikTok — coming soon</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const C = window.StardustCommon;
+    const gridEl = document.getElementById('socials-grid');
+    const cfg = C.getConfig();
+    const socials = Array.isArray(cfg.socials) ? cfg.socials : [];
+    if (!socials.length || !gridEl) return;
+    gridEl.innerHTML = socials.map(item => {
+      const hasUrl = typeof item.url === 'string' && /^https:\/\//.test(item.url);
+      return `
+        <article class="social-card">
+          <span class="badge">${hasUrl ? 'Active Channel' : 'Upcoming Channel'}</span>
+          <h2 style="font-size:1.3rem;margin:0;">${C.esc(item.name)}</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.93rem;">${C.esc(item.description || '')}</p>
+          ${hasUrl
+            ? `<a class="btn btn-primary btn-sm" style="align-self:flex-start;" href="${C.esc(item.url)}" rel="noopener noreferrer" target="_blank">Visit ${C.esc(item.name)}</a>`
+            : `<p class="social-status-plain" aria-label="${C.esc(item.statusText)}">${C.esc(item.statusText)}</p>`
+          }
+        </article>
+      `;
+    }).join('');
+  })();
+  </script>
+</body>
+</html>

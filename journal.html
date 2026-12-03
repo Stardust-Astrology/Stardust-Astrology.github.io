@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Written In The Stars — Stardust Astrology</title>
+  <meta name="description" content="Written In The Stars — Musings from Stardust Astrology.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./companion.html">Companion</a></li>
+          <li><a href="./library.html">Card Library</a></li>
+          <li><a href="./draw.html">Card Draw</a></li>
+          <li><a href="./spreads.html">Spreads</a></li>
+          <li><a href="./journal.html" aria-current="page">Journal</a></li>
+          <li><a href="./socials.html">Socials</a></li>
+          <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Musings from Stardust Astrology</p>
+      <h1>Written In The Stars</h1>
+      <p class="hero-lead">Reflections, seasonal notes, and archival essays from Stardust Astrology, ordered chronologically.</p>
+    </section>
+
+    <section class="container">
+      <div id="journal-root" aria-live="polite"></div>
+
+      <template id="journal-entry-template">
+        <article class="journal-entry-card">
+          <div class="journal-meta">
+            <time class="entry-date"></time>
+            <span class="entry-category"></span>
+          </div>
+          <h2 class="entry-title" style="font-size:1.35rem;margin-bottom:0.45rem;"></h2>
+          <p class="entry-summary" style="color:var(--muted);margin-bottom:0.85rem;"></p>
+          <div class="entry-body" style="display:none;"></div>
+          <a class="btn btn-secondary btn-sm entry-link" href="./journal.html">Read Entry</a>
+        </article>
+      </template>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/journal-bundle.js"></script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const C = window.StardustCommon;
+    const rootEl = document.getElementById('journal-root');
+    const tpl = document.getElementById('journal-entry-template');
+
+    function getSelectedSlug() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('entry')) return params.get('entry');
+      if (window.location.hash && window.location.hash.length > 1) {
+        return decodeURIComponent(window.location.hash.slice(1));
+      }
+      return '';
+    }
+
+    function renderEmpty() {
+      rootEl.innerHTML = `
+        <div class="journal-empty">
+          <span class="badge">Archive Ready</span>
+          <h2 style="margin-top:0.75rem;font-size:1.4rem;">Quiet Sky</h2>
+          <p style="max-width:560px;margin:0 auto;color:var(--muted);">No journal entries have been published yet. Future reflections and musings from Stardust Astrology will appear here in chronological order as they are released.</p>
+        </div>
+      `;
+    }
+
+    function renderEntryDetail(entry) {
+      const node = tpl.content.cloneNode(true);
+      node.querySelector('.entry-date').textContent = entry.publishedAt || entry.date || '';
+      node.querySelector('.entry-category').textContent = entry.category ? ' · ' + entry.category : '';
+      node.querySelector('.entry-title').textContent = entry.title || 'Untitled Entry';
+      node.querySelector('.entry-summary').textContent = entry.summary || '';
+      const bodyEl = node.querySelector('.entry-body');
+      bodyEl.style.display = 'block';
+      const paras = Array.isArray(entry.bodyParagraphs) ? entry.bodyParagraphs : [];
+      bodyEl.innerHTML = paras.map(p => `<p>${C.esc(p)}</p>`).join('');
+      const linkEl = node.querySelector('.entry-link');
+      linkEl.textContent = 'Back to Journal Index';
+      linkEl.setAttribute('href', './journal.html');
+      rootEl.innerHTML = '';
+      rootEl.appendChild(node);
+    }
+
+    function renderIndex(entries) {
+      if (!entries.length) {
+        renderEmpty();
+        return;
+      }
+      const list = document.createElement('div');
+      list.className = 'journal-list';
+      entries.forEach(entry => {
+        const node = tpl.content.cloneNode(true);
+        node.querySelector('.entry-date').textContent = entry.publishedAt || entry.date || '';
+        node.querySelector('.entry-category').textContent = entry.category ? ' · ' + entry.category : '';
+        node.querySelector('.entry-title').textContent = entry.title || 'Untitled Entry';
+        node.querySelector('.entry-summary').textContent = entry.summary || '';
+        const linkEl = node.querySelector('.entry-link');
+        linkEl.setAttribute('href', './journal.html?entry=' + encodeURIComponent(entry.slug || ''));
+        list.appendChild(node);
+      });
+      rootEl.innerHTML = '';
+      rootEl.appendChild(list);
+    }
+
+    C.loadJournalData().then(data => {
+      const entries = data.entries || [];
+      const slug = getSelectedSlug();
+      if (slug && entries.length) {
+        const match = entries.find(e => e.slug === slug);
+        if (match) {
+          renderEntryDetail(match);
+          return;
+        }
+      }
+      renderIndex(entries);
+    });
+  })();
+  </script>
+</body>
+</html>

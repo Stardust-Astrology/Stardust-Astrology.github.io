@@ -1,0 +1,270 @@
+{
+  "spreadCount": 7,
+  "spreads": [
+    {
+      "id": "single-card",
+      "name": "Single-Card Sovereign Draw",
+      "cardCount": 1,
+      "layout": "single",
+      "description": "Ideal for daily grounding, morning calibration, or a single focused question.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Today's Sovereign Focus",
+          "meaning": "What energy or posture serves me best today?"
+        }
+      ],
+      "example": "Drawing The High Priestess upright suggests honoring quiet observation before replying to a pressing decision, trusting pattern recognition over urgency.",
+      "source": "companion",
+      "isDocumented": true
+    },
+    {
+      "id": "three-card-horizon",
+      "name": "Three-Card Horizon Spread",
+      "cardCount": 3,
+      "layout": "row-3",
+      "description": "A compact narrative arc for clarifying movement from root cause to next step.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Root / Past",
+          "meaning": "What shaped the present moment."
+        },
+        {
+          "index": 2,
+          "label": "Present",
+          "meaning": "Where your attention and agency stand now."
+        },
+        {
+          "index": 3,
+          "label": "Emerging",
+          "meaning": "The trajectory opening if you stay deliberate."
+        }
+      ],
+      "example": "Eight of Pentacles (Root) -> The Chariot (Present) -> Queen of Wands (Emerging) traces disciplined apprenticeship maturing into focused momentum and confident leadership.",
+      "source": "companion",
+      "isDocumented": true
+    },
+    {
+      "id": "five-card-crossroads",
+      "name": "Five-Card Crossroads & Alignment Spread",
+      "cardCount": 5,
+      "layout": "cross-5",
+      "description": "Maps a decision or turning point across core reality, hidden support, friction, action, and synthesis.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Core Situation",
+          "meaning": "The heart of the matter."
+        },
+        {
+          "index": 2,
+          "label": "Hidden Anchor",
+          "meaning": "Unseen resource or inner truth supporting you."
+        },
+        {
+          "index": 3,
+          "label": "Primary Obstacle",
+          "meaning": "What resists clarity or requires a boundary."
+        },
+        {
+          "index": 4,
+          "label": "Sovereign Action",
+          "meaning": "The most grounded next step."
+        },
+        {
+          "index": 5,
+          "label": "Integration",
+          "meaning": "What stabilizes once action is taken."
+        }
+      ],
+      "example": "Two of Swords (Core) framed by Strength (Anchor) and Seven of Wands (Obstacle) resolves through Ace of Swords (Action) into Temperance (Integration).",
+      "source": "companion",
+      "isDocumented": true
+    },
+    {
+      "id": "celtic-cross",
+      "name": "The Celtic Cross (Ten-Card Classic)",
+      "cardCount": 10,
+      "layout": "celtic-10",
+      "description": "The traditional ten-card diagnostic cross and staff examining internal dynamics, external environment, and likely trajectory.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Present",
+          "meaning": "Core atmosphere of the question."
+        },
+        {
+          "index": 2,
+          "label": "Crossing",
+          "meaning": "Immediate challenge or catalytic tension."
+        },
+        {
+          "index": 3,
+          "label": "Foundation",
+          "meaning": "Deep-seated roots or subconscious anchor."
+        },
+        {
+          "index": 4,
+          "label": "Recent Past",
+          "meaning": "Influences receding from the center."
+        },
+        {
+          "index": 5,
+          "label": "Crowning",
+          "meaning": "Conscious aspiration or highest visible potential."
+        },
+        {
+          "index": 6,
+          "label": "Near Future",
+          "meaning": "What is actively approaching."
+        },
+        {
+          "index": 7,
+          "label": "Self / Stance",
+          "meaning": "Your posture, resources, and mindset."
+        },
+        {
+          "index": 8,
+          "label": "Environment",
+          "meaning": "External people, systems, or expectations."
+        },
+        {
+          "index": 9,
+          "label": "Hopes & Fears",
+          "meaning": "Where desire and anxiety overlap."
+        },
+        {
+          "index": 10,
+          "label": "Outcome",
+          "meaning": "Synthesis of current momentum (never fixed fate)."
+        }
+      ],
+      "example": "Worked Reading (Career Transition): 1. The Hermit | 2. Five of Wands | 3. Queen of Pentacles | 4. Four of Cups | 5. The Star | 6. Knight of Swords | 7. Justice | 8. Three of Pentacles | 9. Nine of Swords (reversed) | 10. Six of Wands. Synthesis: Quiet discernment (Hermit) amid competing noise (Five of Wands) is anchored by proven material competence (Queen of Pentacles). Clear, direct communication (Knight of Swords) and fair negotiation (Justice) move the querent past lingering worry toward public recognition (Six of Wands).",
+      "source": "companion",
+      "isDocumented": true
+    },
+    {
+      "id": "twelve-house-wheel",
+      "name": "The Twelve-House Astrological Wheel",
+      "cardCount": 12,
+      "layout": "wheel-12",
+      "description": "A twelve-card year-ahead or full-life audit mapped to the twelve astrological houses, pairing naturally with Golden Dawn correspondences.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "H1. Self, Vitality & Presence (Aries)",
+          "meaning": "Identity, vitality, and personal agency."
+        },
+        {
+          "index": 2,
+          "label": "H2. Resources, Values & Livelihood (Taurus)",
+          "meaning": "Material stability, income, and core values."
+        },
+        {
+          "index": 3,
+          "label": "H3. Communication, Craft & Local Ties (Gemini)",
+          "meaning": "Learning, writing, daily exchange, and neighbors."
+        },
+        {
+          "index": 4,
+          "label": "H4. Home, Roots & Sanctuary (Cancer)",
+          "meaning": "Home life, ancestry, and emotional foundation."
+        },
+        {
+          "index": 5,
+          "label": "H5. Creativity, Joy & Expression (Leo)",
+          "meaning": "Creative play, romance, and self-expression."
+        },
+        {
+          "index": 6,
+          "label": "H6. Daily Rhythm, Service & Discipline (Virgo)",
+          "meaning": "Habits, craft, stewardship, and daily routines."
+        },
+        {
+          "index": 7,
+          "label": "H7. Partnerships & Mirrors (Libra)",
+          "meaning": "Committed relationships, alliances, and reciprocity."
+        },
+        {
+          "index": 8,
+          "label": "H8. Transformation, Shared Bonds & Shadow (Scorpio)",
+          "meaning": "Deep change, shared resources, and release."
+        },
+        {
+          "index": 9,
+          "label": "H9. Philosophy, Study & Horizons (Sagittarius)",
+          "meaning": "Higher study, travel, and guiding worldview."
+        },
+        {
+          "index": 10,
+          "label": "H10. Vocation, Legacy & Public Standing (Capricorn)",
+          "meaning": "Career direction, leadership, and visible legacy."
+        },
+        {
+          "index": 11,
+          "label": "H11. Community, Allies & Collective Vision (Aquarius)",
+          "meaning": "Friendships, networks, and long-term hopes."
+        },
+        {
+          "index": 12,
+          "label": "H12. Solitude, Rest & Unconscious Integration (Pisces)",
+          "meaning": "Rest, dreams, quiet synthesis, and closure."
+        }
+      ],
+      "example": "Worked Reading (Annual Equinox Audit): Highlighting H1 (The Magician), H4 (Four of Wands), H8 (Death), and H10 (Ten of Pentacles) reveals a year anchored by deliberate skill-building at home, an honest release of an outdated obligation in House 8, and durable long-term stewardship in House 10.",
+      "source": "companion",
+      "isDocumented": true
+    },
+    {
+      "id": "two-card-polarity",
+      "name": "Two-Card Polarity / Dialogue",
+      "cardCount": 2,
+      "layout": "row-2",
+      "source": "supplemental",
+      "isDocumented": false,
+      "description": "Supplemental standard two-card layout for weighing two perspectives, tensions, or complementary themes.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Primary Focus",
+          "meaning": "The central theme, question, or anchor of the reading."
+        },
+        {
+          "index": 2,
+          "label": "Counterbalance",
+          "meaning": "A complementary, contrasting, or balancing perspective to consider."
+        }
+      ],
+      "example": null
+    },
+    {
+      "id": "three-card-ppf",
+      "name": "Three-Card Past / Present / Future",
+      "cardCount": 3,
+      "layout": "row-3",
+      "source": "supplemental",
+      "isDocumented": false,
+      "description": "Supplemental standard three-card linear timeline layout examining background, current focus, and likely trajectory.",
+      "positions": [
+        {
+          "index": 1,
+          "label": "Past",
+          "meaning": "Background influences and context leading into the present moment."
+        },
+        {
+          "index": 2,
+          "label": "Present",
+          "meaning": "Current circumstances, active dynamics, and immediate focus."
+        },
+        {
+          "index": 3,
+          "label": "Future",
+          "meaning": "Likely trajectory if current patterns continue unchanged."
+        }
+      ],
+      "example": null
+    }
+  ],
+  "documentedSpreadCount": 5
+}

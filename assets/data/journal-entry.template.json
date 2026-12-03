@@ -1,0 +1,12 @@
+{
+  "slug": "YYYY-MM-DD-entry-slug",
+  "title": "Entry Title",
+  "publishedAt": "YYYY-MM-DD",
+  "category": "Celestial Notes",
+  "summary": "One- or two-sentence summary for the journal index.",
+  "bodyMarkdown": "## Section Heading\n\nWrite your reflection in Markdown or structured paragraphs here.",
+  "bodyParagraphs": [
+    "First paragraph of the journal entry.",
+    "Second paragraph of the journal entry."
+  ]
+}
