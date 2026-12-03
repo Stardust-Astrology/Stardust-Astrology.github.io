@@ -283,11 +283,11 @@ mark { background: rgba(212, 175, 55, 0.38); color: var(--ivory); padding: 0 2px
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.45;
+  background-image: url('../img/tarot-cloth-seal.webp');
+  background-size: contain;
+  background-position: center;
   background-repeat: no-repeat;
-  background-position: center center;
-  background-size: min(82%, 560px) min(82%, 560px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23CBD6EA'%3E%3Crect x='24' y='24' width='552' height='552' rx='18' stroke-width='1.2'/%3E%3Crect x='36' y='36' width='528' height='528' rx='12' stroke-width='0.75'/%3E%3Ccircle cx='300' cy='300' r='226' stroke-width='1.1'/%3E%3Ccircle cx='300' cy='300' r='212' stroke-width='0.65' stroke-dasharray='4 6'/%3E%3Ccircle cx='300' cy='300' r='148' stroke-width='0.85'/%3E%3Ccircle cx='300' cy='300' r='78' stroke-width='0.75'/%3E%3Cpath d='M300 42 L300 94 M300 558 L300 506 M42 300 L94 300 M558 300 L506 300 M118 118 L154 154 M482 482 L446 446 M482 118 L446 154 M118 482 L154 446' stroke-width='0.9'/%3E%3Cpath d='M300 232 L315 285 L368 300 L315 315 L300 368 L285 315 L232 300 L285 285 Z' stroke-width='1.25'/%3E%3Cpath d='M254 254 L291 291 L346 254 L309 300 L346 346 L300 309 L254 346 L291 300 Z' stroke-width='0.8'/%3E%3Cpath d='M300 104 A36 36 0 1 0 300 176 A27 27 0 1 1 300 104 Z' stroke-width='1.15'/%3E%3Cpath d='M300 496 A36 36 0 1 0 300 424 A27 27 0 1 1 300 496 Z' stroke-width='1.15'/%3E%3Cpath d='M104 300 A36 36 0 1 1 176 300 A27 27 0 1 0 104 300 Z' stroke-width='1.15'/%3E%3Cpath d='M496 300 A36 36 0 1 1 424 300 A27 27 0 1 0 496 300 Z' stroke-width='1.15'/%3E%3Ccircle cx='300' cy='300' r='5' fill='%23CBD6EA'/%3E%3C/svg%3E");
 }
 .tarot-cloth-stage > * {
   position: relative;
