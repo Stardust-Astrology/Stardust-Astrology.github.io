@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vox Lumina, a Voice of Light — Living Manuscript</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .reader-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 720px) {
+      .reader-toolbar {
+        grid-template-columns: 1.3fr 1fr;
+        align-items: center;
+      }
+    }
+    .reader-stage {
+      margin-top: 16px;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    @media (min-width: 720px) {
+      .reader-stage {
+        padding: 36px 44px;
+      }
+    }
+    .reader-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .reader-chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(214, 179, 106, 0.14);
+      border: 1px solid rgba(214, 179, 106, 0.32);
+      color: var(--gold, #d6b36a);
+    }
+    .reader-page-count {
+      font-size: 0.85rem;
+      color: var(--muted, #9aa4b2);
+    }
+    .book-cover-spread {
+      max-width: 560px;
+      margin: 8px auto 16px;
+      text-align: center;
+      padding: 36px 22px 28px;
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 18%, rgba(214, 179, 106, 0.14), rgba(13, 16, 23, 0.92) 72%);
+      box-shadow: inset 0 0 0 6px rgba(214, 179, 106, 0.06);
+    }
+    .book-cover-ornament {
+      font-size: 1.5rem;
+      letter-spacing: 0.35em;
+      color: var(--gold, #d6b36a);
+      margin-bottom: 16px;
+    }
+    .book-cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: var(--text, #eef2f7);
+    }
+    .book-cover-subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold, #d6b36a);
+      margin: 0 0 24px;
+    }
+    .book-cover-rule {
+      width: 96px;
+      height: 1px;
+      margin: 0 auto 24px;
+      background: linear-gradient(90deg, transparent, rgba(214, 179, 106, 0.65), transparent);
+    }
+    .book-cover-status {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted, #9aa4b2);
+      margin-bottom: 34px;
+    }
+    .book-cover-epigraph {
+      max-width: 440px;
+      margin: 0 auto;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--text, #eef2f7);
+    }
+    .book-cover-epigraph cite {
+      display: block;
+      margin-top: 10px;
+      font-style: normal;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold, #d6b36a);
+    }
+    .manuscript-chapter {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .manuscript-chapter h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.7rem;
+      margin: 0 0 6px;
+    }
+    .manuscript-subtitle {
+      color: var(--muted, #9aa4b2);
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+    }
+    .anchor-block {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px dashed rgba(214, 179, 106, 0.34);
+      background: rgba(214, 179, 106, 0.04);
+    }
+    .anchor-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold, #d6b36a);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .anchor-prompt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      line-height: 1.7;
+      font-size: 1.02rem;
+      color: var(--muted, #9aa4b2);
+      margin: 0;
+    }
+    .reader-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .reader-nav-bar .btn {
+      min-width: 112px;
+      justify-content: center;
+    }
+    .reader-search-results {
+      margin-top: 10px;
+      display: none;
+      max-height: 260px;
+      overflow-y: auto;
+      background: rgba(13, 16, 23, 0.98);
+      border: 1px solid rgba(214, 179, 106, 0.3);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .reader-search-results.open {
+      display: block;
+    }
+    .reader-search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .reader-search-item:hover,
+    .reader-search-item:focus {
+      background: rgba(214, 179, 106, 0.14);
+      outline: none;
+    }
+    .reader-search-item small {
+      color: var(--muted, #9aa4b2);
+      white-space: nowrap;
+    }
+    .reader-toc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-badge">✦</div>
+        <div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">Vox Lumina • Living Manuscript</div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">Living Manuscript • Work in Progress</div>
+      <h1>Vox Lumina, a Voice of Light</h1>
+      <p>
+        An evolving body of work on intuitive tarot, energy practice, and personal interpretation.
+      </p>
+
+      <div class="reader-toolbar">
+        <div>
+          <label class="small muted" for="bookSearch" style="display:block;margin-bottom:4px;">Search chapters &amp; notes</label>
+          <input id="bookSearch" class="input" type="search" placeholder="Search chapter title, suit, or theme..." autocomplete="off" />
+        </div>
+        <div>
+          <label class="small muted" for="bookJump" style="display:block;margin-bottom:4px;">Jump to chapter</label>
+          <select id="bookJump" class="select"></select>
+        </div>
+      </div>
+
+      <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
+      <div id="chapterChips" class="reader-toc-chips" aria-label="Book chapters"></div>
+    </section>
+
+    <article id="readerStage" class="reader-stage" aria-live="polite">
+      <p class="muted">Opening manuscript...</p>
+    </article>
+
+    <footer class="footer">
+      <div>Vox Lumina, a Voice of Light • Living Manuscript Framework</div>
+      <div class="small">Tip: Swipe left/right on mobile or use ← / → arrow keys to turn pages.</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    (function () {
+      const PAGES = [
+        {
+          id: "title-page",
+          part: "Title Page",
+          title: "Vox Lumina, a Voice of Light",
+          isCover: true,
+          searchText: "vox lumina a voice of light cover title page starlight begin"
+        },
+        {
+          id: "chapter-1-philosophy",
+          part: "Part I • Foundations",
+          title: "Chapter I: Philosophy of Interpretation",
+          subtitle: "How the cards speak, and how intuition meets symbolism",
+          anchors: [
+            {
+              label: "Anchor • Core Beliefs on Tarot",
+              prompt: "Reserved for your foundational philosophy: what tarot is to you, how you approach a reading, and the principles that guide your voice."
+            },
+            {
+              label: "Anchor • Intuition & Tradition",
+              prompt: "Reserved for your reflections on balancing traditional card symbolism with direct intuitive knowing."
+            }
+          ],
+          searchText: "chapter 1 philosophy of interpretation intuition symbolism core beliefs"
+        },
+        {
+          id: "chapter-2-energy-work",
+          part: "Part I • Foundations",
+          title: "Chapter II: Energy Work & Practice",
+          subtitle: "Grounding, cleansing, space-holding, and energetic resonance",
+          anchors: [
+            {
+              label: "Anchor • Preparing the Space & Self",
+              prompt: "Reserved for how you ground, clear energy, center yourself, and attune to the deck before opening a session."
+            },
+            {
+              label: "Anchor • Ethics, Boundaries & Flow",
+              prompt: "Reserved for your approach to energetic boundaries, intention-setting, and closing a reading cleanly."
+            }
+          ],
+          searchText: "chapter 2 energy work practice grounding cleansing resonance boundaries"
+        },
+        {
+          id: "chapter-3-major-arcana",
+          part: "Part II • The Arcana",
+          title: "Chapter III: The Major Arcana",
+          subtitle: "Archetypes, soul lessons, and the unfolding journey",
+          anchors: [
+            {
+              label: "Anchor • Understanding the Major Arcana",
+              prompt: "Reserved for your interpretation of the 22 Major Arcana as spiritual milestones, energetic currents, and archetypal teachers."
+            },
+            {
+              label: "Anchor • Personal Card Notes",
+              prompt: "Reserved for individual Major Arcana reflections and cards that carry special resonance in your practice."
+            }
+          ],
+          searchText: "chapter 3 major arcana archetypes soul lessons fool journey"
+        },
+        {
+          id: "chapter-4-wands",
+          part: "Part II • The Arcana",
+          title: "Chapter IV: The Suit of Wands",
+          subtitle: "Fire, spirit, creative spark, and directed will",
+          anchors: [
+            {
+              label: "Anchor • Interpreting Wands",
+              prompt: "Reserved for how you read the Fire element, inspiration, momentum, and spiritual drive across the Suit of Wands."
+            },
+            {
+              label: "Anchor • Individual Card Reflections",
+              prompt: "Reserved for notes on specific Wands cards, court personalities, and energetic patterns."
+            }
+          ],
+          searchText: "chapter 4 suit of wands fire spirit creative spark will"
+        },
+        {
+          id: "chapter-5-cups",
+          part: "Part II • The Arcana",
+          title: "Chapter V: The Suit of Cups",
+          subtitle: "Water, emotion, intuition, and heart resonance",
+          anchors: [
+            {
+              label: "Anchor • Interpreting Cups",
+              prompt: "Reserved for how you read the Water element, emotional currents, empathy, and relational energy across the Suit of Cups."
+            },
+            {
+              label: "Anchor • Individual Card Reflections",
+              prompt: "Reserved for notes on specific Cups cards, court personalities, and emotional archetypes."
+            }
+          ],
+          searchText: "chapter 5 suit of cups water emotion intuition heart"
+        },
+        {
+          id: "chapter-6-swords",
+          part: "Part II • The Arcana",
+          title: "Chapter VI: The Suit of Swords",
+          subtitle: "Air, clarity, truth, and the architecture of mind",
+          anchors: [
+            {
+              label: "Anchor • Interpreting Swords",
+              prompt: "Reserved for how you read the Air element, mental clarity, discernment, shadow beliefs, and truth across the Suit of Swords."
+            },
+            {
+              label: "Anchor • Individual Card Reflections",
+              prompt: "Reserved for notes on specific Swords cards, court personalities, and breakthroughs."
+            }
+          ],
+          searchText: "chapter 6 suit of swords air clarity truth mind"
+        },
+        {
+          id: "chapter-7-pentacles",
+          part: "Part II • The Arcana",
+          title: "Chapter VII: The Suit of Pentacles",
+          subtitle: "Earth, embodiment, stewardship, and sacred craft",
+          anchors: [
+            {
+              label: "Anchor • Interpreting Pentacles",
+              prompt: "Reserved for how you read the Earth element, physical grounding, abundance, patience, and manifestation across the Suit of Pentacles."
+            },
+            {
+              label: "Anchor • Individual Card Reflections",
+              prompt: "Reserved for notes on specific Pentacles cards, court personalities, and grounded wisdom."
+            }
+          ],
+          searchText: "chapter 7 suit of pentacles earth embodiment stewardship craft"
+        },
+        {
+          id: "chapter-8-spreads-and-voice",
+          part: "Part III • Living Practice",
+          title: "Chapter VIII: Signature Spreads & Living Notes",
+          subtitle: "Original layouts, ritual reflections, and ongoing discoveries",
+          anchors: [
+            {
+              label: "Anchor • Original Spreads",
+              prompt: "Reserved for spreads you design yourself—their positions, intentions, and energetic flow."
+            },
+            {
+              label: "Anchor • Field Notes & Evolution",
+              prompt: "Reserved for ongoing observations, client/personal reading insights, and chapters yet to be dreamed into form."
+            }
+          ],
+          searchText: "chapter 8 signature spreads living notes ritual reflections"
+        }
+      ];
+
+      let currentIndex = 0;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderControls() {
+        const jump = document.getElementById("bookJump");
+        const chips = document.getElementById("chapterChips");
+
+        const groups = new Map();
+        PAGES.forEach((p, idx) => {
+          if (!groups.has(p.part)) groups.set(p.part, []);
+          groups.get(p.part).push({ p, idx });
+        });
+
+        jump.innerHTML = "";
+        groups.forEach((items, part) => {
+          const og = document.createElement("optgroup");
+          og.label = part;
+          items.forEach(({ p, idx }) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = p.title;
+            og.appendChild(opt);
+          });
+          jump.appendChild(og);
+        });
+
+        chips.innerHTML = "";
+        PAGES.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.dataset.idx = String(idx);
+          btn.textContent = p.isCover ? "Title Page" : p.title.replace(/^Chapter [IVX]+:\s*/, "");
+          btn.addEventListener("click", () => goToPage(idx));
+          chips.appendChild(btn);
+        });
+      }
+
+      function renderPage(idx) {
+        currentIndex = Math.max(0, Math.min(PAGES.length - 1, idx));
+        const page = PAGES[currentIndex];
+        const stage = document.getElementById("readerStage");
+
+        const jump = document.getElementById("bookJump");
+        if (jump) jump.value = String(currentIndex);
+
+        document.querySelectorAll("#chapterChips .chip").forEach(ch => {
+          ch.classList.toggle("active", Number(ch.dataset.idx) === currentIndex);
+        });
+
+        let bodyHtml = "";
+        if (page.isCover) {
+          bodyHtml = `
+            <div class="book-cover-spread">
+              <div class="book-cover-ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
+              <h2 class="book-cover-title">Vox Lumina,<br>a Voice of Light</h2>
+              <div class="book-cover-subtitle">Notes on Energy Work, Intuition &amp; the Living Arcana</div>
+              <div class="book-cover-rule"></div>
+              <div class="book-cover-status">An Unwritten Manuscript • Ready to Be Spoken Into Light</div>
+              <blockquote class="book-cover-epigraph">
+                “Every star begins as quiet dust gathering enough courage to ignite; speak your light onto these pages, and let the constellation follow.”
+                <cite>✦ &nbsp; For the Pages Yet to Be Written &nbsp; ✦</cite>
+              </blockquote>
+            </div>
+          `;
+        } else {
+          const anchorsHtml = (page.anchors || [])
+            .map(a => `
+              <div class="anchor-block">
+                <div class="anchor-label">${escapeHtml(a.label)}</div>
+                <p class="anchor-prompt">${escapeHtml(a.prompt)}</p>
+              </div>
+            `)
+            .join("");
+
+          bodyHtml = `
+            <div class="manuscript-chapter">
+              <h2>${escapeHtml(page.title)}</h2>
+              ${page.subtitle ? `<div class="manuscript-subtitle">${escapeHtml(page.subtitle)}</div>` : ""}
+              ${anchorsHtml}
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="reader-meta">
+            <span class="reader-chapter-pill">${escapeHtml(page.part)}</span>
+            <span class="reader-page-count">Page ${currentIndex + 1} of ${PAGES.length}</span>
+          </div>
+          ${bodyHtml}
+          <div class="reader-nav-bar">
+            <button type="button" class="btn" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <span class="small muted">${currentIndex + 1} / ${PAGES.length}</span>
+            <button type="button" class="btn primary" id="nextPageBtn" ${currentIndex === PAGES.length - 1 ? "disabled" : ""}>Next →</button>
+          </div>
+        `;
+
+        document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(currentIndex - 1));
+        document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(currentIndex + 1));
+
+        if (history.replaceState) {
+          history.replaceState(null, "", `#${encodeURIComponent(page.id)}`);
+        }
+      }
+
+      function goToPage(idx, scrollTop = true) {
+        renderPage(idx);
+        if (scrollTop) {
+          document.getElementById("readerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function setupSearch() {
+        const input = document.getElementById("bookSearch");
+        const box = document.getElementById("searchResults");
+
+        input.addEventListener("input", () => {
+          const q = input.value.trim().toLowerCase();
+          if (!q) {
+            box.classList.remove("open");
+            box.innerHTML = "";
+            return;
+          }
+
+          const matches = [];
+          for (let i = 0; i < PAGES.length; i++) {
+            const p = PAGES[i];
+            const haystack = `${p.title} ${p.subtitle || ""} ${p.searchText || ""}`.toLowerCase();
+            if (haystack.includes(q)) {
+              matches.push({ page: p, idx: i });
+            }
+          }
+
+          if (!matches.length) {
+            box.innerHTML = `<div class="small muted" style="padding:10px 12px;">No matching chapters found for "${escapeHtml(input.value)}".</div>`;
+            box.classList.add("open");
+            return;
+          }
+
+          box.innerHTML = matches
+            .map(({ page, idx }) => `
+              <button type="button" class="reader-search-item" data-idx="${idx}">
+                <span><strong>${escapeHtml(page.title)}</strong></span>
+                <small>${escapeHtml(page.part)} • p.${idx + 1}</small>
+              </button>
+            `)
+            .join("");
+
+          box.querySelectorAll(".reader-search-item").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const target = Number(btn.dataset.idx);
+              box.classList.remove("open");
+              goToPage(target);
+            });
+          });
+
+          box.classList.add("open");
+        });
+      }
+
+      function setupGesturesAndKeys() {
+        document.addEventListener("keydown", e => {
+          if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
+          if (e.key === "ArrowRight") goToPage(currentIndex + 1);
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const stage = document.getElementById("readerStage");
+        stage.addEventListener("touchstart", e => {
+          if (e.changedTouches.length === 1) {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+          }
+        }, { passive: true });
+
+        stage.addEventListener("touchend", e => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToPage(currentIndex + 1);
+            else goToPage(currentIndex - 1);
+          }
+        }, { passive: true });
+      }
+
+      renderControls();
+      setupSearch();
+      setupGesturesAndKeys();
+
+      document.getElementById("bookJump").addEventListener("change", e => {
+        goToPage(Number(e.target.value));
+      });
+
+      const hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+      const startIdx = hash ? PAGES.findIndex(p => p.id === hash) : 0;
+      renderPage(startIdx >= 0 ? startIdx : 0);
+    })();
+  </script>
+</body>
+</html>
