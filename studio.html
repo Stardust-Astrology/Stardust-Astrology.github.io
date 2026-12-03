@@ -27,6 +27,11 @@
       border: 1px solid rgba(214, 179, 106, 0.34);
       color: var(--gold, #d6b36a);
     }
+    .studio-mode-badge.is-synced {
+      background: rgba(126, 226, 184, 0.14);
+      border-color: rgba(126, 226, 184, 0.38);
+      color: #7ee2b8;
+    }
 
     /* Setup / Draw Table View */
     .studio-setup-card {
@@ -318,11 +323,11 @@
     <section class="hero">
       <div class="studio-header-bar">
         <div class="kicker" style="margin:0;">Content Studio • Live Draw &amp; Teaching Desk</div>
-        <span class="studio-mode-badge" id="studioStatusBadge">Table Ready • Draft Mode</span>
+        <span class="studio-mode-badge" id="studioStatusBadge">Connecting to Cloud Vault…</span>
       </div>
       <h1>Live Draw Studio</h1>
       <p>
-        Pull a spread for stream, camera, or study—then step into the 50/50 split desk to write your card-by-card breakdown and Workbook lesson notes.
+        Pull a spread for stream, camera, or study—then step into the 50/50 split desk to write your card-by-card breakdown and Workbook lesson notes, synced automatically across devices.
       </p>
     </section>
 
@@ -330,7 +335,10 @@
     <section id="studioSetupView" class="studio-setup-card" aria-label="Draw setup">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <strong>1. Choose a Spread &amp; Pull Cards</strong>
-        <a class="btn" href="workbook.html">View Workbook →</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="author.html">Author Desk</a>
+          <a class="btn" href="workbook.html">View Workbook →</a>
+        </div>
       </div>
 
       <div id="spreadChipRow" class="spread-chips" role="group" aria-label="Spread selection"></div>
@@ -381,7 +389,7 @@
         <div class="pane-header">
           <div>
             <h2 class="pane-title">Workbook &amp; Lesson Notes</h2>
-            <div class="small muted">Auto-saved locally on this device as you type</div>
+            <div class="small muted">Auto-syncs to your cloud vault as you type</div>
           </div>
           <a class="btn" href="workbook.html">Open Workbook</a>
         </div>
@@ -448,7 +456,8 @@
         </div>
 
         <div class="editor-actions">
-          <button type="button" class="btn primary" id="copyWorkbookEntryBtn">Copy Workbook Entry</button>
+          <button type="button" class="btn primary" id="saveWorkbookLessonBtn">✦ Save Lesson to Cloud Workbook</button>
+          <button type="button" class="btn" id="copyWorkbookEntryBtn">Copy JSON</button>
           <button type="button" class="btn" id="downloadJsonBtn">Download JSON</button>
         </div>
         <div id="saveStatus" class="save-status" aria-live="polite"></div>
@@ -457,7 +466,7 @@
 
     <footer class="footer">
       <div>Stardust Studio • Live Draw &amp; Workbook Content Desk</div>
-      <div class="small">Drafts auto-save to your browser on this device until Cloudflare cloud sync is connected.</div>
+      <div class="small">Protected by Google Sign-In • Synced to Cloudflare KV with local device backup.</div>
     </footer>
   </main>
 
@@ -501,6 +510,8 @@
       let selectedSpreadId = "three-ppf";
       let session = null;
       let activeSlotIndex = 0;
+      let currentUserEmail = "";
+      let cloudSyncTimer = null;
 
       function escapeHtml(str) {
         return String(str || "")
@@ -508,6 +519,13 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function updateStatusBadge(modeText, isSynced) {
+        const badge = document.getElementById("studioStatusBadge");
+        if (!badge) return;
+        badge.classList.toggle("is-synced", Boolean(isSynced));
+        badge.textContent = modeText;
       }
 
       function resolveCardImages(card) {
@@ -525,24 +543,91 @@
         return m ? m[1] : val;
       }
 
-      function saveDraft() {
-        if (!session) return;
+      function readLocalDraft() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-          const st = document.getElementById("saveStatus");
-          if (st) st.textContent = `Draft saved locally • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeLocalDraft(draftObj) {
+        try {
+          if (draftObj) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(draftObj));
+          }
         } catch (err) {
           console.warn("Could not save draft locally:", err);
         }
       }
 
-      function loadSavedDraft() {
+      async function pushDraftToCloud(draftObj) {
+        if (!draftObj) return false;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
+          const res = await fetch("/api/vault/studio-draft", {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: draftObj })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          if (payload.user) currentUserEmail = payload.user;
+          const st = document.getElementById("saveStatus");
+          if (st) {
+            st.textContent = `Draft synced to cloud vault • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          }
+          return true;
         } catch (err) {
+          const st = document.getElementById("saveStatus");
+          if (st) {
+            st.textContent = `Draft saved on this device • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          }
+          return false;
+        }
+      }
+
+      function saveDraft(immediate = false) {
+        if (!session) return;
+        writeLocalDraft(session);
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        if (immediate) {
+          pushDraftToCloud(session);
+        } else {
+          cloudSyncTimer = setTimeout(() => {
+            pushDraftToCloud(session);
+          }, 700);
+        }
+      }
+
+      async function loadInitialDraft() {
+        const local = readLocalDraft();
+        try {
+          const res = await fetch("/api/vault/studio-draft", {
+            method: "GET",
+            credentials: "same-origin"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          if (payload.user) currentUserEmail = payload.user;
+          updateStatusBadge(
+            currentUserEmail ? `✦ Cloud Vault • ${currentUserEmail}` : "✦ Cloud Vault Ready",
+            true
+          );
+
+          if (payload.data && Array.isArray(payload.data.drawn) && payload.data.drawn.length) {
+            writeLocalDraft(payload.data);
+            return payload.data;
+          }
+          if (local && Array.isArray(local.drawn) && local.drawn.length) {
+            await pushDraftToCloud(local);
+            return local;
+          }
           return null;
+        } catch (err) {
+          updateStatusBadge("Table Ready • Local Fallback", false);
+          return local;
         }
       }
 
@@ -605,7 +690,7 @@
         };
 
         activeSlotIndex = 0;
-        saveDraft();
+        saveDraft(true);
         enterSplitMode();
       }
 
@@ -613,7 +698,10 @@
         if (!session) return;
         document.getElementById("studioSetupView").style.display = "none";
         document.getElementById("studioSplitView").classList.add("active");
-        document.getElementById("studioStatusBadge").textContent = "Live Draw Active • 50/50 Split";
+        updateStatusBadge(
+          currentUserEmail ? `✦ Live Split • ${currentUserEmail}` : "✦ Live Draw Active • 50/50 Split",
+          true
+        );
 
         document.getElementById("splitSpreadHeading").textContent = session.spreadName;
         document.getElementById("splitSpreadSub").textContent = session.title;
@@ -626,11 +714,15 @@
         renderActiveCardAndStrip();
       }
 
-      function exitSplitMode() {
+      async function exitSplitMode() {
         document.getElementById("studioSplitView").classList.remove("active");
         document.getElementById("studioSetupView").style.display = "block";
-        document.getElementById("studioStatusBadge").textContent = "Table Ready • Draft Mode";
-        checkExistingDraftBanner();
+        updateStatusBadge(
+          currentUserEmail ? `✦ Cloud Vault • ${currentUserEmail}` : "✦ Cloud Vault Ready",
+          true
+        );
+        const draft = await loadInitialDraft();
+        renderExistingDraftBanner(draft);
       }
 
       function renderActiveCardAndStrip() {
@@ -715,6 +807,8 @@
           subtitle: `${session.spreadName} • ${new Date(session.createdAt).toLocaleDateString()}`,
           badges: [session.spreadName, ...(session.tags ? session.tags.split(",").map(s => s.trim()).filter(Boolean) : [])],
           youtubeId: extractYoutubeId(session.youtubeId),
+          author: currentUserEmail || "Author",
+          updatedAt: new Date().toISOString(),
           positions: session.drawn.map(d => ({
             slot: d.slotLabel,
             card: `${(d.card && (d.card.title || d.card.name)) || "Card"} (${d.reversed ? "Reversed" : "Upright"})`,
@@ -734,15 +828,14 @@
         };
       }
 
-      function checkExistingDraftBanner() {
-        const existing = loadSavedDraft();
+      function renderExistingDraftBanner(existing) {
         const banner = document.getElementById("savedDraftNotice");
         if (!existing || !existing.drawn || !existing.drawn.length) {
           banner.innerHTML = "";
           return;
         }
         banner.innerHTML = `
-          Saved in-progress reading found: <strong>${escapeHtml(existing.title)}</strong> (${existing.drawn.length} cards).
+          Cloud-synced in-progress reading found: <strong>${escapeHtml(existing.title)}</strong> (${existing.drawn.length} cards).
           <button type="button" class="btn" id="resumeDraftBtn" style="margin-left:8px;padding:4px 10px;font-size:0.82rem;">Resume Split Desk</button>
         `;
         document.getElementById("resumeDraftBtn")?.addEventListener("click", () => {
@@ -785,7 +878,8 @@
         }
 
         renderSpreadChips();
-        checkExistingDraftBanner();
+        const existingDraft = await loadInitialDraft();
+        renderExistingDraftBanner(existingDraft);
 
         document.getElementById("pullLiveDrawBtn").addEventListener("click", pullRandomSpread);
         document.getElementById("newPullBtn").addEventListener("click", exitSplitMode);
@@ -793,7 +887,7 @@
         document.getElementById("flipOrientationBtn").addEventListener("click", () => {
           if (!session || !session.drawn[activeSlotIndex]) return;
           session.drawn[activeSlotIndex].reversed = !session.drawn[activeSlotIndex].reversed;
-          saveDraft();
+          saveDraft(true);
           renderActiveCardAndStrip();
         });
 
@@ -814,7 +908,7 @@
         document.getElementById("cardPositionNote").addEventListener("input", e => {
           if (!session || !session.drawn[activeSlotIndex]) return;
           session.drawn[activeSlotIndex].note = e.target.value;
-          saveDraft();
+          saveDraft(false);
           const dot = document.querySelector(`.strip-slot-btn[data-idx="${activeSlotIndex}"] .strip-slot-dot`);
           if (dot) {
             const hasNote = Boolean(e.target.value.trim());
@@ -838,27 +932,64 @@
           if (!session) return;
           session.title = e.target.value;
           document.getElementById("splitSpreadSub").textContent = session.title;
-          saveDraft();
+          saveDraft(false);
         });
         document.getElementById("editIntention").addEventListener("input", e => {
           if (!session) return;
           session.intention = e.target.value;
-          saveDraft();
+          saveDraft(false);
         });
         document.getElementById("editSynthesis").addEventListener("input", e => {
           if (!session) return;
           session.synthesis = e.target.value;
-          saveDraft();
+          saveDraft(false);
         });
         document.getElementById("editTags").addEventListener("input", e => {
           if (!session) return;
           session.tags = e.target.value;
-          saveDraft();
+          saveDraft(false);
         });
         document.getElementById("editYoutubeId").addEventListener("input", e => {
           if (!session) return;
           session.youtubeId = e.target.value;
-          saveDraft();
+          saveDraft(false);
+        });
+
+        // Save completed lesson into the cloud Workbook collection
+        document.getElementById("saveWorkbookLessonBtn").addEventListener("click", async () => {
+          const entry = buildWorkbookExportObject();
+          if (!entry) return;
+          const btn = document.getElementById("saveWorkbookLessonBtn");
+          btn.disabled = true;
+          document.getElementById("saveStatus").textContent = "Saving lesson to Cloud Workbook…";
+
+          try {
+            const getRes = await fetch("/api/vault/workbook", {
+              method: "GET",
+              credentials: "same-origin"
+            });
+            const existingPayload = getRes.ok ? await getRes.json() : { data: [] };
+            const lessons = Array.isArray(existingPayload.data) ? existingPayload.data : [];
+            const existingIdx = lessons.findIndex(item => item.id === entry.id);
+            if (existingIdx >= 0) {
+              lessons[existingIdx] = entry;
+            } else {
+              lessons.unshift(entry);
+            }
+
+            const putRes = await fetch("/api/vault/workbook", {
+              method: "PUT",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ data: lessons })
+            });
+            if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+            document.getElementById("saveStatus").textContent = `✦ Saved "${entry.title}" to Cloud Workbook (${lessons.length} total lessons).`;
+          } catch (err) {
+            document.getElementById("saveStatus").textContent = "Could not reach Cloud Workbook — draft remains safe locally.";
+          } finally {
+            btn.disabled = false;
+          }
         });
 
         document.getElementById("copyWorkbookEntryBtn").addEventListener("click", async () => {

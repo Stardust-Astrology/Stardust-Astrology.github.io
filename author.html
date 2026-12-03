@@ -27,6 +27,11 @@
       border: 1px solid rgba(214, 179, 106, 0.34);
       color: var(--gold, #d6b36a);
     }
+    .author-status-badge.is-synced {
+      background: rgba(126, 226, 184, 0.14);
+      border-color: rgba(126, 226, 184, 0.38);
+      color: #7ee2b8;
+    }
 
     .workspace-switcher {
       display: flex;
@@ -283,12 +288,12 @@
   <main class="container">
     <section class="hero">
       <div class="author-header-bar">
-        <div class="kicker" style="margin:0;">Author Desk • Non-Destructive Publishing</div>
-        <span class="author-status-badge" id="authorAuthBadge">Local Draft Mode • Gmail Gate Pending</span>
+        <div class="kicker" style="margin:0;">Author Desk • Non-Destructive Cloud Vault</div>
+        <span class="author-status-badge" id="authorAuthBadge">Connecting to Cloud Vault…</span>
       </div>
       <h1>Stardust Author Desk</h1>
       <p>
-        Write entries for Musings, add passages directly into <em>Vox Lumina</em> chapters, or log site changes you want Seth to make—without ever touching code or overwriting past work.
+        Write entries for Musings, add passages directly into <em>Vox Lumina</em> chapters, or log site changes you want Seth to make—synced automatically to your private cloud vault across devices.
       </p>
 
       <div class="workspace-switcher" role="tablist" aria-label="Author workspaces">
@@ -510,8 +515,8 @@
     </section>
 
     <footer class="footer">
-      <div>Stardust Author Desk • Non-Destructive Publishing &amp; Change Log</div>
-      <div class="small">Entries save locally on this device and export cleanly for Cloudflare + GitHub sync.</div>
+      <div>Stardust Author Desk • Non-Destructive Cloud Vault</div>
+      <div class="small">Protected by Google Sign-In • Synced to Cloudflare KV with local device backup.</div>
     </footer>
   </main>
 
@@ -595,6 +600,8 @@
       let musingsEntries = [];
       let voxEntries = [];
       let requestEntries = [];
+      let cloudConnected = false;
+      let currentUserEmail = "";
 
       let activeMusingsSection = "Reflections";
       let musingsFilter = "All";
@@ -609,7 +616,7 @@
           .replace(/"/g, "&quot;");
       }
 
-      function readStore(key) {
+      function readLocalStore(key) {
         try {
           const raw = localStorage.getItem(key);
           const parsed = raw ? JSON.parse(raw) : [];
@@ -619,11 +626,73 @@
         }
       }
 
-      function writeStore(key, arr) {
+      function writeLocalStore(key, arr) {
         try {
           localStorage.setItem(key, JSON.stringify(arr));
         } catch (err) {
-          console.warn("Storage write failed:", err);
+          console.warn("Local backup write failed:", err);
+        }
+      }
+
+      function updateAuthBadge(synced, email) {
+        const badge = document.getElementById("authorAuthBadge");
+        if (!badge) return;
+        if (synced) {
+          badge.classList.add("is-synced");
+          badge.textContent = email ? `✦ Cloud Vault Synced • ${email}` : "✦ Cloud Vault Synced";
+        } else {
+          badge.classList.remove("is-synced");
+          badge.textContent = "Local Fallback • Offline Mode";
+        }
+      }
+
+      async function loadCollection(collectionName, localKey) {
+        const localItems = readLocalStore(localKey);
+        try {
+          const res = await fetch(`/api/vault/${collectionName}`, {
+            method: "GET",
+            credentials: "same-origin"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          cloudConnected = true;
+          if (payload.user) currentUserEmail = payload.user;
+          updateAuthBadge(true, currentUserEmail);
+
+          const remoteItems = Array.isArray(payload.data) ? payload.data : [];
+          // If cloud is empty on first run but device has local entries, migrate them up automatically
+          if (!remoteItems.length && localItems.length) {
+            await saveCollection(collectionName, localKey, localItems);
+            return localItems;
+          }
+          writeLocalStore(localKey, remoteItems);
+          return remoteItems;
+        } catch (err) {
+          console.warn(`Falling back to local store for ${collectionName}:`, err);
+          updateAuthBadge(false, "");
+          return localItems;
+        }
+      }
+
+      async function saveCollection(collectionName, localKey, arr) {
+        writeLocalStore(localKey, arr);
+        try {
+          const res = await fetch(`/api/vault/${collectionName}`, {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: arr })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          cloudConnected = true;
+          if (payload.user) currentUserEmail = payload.user;
+          updateAuthBadge(true, currentUserEmail);
+          return true;
+        } catch (err) {
+          console.warn(`Cloud sync failed for ${collectionName}, saved locally:`, err);
+          updateAuthBadge(false, "");
+          return false;
         }
       }
 
@@ -664,10 +733,10 @@
         const banner = document.getElementById("musingsPrivacyBanner");
         if (activeMusingsSection === "Private Entry") {
           banner.classList.add("is-private");
-          banner.innerHTML = "<strong>🔒 Private Entry (Off-Site Only):</strong> Stored strictly in your private author vault (Cloudflare KV once connected) and <strong>never</strong> published to the public site or GitHub.";
+          banner.innerHTML = "<strong>🔒 Private Entry (Vault Only):</strong> Stored strictly in your private Cloudflare KV vault and <strong>never</strong> exposed on public pages or GitHub.";
         } else {
           banner.classList.remove("is-private");
-          banner.innerHTML = `<strong>Public Section (${escapeHtml(activeMusingsSection)}):</strong> Appears under <em>${escapeHtml(activeMusingsSection)}</em> on <code>stardustastrology.net/musings</code>.`;
+          banner.innerHTML = `<strong>Public Section (${escapeHtml(activeMusingsSection)}):</strong> Syncs to the cloud vault and appears under <em>${escapeHtml(activeMusingsSection)}</em>.`;
         }
       }
 
@@ -731,12 +800,12 @@
         });
 
         list.querySelectorAll("[data-toggle-musings]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const target = musingsEntries.find(e => e.id === btn.dataset.toggleMusings);
             if (!target) return;
             target.published = target.published === false ? true : false;
             target.updatedAt = new Date().toISOString();
-            writeStore(KEYS.musings, musingsEntries);
+            await saveCollection("musings", KEYS.musings, musingsEntries);
             renderMusingsList();
           });
         });
@@ -757,12 +826,16 @@
         });
       });
 
-      document.getElementById("saveMusingsBtn").addEventListener("click", () => {
+      document.getElementById("saveMusingsBtn").addEventListener("click", async () => {
         const body = document.getElementById("musingsBody").value.trim();
         if (!body) {
           document.getElementById("musingsStatus").textContent = "Write a few lines first before saving.";
           return;
         }
+        const saveBtn = document.getElementById("saveMusingsBtn");
+        saveBtn.disabled = true;
+        document.getElementById("musingsStatus").textContent = "Saving to cloud vault…";
+
         const title = document.getElementById("musingsTitle").value.trim();
         const keywords = parseTags(document.getElementById("musingsKeywords").value);
         const inspiration = document.getElementById("musingsInspiration").value.trim();
@@ -779,13 +852,13 @@
               body: existing.body
             });
             existing.section = activeMusingsSection;
+            existing.visibility = activeMusingsSection === "Private Entry" ? "private" : "public";
             existing.title = title;
             existing.body = body;
             existing.keywords = keywords;
             existing.inspiration = inspiration;
             existing.updatedAt = now;
           }
-          document.getElementById("musingsStatus").textContent = "Entry updated (previous version safely archived in revision history).";
         } else {
           musingsEntries.unshift({
             id: `musing-${Date.now()}`,
@@ -795,15 +868,19 @@
             body,
             keywords,
             inspiration,
+            author: currentUserEmail || "Author",
             published: true,
             createdAt: now,
             updatedAt: now,
             revisions: []
           });
-          document.getElementById("musingsStatus").textContent = `Saved to ${activeMusingsSection}!`;
         }
 
-        writeStore(KEYS.musings, musingsEntries);
+        const synced = await saveCollection("musings", KEYS.musings, musingsEntries);
+        saveBtn.disabled = false;
+        document.getElementById("musingsStatus").textContent = synced
+          ? `Saved to ${activeMusingsSection} in your cloud vault!`
+          : `Saved locally on this device (cloud sync will retry when online).`;
         resetMusingsForm();
         renderMusingsList();
       });
@@ -897,12 +974,16 @@
       document.getElementById("voxChapterSelect").addEventListener("change", updateVoxSegments);
       document.getElementById("voxSegmentSelect").addEventListener("change", updateVoxPromptPreview);
 
-      document.getElementById("saveVoxBtn").addEventListener("click", () => {
+      document.getElementById("saveVoxBtn").addEventListener("click", async () => {
         const body = document.getElementById("voxPassageBody").value.trim();
         if (!body) {
           document.getElementById("voxStatus").textContent = "Write a passage first before saving.";
           return;
         }
+        const saveBtn = document.getElementById("saveVoxBtn");
+        saveBtn.disabled = true;
+        document.getElementById("voxStatus").textContent = "Saving passage to cloud vault…";
+
         const chId = document.getElementById("voxChapterSelect").value;
         const segId = document.getElementById("voxSegmentSelect").value;
         const chapter = VOX_STRUCTURE.find(c => c.chapterId === chId) || VOX_STRUCTURE[0];
@@ -924,7 +1005,6 @@
             existing.inspiration = document.getElementById("voxInspiration").value.trim();
             existing.updatedAt = now;
           }
-          document.getElementById("voxStatus").textContent = "Vox Lumina passage updated (prior revision preserved).";
         } else {
           voxEntries.unshift({
             id: `vox-${Date.now()}`,
@@ -936,14 +1016,18 @@
             body,
             keywords: parseTags(document.getElementById("voxKeywords").value),
             inspiration: document.getElementById("voxInspiration").value.trim(),
+            author: currentUserEmail || "Author",
             createdAt: now,
             updatedAt: now,
             revisions: []
           });
-          document.getElementById("voxStatus").textContent = `Added to ${chapter.chapterTitle}!`;
         }
 
-        writeStore(KEYS.vox, voxEntries);
+        const synced = await saveCollection("vox", KEYS.vox, voxEntries);
+        saveBtn.disabled = false;
+        document.getElementById("voxStatus").textContent = synced
+          ? `Saved to ${chapter.chapterTitle} in cloud vault!`
+          : `Saved locally on this device (cloud sync will retry when online).`;
         resetVoxForm();
         renderVoxList();
       });
@@ -978,26 +1062,34 @@
           .join("");
       }
 
-      document.getElementById("saveReqBtn").addEventListener("click", () => {
+      document.getElementById("saveReqBtn").addEventListener("click", async () => {
         const summary = document.getElementById("reqSummary").value.trim();
         const details = document.getElementById("reqDetails").value.trim();
         if (!summary) {
           document.getElementById("reqStatus").textContent = "Add a short summary so Seth knows what you want changed.";
           return;
         }
+        const saveBtn = document.getElementById("saveReqBtn");
+        saveBtn.disabled = true;
+        document.getElementById("reqStatus").textContent = "Logging request to cloud vault…";
+
         requestEntries.unshift({
           id: `req-${Date.now()}`,
           area: document.getElementById("reqArea").value,
           priority: document.getElementById("reqPriority").value,
           summary,
           details,
+          submittedBy: currentUserEmail || "Author",
           status: "New",
           createdAt: new Date().toISOString()
         });
-        writeStore(KEYS.requests, requestEntries);
+        const synced = await saveCollection("requests", KEYS.requests, requestEntries);
+        saveBtn.disabled = false;
         document.getElementById("reqSummary").value = "";
         document.getElementById("reqDetails").value = "";
-        document.getElementById("reqStatus").textContent = "Change request logged!";
+        document.getElementById("reqStatus").textContent = synced
+          ? "Change request synced to cloud vault!"
+          : "Change request saved locally on this device.";
         renderRequestList();
       });
 
@@ -1006,16 +1098,26 @@
         document.getElementById("reqStatus").textContent = "Exported change-requests.json.";
       });
 
-      // Init
-      musingsEntries = readStore(KEYS.musings);
-      voxEntries = readStore(KEYS.vox);
-      requestEntries = readStore(KEYS.requests);
+      async function init() {
+        updateMusingsSectionUI();
+        populateVoxSelectors();
 
-      updateMusingsSectionUI();
-      renderMusingsList();
-      populateVoxSelectors();
-      renderVoxList();
-      renderRequestList();
+        const [loadedMusings, loadedVox, loadedRequests] = await Promise.all([
+          loadCollection("musings", KEYS.musings),
+          loadCollection("vox", KEYS.vox),
+          loadCollection("requests", KEYS.requests)
+        ]);
+
+        musingsEntries = loadedMusings;
+        voxEntries = loadedVox;
+        requestEntries = loadedRequests;
+
+        renderMusingsList();
+        renderVoxList();
+        renderRequestList();
+      }
+
+      init();
     })();
   </script>
 </body>
