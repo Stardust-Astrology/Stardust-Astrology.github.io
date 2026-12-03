@@ -39,9 +39,9 @@
       gap: 16px;
       margin-top: 20px;
     }
-    @media (min-width: 780px) {
+    @media (min-width: 720px) {
       .desk-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -68,6 +68,13 @@
     .desk-card.is-sanctuary:hover {
       border-color: rgba(183, 148, 246, 0.58);
     }
+    .desk-card.is-mail {
+      border-color: rgba(126, 226, 184, 0.28);
+      background: radial-gradient(circle at 50% 0%, rgba(126, 226, 184, 0.08), rgba(15, 18, 26, 0.98) 72%);
+    }
+    .desk-card.is-mail:hover {
+      border-color: rgba(126, 226, 184, 0.52);
+    }
 
     .desk-icon {
       width: 42px;
@@ -85,6 +92,11 @@
       background: rgba(168, 130, 255, 0.16);
       border-color: rgba(183, 148, 246, 0.38);
       color: #d6bcfa;
+    }
+    .desk-card.is-mail .desk-icon {
+      background: rgba(126, 226, 184, 0.14);
+      border-color: rgba(126, 226, 184, 0.36);
+      color: #7ee2b8;
     }
 
     .desk-card-title {
@@ -105,6 +117,9 @@
     }
     .desk-card.is-sanctuary .desk-card-stat {
       color: #d6bcfa;
+    }
+    .desk-card.is-mail .desk-card-stat {
+      color: #7ee2b8;
     }
 
     .desk-live-strip {
@@ -148,7 +163,7 @@
       </div>
       <h1>Stardust Creator Desk</h1>
       <p>
-        Your central home base for writing, live tarot breakdowns, and private journaling—bookmark this single page to jump into any workspace with one tap.
+        Your central home base for writing, live tarot breakdowns, private journaling, and Stardust domain email—bookmark this single page to jump into any workspace with one tap.
       </p>
     </section>
 
@@ -190,6 +205,19 @@
           <div class="desk-card-stat">Passphrase-Locked • Single-Owner Vault</div>
         </div>
         <a class="btn" href="journal.html" style="width:100%;text-align:center;border-color:rgba(183,148,246,0.48);color:#e9d8fd;">Open Private Journal →</a>
+      </article>
+
+      <!-- Card 4: Stardust Webmail -->
+      <article class="desk-card is-mail">
+        <div>
+          <div class="desk-icon">✉</div>
+          <h2 class="desk-card-title">Stardust Mail</h2>
+          <p class="desk-card-desc">
+            Check and send messages from your <code>@stardustastrology.net</code> inbox in Zoho Webmail.
+          </p>
+          <div class="desk-card-stat">stardustastrology.net • Webmail</div>
+        </div>
+        <a class="btn" href="https://mail.zoho.com/" target="_blank" rel="noopener noreferrer" style="width:100%;text-align:center;border-color:rgba(126,226,184,0.45);color:#7ee2b8;">Open Stardust Mail ↗</a>
       </article>
     </section>
 
