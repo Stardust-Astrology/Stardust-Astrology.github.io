@@ -91,6 +91,12 @@
     const infoEl = document.getElementById('spread-info');
     const stageEl = document.getElementById('spread-stage');
 
+    function applySpreadLayoutClass(sp) {
+      stageEl.className = sp && sp.id
+        ? `drawn-grid spread-layout-${sp.id}`
+        : 'drawn-grid';
+    }
+
     function updateSpreadChipStates(selectedId) {
       spreadChipsEl.querySelectorAll('.chip[data-spread-id]').forEach(btn => {
         const isActive = btn.dataset.spreadId === selectedId;
@@ -102,6 +108,7 @@
     function initSpread(sp) {
       activeSpread = sp;
       updateSpreadChipStates(sp ? sp.id : '');
+      applySpreadLayoutClass(sp);
       slots = sp.positions.map(pos => ({ pos: pos, card: null, reversed: false, revealed: false }));
       infoEl.innerHTML = `
         <h2 style="font-size:1.3rem;margin-bottom:0.35rem;">${C.esc(sp.name)} (${sp.cardCount} Card${sp.cardCount > 1 ? 's' : ''})</h2>
@@ -115,6 +122,7 @@
     }
 
     function renderSlots() {
+      applySpreadLayoutClass(activeSpread);
       const hasAny = slots.some(s => s.card !== null);
       revealBtn.disabled = !hasAny;
       const usedIds = new Set(slots.filter(s => s.card).map(s => s.card.card_id));
@@ -130,7 +138,7 @@
           })
         ).join('');
         return `
-          <article class="drawn-slot">
+          <article class="drawn-slot" data-slot="${idx + 1}">
             <div>
               <span class="badge">Position ${s.pos.index}</span>
               <h3 style="font-size:1.05rem;margin:0.35rem 0 0.2rem;">${C.esc(s.pos.label)}</h3>

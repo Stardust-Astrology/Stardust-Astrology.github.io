@@ -93,6 +93,12 @@
     const statusEl = document.getElementById('draw-status');
     const stageEl = document.getElementById('draw-stage');
 
+    function applySpreadLayoutClass(sp) {
+      stageEl.className = sp && sp.id
+        ? `drawn-grid spread-layout-${sp.id}`
+        : 'drawn-grid';
+    }
+
     function renderSpreadInfo(sp) {
       if (!sp) {
         infoEl.innerHTML = '';
@@ -120,6 +126,7 @@
     }
 
     function renderDraw() {
+      applySpreadLayoutClass(activeSpread);
       if (!currentDraw.length) {
         stageEl.innerHTML = '';
         revealAllBtn.disabled = true;
@@ -133,7 +140,7 @@
         const orient = item.reversed ? 'Reversed' : 'Upright';
         const meaning = item.reversed ? c.reversed_meaning : c.upright_meaning;
         return `
-          <article class="drawn-slot">
+          <article class="drawn-slot" data-slot="${idx + 1}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
               <span class="badge">Position ${p.index}</span>
               <span class="badge">${item.revealed ? orient : 'Face-Down'}</span>
@@ -172,6 +179,7 @@
       activeSpread = sp;
       currentDraw = [];
       updateSpreadChipStates(sp ? sp.id : '');
+      applySpreadLayoutClass(sp);
       renderSpreadInfo(sp);
       renderDraw();
       if (sp) {
