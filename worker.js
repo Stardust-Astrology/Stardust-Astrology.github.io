@@ -3,7 +3,8 @@ const ALLOWED_COLLECTIONS = new Set([
   "vox",
   "requests",
   "workbook",
-  "studio-draft"
+  "studio-draft",
+  "studio-drafts"
 ]);
 
 function jsonResponse(data, status = 200) {
