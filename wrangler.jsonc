@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stardust-astrology-github-io",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "STARDUST_VAULT",
+      "id": "519528174ef24ef392eb090537878e59"
+    }
+  ]
+}
