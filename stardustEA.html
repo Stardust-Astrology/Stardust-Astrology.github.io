@@ -119,25 +119,49 @@
       gap: 20px;
       align-items: start;
     }
-    @media (min-width: 760px) {
+    @media (min-width: 720px) {
       .reader-card-layout.has-art {
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 148px 1fr;
       }
     }
-    .reader-card-art {
-      width: 100%;
-      max-width: 220px;
-      margin: 0 auto;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(214, 179, 106, 0.28);
-      background: #0d1017;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    .reader-card-thumb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
-    .reader-card-art img {
+    .reader-card-thumb-btn {
+      display: block;
+      width: 120px;
+      padding: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      background: #0d1017;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      cursor: zoom-in;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    @media (min-width: 720px) {
+      .reader-card-thumb-btn {
+        width: 148px;
+      }
+    }
+    .reader-card-thumb-btn:hover,
+    .reader-card-thumb-btn:focus {
+      transform: translateY(-2px);
+      border-color: var(--gold, #d6b36a);
+      outline: none;
+    }
+    .reader-card-thumb-btn img {
       display: block;
       width: 100%;
       height: auto;
+    }
+    .reader-thumb-hint {
+      font-size: 0.74rem;
+      color: var(--muted, #9aa4b2);
+      text-align: center;
     }
     .reader-body h2 {
       margin: 0 0 6px;
@@ -146,42 +170,42 @@
     .reader-subtitle {
       color: var(--muted, #9aa4b2);
       font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .reader-correspondences {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 14px;
     }
     .reader-section {
-      margin-top: 14px;
+      margin-top: 15px;
     }
     .reader-section-label {
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--gold, #d6b36a);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: 600;
     }
     .reader-prose {
       line-height: 1.68;
-      font-size: 1rem;
+      font-size: 0.99rem;
       color: var(--text, #eef2f7);
     }
     .reader-prose p {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
     }
     .reader-prose p:last-child {
       margin-bottom: 0;
-    }
-    .reader-keywords {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
     }
     .reader-nav-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 24px;
       padding-top: 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -231,6 +255,54 @@
       gap: 6px;
       margin-top: 12px;
     }
+    /* Full-size artwork lightbox */
+    .card-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 9, 14, 0.88);
+      backdrop-filter: blur(6px);
+    }
+    .card-lightbox.open {
+      display: flex;
+    }
+    .card-lightbox-dialog {
+      position: relative;
+      max-width: min(440px, 92vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #111520;
+      border: 1px solid rgba(214, 179, 106, 0.4);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .card-lightbox-dialog img {
+      display: block;
+      width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .card-lightbox-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-lightbox-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--gold, #d6b36a);
+    }
   </style>
 </head>
 <body>
@@ -258,7 +330,7 @@
       <div class="reader-toolbar">
         <div>
           <label class="small muted" for="bookSearch" style="display:block;margin-bottom:4px;">Search encyclopedia &amp; meanings</label>
-          <input id="bookSearch" class="input" type="search" placeholder="Search card name, keyword, zodiac, or phrase..." autocomplete="off" />
+          <input id="bookSearch" class="input" type="search" placeholder="Search card name, crystal, zodiac, or phrase..." autocomplete="off" />
         </div>
         <div>
           <label class="small muted" for="bookJump" style="display:block;margin-bottom:4px;">Jump to section or card</label>
@@ -279,9 +351,19 @@
 
     <footer class="footer">
       <div>Stardust: Encyclopedia Arcana • Digital Reference Compendium</div>
-      <div class="small">Tip: Swipe left/right on mobile or use ← / → arrow keys to turn pages.</div>
+      <div class="small">Tip: Tap any card thumbnail to view full size, or swipe / use ← → keys to turn pages.</div>
     </footer>
   </main>
+
+  <div id="cardLightbox" class="card-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="card-lightbox-dialog">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="card-lightbox-bar">
+        <span id="lightboxTitle" class="card-lightbox-title"></span>
+        <button type="button" class="btn" id="lightboxClose">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script src="assets/js/site-config.js"></script>
   <script src="assets/js/common.js"></script>
@@ -307,12 +389,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      function normalizeList(val) {
-        if (!val) return [];
-        if (Array.isArray(val)) return val.map(String).filter(Boolean);
-        return String(val).split(/[,;•|]/).map(s => s.trim()).filter(Boolean);
-      }
-
       function formatParagraphs(text) {
         const clean = String(text || "").trim();
         if (!clean) return "";
@@ -320,6 +396,14 @@
           .split(/\n{2,}|\r\n\r\n/)
           .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
           .join("");
+      }
+
+      function resolveCardImages(card) {
+        const rawId = card.card_id || card.id || "";
+        const base = rawId.replace(/^tarot_/, "");
+        const thumb = card.thumb || card.image_thumb || (base ? `assets/cards/thumb/tarot_${base}_thumb.webp` : "");
+        const full = card.image || card.img || (base ? `assets/cards/full/tarot_${base}.webp` : thumb);
+        return { thumb: thumb || full, full: full || thumb };
       }
 
       function buildBookPages(cards, spreads) {
@@ -344,56 +428,63 @@
           });
 
           matching.forEach((card, idx) => {
-            const title = card.name || card.title || `Card ${idx + 1}`;
+            const title = card.title || card.name || `Card ${idx + 1}`;
             const numLabel = card.number !== undefined && card.number !== null && card.number !== ""
               ? `${card.number} • `
               : "";
-            const astro = [card.astrology, card.zodiac, card.planet, card.element]
-              .filter(Boolean)
-              .join(" • ");
-            const keywords = normalizeList(card.keywords || card.upright_keywords);
-            const sections = [];
 
-            const upright = card.upright || card.meaning_upright || card.meaning || card.description;
-            if (upright) {
-              sections.push({ label: "Upright Meaning", body: upright });
-            }
-            const reversed = card.reversed || card.meaning_reversed || card.shadow;
-            if (reversed) {
-              sections.push({ label: "Reversed & Shadow", body: reversed });
-            }
-            const symbolism = card.symbolism || card.imagery || card.notes;
-            if (symbolism) {
-              sections.push({ label: "Symbolism & Imagery", body: symbolism });
-            }
-            const reflection = card.reflection || card.prompt || card.journal_prompt || card.affirmation;
-            if (reflection) {
-              sections.push({ label: "Reflection & Journal Prompt", body: reflection });
-            }
+            const astro = card.astrological_correspondence || [card.astrology, card.zodiac, card.planet, card.element].filter(Boolean).join(" • ");
+            const badges = [];
+            if (astro) badges.push(astro);
+            if (card.mineral_basis) badges.push(`Mineral: ${card.mineral_basis}`);
+            if (card.mineral_meaning) badges.push(card.mineral_meaning);
+
+            const sections = [];
+            const fieldMap = [
+              { label: "Upright Meaning", val: card.upright_meaning || card.upright || card.meaning_upright },
+              { label: "Reversed & Shadow", val: card.reversed_meaning || card.reversed || card.meaning_reversed },
+              { label: "Core Symbolism", val: card.core_symbolism || card.symbolism },
+              { label: "Artwork Symbolism", val: card.artwork_symbolism || card.imagery },
+              { label: "Feminine Archetype", val: card.feminine_archetype },
+              { label: "Astrology & Mineral Note", val: card.astrology_mineral_note },
+              { label: "Guidance", val: card.basic_guidance || card.guidance },
+              { label: "Reflection Prompt", val: card.reflection_prompt || card.reflection },
+              { label: "Shadow Work", val: card.shadow_work }
+            ];
+
+            fieldMap.forEach(item => {
+              if (item.val && String(item.val).trim()) {
+                sections.push({ label: item.label, body: String(item.val).trim() });
+              }
+            });
+
             if (!sections.length) {
-              sections.push({
-                label: "Card Overview",
-                body: JSON.stringify(card)
+              Object.entries(card).forEach(([k, v]) => {
+                if (["card_id", "id", "title", "name", "suit", "arcana", "number", "image", "img", "thumb"].includes(k)) return;
+                if (v && typeof v === "string" && v.trim()) {
+                  const prettyLabel = k.replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
+                  sections.push({ label: prettyLabel, body: v.trim() });
+                }
               });
             }
 
-            const img = card.image || card.img || (card.id ? `assets/cards/${card.id}.webp` : "");
+            const imgs = resolveCardImages(card);
             const searchBlob = [
               title,
               group.key,
-              astro,
-              keywords.join(" "),
+              badges.join(" "),
               sections.map(s => s.body).join(" ")
             ].join(" ").toLowerCase();
 
             bookPages.push({
-              id: card.id || `card-${bookPages.length}`,
+              id: card.card_id || card.id || `card-${bookPages.length}`,
               chapter: group.label,
               chapterKey: group.key,
               title: `${numLabel}${title}`,
-              subtitle: astro || group.key,
-              image: img,
-              keywords,
+              subtitle: group.key,
+              badges,
+              thumb: imgs.thumb,
+              fullImage: imgs.full,
               sections,
               searchText: searchBlob
             });
@@ -462,6 +553,22 @@
         });
       }
 
+      function openLightbox(src, title) {
+        const lb = document.getElementById("cardLightbox");
+        const img = document.getElementById("lightboxImg");
+        const lbl = document.getElementById("lightboxTitle");
+        if (!lb || !img) return;
+        img.src = src;
+        img.alt = title || "Card artwork";
+        if (lbl) lbl.textContent = title || "";
+        lb.classList.add("open");
+      }
+
+      function closeLightbox() {
+        const lb = document.getElementById("cardLightbox");
+        if (lb) lb.classList.remove("open");
+      }
+
       function renderPage(idx) {
         if (!pages.length) return;
         currentIndex = Math.max(0, Math.min(pages.length - 1, idx));
@@ -485,18 +592,25 @@
               <div class="book-cover-rule"></div>
               <div class="book-cover-edition">Digital Reference Edition</div>
               <p class="book-cover-note">
-                Use the section chips above to explore the Major Arcana, Minor Arcana suits, and Spread Guides, or search any card name, keyword, or astrological correspondence.
+                Use the section chips above to explore the Major Arcana, Minor Arcana suits, and Spread Guides, or search any card name, crystal, or astrological correspondence.
               </p>
             </div>
           `;
         } else {
-          const hasArt = Boolean(page.image);
+          const hasArt = Boolean(page.thumb);
           const artHtml = hasArt
-            ? `<div class="reader-card-art"><img src="${escapeHtml(page.image)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
+            ? `
+              <div class="reader-card-thumb-wrap">
+                <button type="button" class="reader-card-thumb-btn" id="cardThumbBtn" aria-label="Expand ${escapeHtml(page.title)} artwork">
+                  <img src="${escapeHtml(page.thumb)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.closest('.reader-card-thumb-wrap').style.display='none'" />
+                </button>
+                <span class="reader-thumb-hint">Tap to enlarge</span>
+              </div>
+            `
             : "";
 
-          const keywordsHtml = page.keywords && page.keywords.length
-            ? `<div class="reader-keywords">${page.keywords.map(k => `<span class="badge">${escapeHtml(k)}</span>`).join("")}</div>`
+          const badgesHtml = page.badges && page.badges.length
+            ? `<div class="reader-correspondences">${page.badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}</div>`
             : "";
 
           const sectionsHtml = (page.sections || [])
@@ -514,7 +628,7 @@
               <div class="reader-body">
                 <h2>${escapeHtml(page.title)}</h2>
                 ${page.subtitle ? `<div class="reader-subtitle">${escapeHtml(page.subtitle)}</div>` : ""}
-                ${keywordsHtml}
+                ${badgesHtml}
                 ${sectionsHtml}
               </div>
             </div>
@@ -536,6 +650,9 @@
 
         document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(currentIndex - 1));
         document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(currentIndex + 1));
+        document.getElementById("cardThumbBtn")?.addEventListener("click", () => {
+          openLightbox(page.fullImage || page.thumb, page.title);
+        });
 
         if (history.replaceState) {
           history.replaceState(null, "", `#${encodeURIComponent(page.id)}`);
@@ -597,7 +714,17 @@
       }
 
       function setupGesturesAndKeys() {
+        const lb = document.getElementById("cardLightbox");
+        document.getElementById("lightboxClose")?.addEventListener("click", closeLightbox);
+        lb?.addEventListener("click", e => {
+          if (e.target === lb) closeLightbox();
+        });
+
         document.addEventListener("keydown", e => {
+          if (e.key === "Escape") {
+            closeLightbox();
+            return;
+          }
           if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
           if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
           if (e.key === "ArrowRight") goToPage(currentIndex + 1);
