@@ -1,0 +1,23 @@
+# Stardust Astrology — Deployment & Engineering Changelog
+
+Maintained in-line alongside `/Gemini/CHANGELOG.md` on Google Drive.
+
+## [2026-12-03] — Unified Creator Desk (`/desk`) & Inline Changelog Workflow
+- **Added `desk.html` (`bf2d9f2`):** Unified Creator Desk workspace hub displaying live Google sign-in status, entry/passage/draft counts from `STARDUST_VAULT`, one-tap cards for **Author Desk** (`/author`), **Live Draw Studio** (`/studio`), and **Private Sanctuary Journal** (`/journal`), plus quick preview links to live public pages (`musings.html`, `voxlumina.html`, `workbook.html`, `book.html`).
+- **Added `assets/js/desk-link.js` (`bf2d9f2`):** Helper script to inject a subtle `✦ Creator Desk` link into `footer.footer` without altering public top navigation.
+- **Established `CHANGELOG.md`:** Created `/Gemini/CHANGELOG.md` on Google Drive and wired in-line changelog updates into `/Gemini/SOP.md`.
+
+## [2026-12-03] — Live Public Readers Connected to `STARDUST_VAULT`
+- **Updated `worker.js` (`d337f80`):** Added read-only `/api/public/vox` and `/api/public/workbook` endpoints alongside `/api/public/musings`, filtering out `Private Entry` and unpublished items.
+- **Created `musings.html` (`d337f80`):** Live reader for published `Reflections`, `Public Journal`, and `Affirmations` with section filters and search.
+- **Updated `voxlumina.html` & `workbook.html` (`7ec3f1a`):** Wired *Vox Lumina* chapters and *The Workbook* illustrated spread lessons + YouTube embeds directly to `/api/public/vox` and `/api/public/workbook`.
+
+## [2026-12-03] — Zero-Knowledge Encrypted Private Journal (`/journal`)
+- **Updated `worker.js` & `journal.html` (`101f87d`, `f73c8ed`):** Implemented browser-side `PBKDF2` + `AES-GCM-256` passphrase encryption, single-owner email binding (`journal:owner`), and tamper-evident append-only audit logging (`journal:audit`) with visual alert banners on unauthorized or failed unlock attempts.
+
+## [2026-12-03] — Cloudflare Workers KV Backend & Multi-Session Studio
+- **Added `wrangler.jsonc` & `worker.js` (`5e7abe8`):** Configured Cloudflare Workers Static Assets with `STARDUST_VAULT` KV binding and authenticated `/api/vault/:collection` routes verified via `Cf-Access-Authenticated-User-Email`.
+- **Connected `author.html` & `studio.html` (`41459b3`, `8f1c99c`):** Replaced local-only storage with live KV sync, automatic local-to-cloud migration, and a multi-session **Saved Readings & Drafts** shelf in Studio.
+
+## [2026-12-03] — Standalone Reader & Creator Pages
+- **Added `book.html`, `voxlumina.html`, `stardustEA.html`, `workbook.html`, `studio.html`, `author.html` (`7532867`–`d31d57b`):** Built standalone virtual reader and creator studio pages on `Stardust-Astrology/Stardust-Astrology.github.io` (`main`).
