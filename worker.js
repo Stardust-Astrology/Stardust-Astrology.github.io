@@ -7,11 +7,6 @@ const ALLOWED_COLLECTIONS = new Set([
   "studio-drafts"
 ]);
 
-const JOURNAL_ALLOWED_EMAIL = "janiekaminski00@gmail.com";
-const JOURNAL_VAULT_KEY = "journal:private:vault";
-const JOURNAL_AUDIT_KEY = "journal:private:audit";
-const MAX_AUDIT_ENTRIES = 100;
-
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -27,21 +22,25 @@ function getAuthenticatedUser(request) {
     request.headers.get("Cf-Access-Authenticated-User-Email") ||
     request.headers.get("cf-access-authenticated-user-email") ||
     "";
-  return email.trim();
+  return email.trim().toLowerCase();
 }
 
-async function appendJournalAudit(env, entry) {
-  if (!env.STARDUST_VAULT) return [];
-  const raw = await env.STARDUST_VAULT.get(JOURNAL_AUDIT_KEY);
-  const existing = raw ? JSON.parse(raw) : [];
-  const list = Array.isArray(existing) ? existing : [];
-  list.unshift({
-    at: new Date().toISOString(),
-    ...entry
-  });
-  const trimmed = list.slice(0, MAX_AUDIT_ENTRIES);
-  await env.STARDUST_VAULT.put(JOURNAL_AUDIT_KEY, JSON.stringify(trimmed));
-  return trimmed;
+async function appendJournalAudit(kv, entry) {
+  try {
+    const raw = await kv.get("journal:audit");
+    const list = raw ? JSON.parse(raw) : [];
+    const safeList = Array.isArray(list) ? list : [];
+    safeList.unshift({
+      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: new Date().toISOString(),
+      ...entry
+    });
+    if (safeList.length > 250) safeList.length = 250;
+    await kv.put("journal:audit", JSON.stringify(safeList));
+    return safeList;
+  } catch (err) {
+    return [];
+  }
 }
 
 export default {
@@ -61,67 +60,85 @@ export default {
       return jsonResponse({ entries: publicEntries });
     }
 
-    // Janie-Only Private Encrypted Journal API (/api/journal and /api/journal/audit)
-    if (url.pathname === "/api/journal" || url.pathname === "/api/journal/audit") {
+    // Tamper-evident single-owner Private Journal API (/api/journal)
+    if (url.pathname === "/api/journal") {
       const userEmail = getAuthenticatedUser(request);
-      const normalizedEmail = userEmail.toLowerCase();
       const country = request.headers.get("CF-IPCountry") || "";
+      const ua = (request.headers.get("User-Agent") || "").slice(0, 120);
+
+      if (!userEmail) {
+        if (env.STARDUST_VAULT) {
+          await appendJournalAudit(env.STARDUST_VAULT, {
+            event: "UNAUTHENTICATED_BLOCKED",
+            email: "unknown",
+            country,
+            ua,
+            severity: "alert"
+          });
+        }
+        return jsonResponse({ error: "Unauthorized — Google login required." }, 401);
+      }
 
       if (!env.STARDUST_VAULT) {
         return jsonResponse({ error: "STARDUST_VAULT KV binding is not configured." }, 500);
       }
 
-      // Hard single-owner lock: reject and log any caller other than Janiekaminski00@gmail.com
-      if (!normalizedEmail || normalizedEmail !== JOURNAL_ALLOWED_EMAIL) {
-        await appendJournalAudit(env, {
-          event: "UNAUTHORIZED_ACCESS_ATTEMPT",
-          severity: "alert",
-          email: userEmail || "(unauthenticated)",
-          path: url.pathname,
-          method: request.method,
-          country
+      const ownerRaw = await env.STARDUST_VAULT.get("journal:owner");
+      let ownerEmail = ownerRaw ? ownerRaw.trim().toLowerCase() : "";
+
+      // Bind ownership strictly to the very first authenticated user (Janie)
+      if (!ownerEmail) {
+        ownerEmail = userEmail;
+        await env.STARDUST_VAULT.put("journal:owner", ownerEmail);
+        await appendJournalAudit(env.STARDUST_VAULT, {
+          event: "OWNER_INITIALIZED",
+          email: userEmail,
+          country,
+          ua,
+          severity: "info"
+        });
+      }
+
+      // Reject & log any second email even if added to Cloudflare Access later
+      if (userEmail !== ownerEmail) {
+        await appendJournalAudit(env.STARDUST_VAULT, {
+          event: "UNAUTHORIZED_USER_BLOCKED",
+          email: userEmail,
+          expectedOwner: ownerEmail,
+          country,
+          ua,
+          severity: "alert"
         });
         return jsonResponse(
-          { error: "Forbidden — This private journal is locked to its sole authorized owner." },
+          { error: "Access denied. This private journal is locked to a single owner and this attempt has been logged." },
           403
         );
       }
 
-      // Explicit failed-passphrase audit logging from client
-      if (url.pathname === "/api/journal/audit" && request.method === "POST") {
-        let body = {};
-        try {
-          body = await request.json();
-        } catch (err) {
-          body = {};
-        }
-        const audit = await appendJournalAudit(env, {
-          event: body.event === "FAILED_PASSPHRASE" ? "FAILED_PASSPHRASE" : "CLIENT_SECURITY_EVENT",
-          severity: "warn",
-          email: userEmail,
-          country
-        });
-        return jsonResponse({ ok: true, audit });
-      }
+      const vaultKey = `journal:vault:${ownerEmail}`;
 
-      if (url.pathname === "/api/journal" && request.method === "GET") {
-        const rawVault = await env.STARDUST_VAULT.get(JOURNAL_VAULT_KEY);
-        const vault = rawVault ? JSON.parse(rawVault) : null;
-        const audit = await appendJournalAudit(env, {
-          event: "VAULT_OPENED",
-          severity: "info",
-          email: userEmail,
-          country
-        });
+      if (request.method === "GET") {
+        const [vaultRaw, auditList] = await Promise.all([
+          env.STARDUST_VAULT.get(vaultKey),
+          appendJournalAudit(env.STARDUST_VAULT, {
+            event: "VAULT_OPENED",
+            email: userEmail,
+            country,
+            ua,
+            severity: "info"
+          })
+        ]);
+
+        const vault = vaultRaw ? JSON.parse(vaultRaw) : null;
         return jsonResponse({
           ok: true,
-          owner: userEmail,
+          owner: ownerEmail,
           vault,
-          audit
+          audit: auditList.slice(0, 50)
         });
       }
 
-      if (url.pathname === "/api/journal" && (request.method === "PUT" || request.method === "POST")) {
+      if (request.method === "PUT" || request.method === "POST") {
         let payload;
         try {
           payload = await request.json();
@@ -129,35 +146,36 @@ export default {
           return jsonResponse({ error: "Invalid JSON payload." }, 400);
         }
 
-        if (!payload || !payload.salt || !payload.iv || !payload.ciphertext || !payload.verifier) {
-          return jsonResponse({ error: "Encrypted vault envelope is incomplete." }, 400);
+        // Allow client to log a failed passphrase unlock attempt without modifying vault data
+        if (payload && payload.action === "log_failed_unlock") {
+          const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
+            event: "FAILED_PASSPHRASE_ATTEMPT",
+            email: userEmail,
+            country,
+            ua,
+            severity: "warn"
+          });
+          return jsonResponse({ ok: true, audit: auditList.slice(0, 50) });
         }
 
-        const envelope = {
-          version: 1,
-          algorithm: "AES-GCM-256",
-          kdf: "PBKDF2-SHA256",
-          iterations: payload.iterations || 250000,
-          salt: payload.salt,
-          iv: payload.iv,
-          verifier: payload.verifier,
-          ciphertext: payload.ciphertext,
-          updatedAt: new Date().toISOString()
-        };
+        if (!payload || !payload.vault || typeof payload.vault.ciphertext !== "string") {
+          return jsonResponse({ error: "Encrypted vault payload required." }, 400);
+        }
 
-        await env.STARDUST_VAULT.put(JOURNAL_VAULT_KEY, JSON.stringify(envelope));
-        const audit = await appendJournalAudit(env, {
-          event: "VAULT_SAVED",
-          severity: "info",
+        await env.STARDUST_VAULT.put(vaultKey, JSON.stringify(payload.vault));
+        const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
+          event: payload.action === "vault_created" ? "PASSPHRASE_VAULT_CREATED" : "VAULT_SAVED",
           email: userEmail,
-          country
+          country,
+          ua,
+          severity: "info"
         });
 
         return jsonResponse({
           ok: true,
-          owner: userEmail,
-          updatedAt: envelope.updatedAt,
-          audit
+          owner: ownerEmail,
+          savedAt: new Date().toISOString(),
+          audit: auditList.slice(0, 50)
         });
       }
 
