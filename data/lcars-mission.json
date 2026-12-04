@@ -2,8 +2,8 @@
   "missionId": "STARDUST-ASTRO-EXPANSION-001",
   "stardate": "2026.338",
   "title": "STARDUST ASTROLOGICAL SUITE EXPANSION",
-  "systemStatus": "OPERATIONAL — EXECUTING T-05",
-  "lastUpdated": "2026-12-04T21:58:00Z",
+  "systemStatus": "OPERATIONAL — T-05 PASSED",
+  "lastUpdated": "2026-12-04T21:59:00Z",
   "telemetry": {
     "enabled": false,
     "note": "Subspace telemetry & live site metrics panels staged for post-build activation",
@@ -77,7 +77,7 @@
     {
       "id": "T-05",
       "name": "Stellar Cartography — Archive Calendar",
-      "state": "IN_PROGRESS",
+      "state": "PASSED",
       "dependencies": ["T-04"],
       "artifacts": ["assets/js/space-weather-archive.js"],
       "passCriteria": [
@@ -97,7 +97,7 @@
         "Wrong passphrase fails cleanly and records failed attempt in audit log",
         "Create -> Reload -> Unlock -> Edit -> Delete lifecycle passes end-to-end"
       ],
-      "blocker": "Waiting on T-03"
+      "blocker": null
     },
     {
       "id": "T-07",
@@ -109,7 +109,7 @@
         "Full reading flow (declutter -> zoom -> Save State -> Preview -> spellcheck -> Publish) succeeds",
         "Published report appears immediately on stellarcartography.html Report & Archive views"
       ],
-      "blocker": "Waiting on T-03, T-05, T-06"
+      "blocker": "Waiting on T-06"
     }
   ],
   "recoveryLog": [
@@ -167,6 +167,11 @@
       "timestamp": "2026-12-04T21:58:00Z",
       "event": "TASK_T05_IN_PROGRESS",
       "detail": "Transitioned T-05 (Stellar Cartography — Archive Calendar) to IN_PROGRESS."
+    },
+    {
+      "timestamp": "2026-12-04T21:59:00Z",
+      "event": "TASK_T05_PASSED",
+      "detail": "Implemented assets/js/space-weather-archive.js and wired it into stellarcartography.html with UTC-safe YYYY-MM-DD calendar navigation, published report badges and report+chart rendering, and 12:00 UTC sky chart computation on unpublished dates."
     }
   ]
 }
