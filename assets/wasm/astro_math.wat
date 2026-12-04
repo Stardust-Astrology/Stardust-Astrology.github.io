@@ -1,0 +1,10 @@
+(module
+  (func (export "normDeg360") (param $deg f64) (result f64)
+    (local $rem f64)
+    (local.set $rem (f64.sub $deg (f64.mul (f64.floor (f64.div $deg (f64.const 360.0))) (f64.const 360.0))))
+    (if (result f64) (f64.lt $rem (f64.const 0.0))
+      (then (f64.add $rem (f64.const 360.0)))
+      (else (local.get $rem))
+    )
+  )
+)
