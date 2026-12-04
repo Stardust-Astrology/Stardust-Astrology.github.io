@@ -83,7 +83,7 @@
         <div class="sc-report-empty">
           <div class="sc-empty-glyph">✦</div>
           <h3>No Published Space Weather Report Yet</h3>
-          <p>Live transit ephemeris remains active on the <strong>Live View</strong> tab. Published multi-checkpoint Space Weather dispatches from the Creative Desk will appear here automatically once issued.</p>
+          <p>Live transit ephemeris remains active on the <strong>Live View</strong> tab. Published multi-checkpoint Space Weather dispatches from Stardust Astrology will appear here automatically once issued.</p>
         </div>
       `;
       return;
