@@ -11,16 +11,15 @@
   }
 
   function getConfig() {
-    return window.STARDUST_CONFIG || {
+    return window.STARDUST_SITE_CONFIG || {
       brand: {
-        orgName: 'Stardust Astrology',
-        deckTitle: 'Stardust Tarot',
-        deckSubtitle: 'Sovereign Luminary Edition',
-        tagline: 'Complete 78-Card Digital Companion'
+        name: 'Stardust Tarot',
+        edition: 'Sovereign Luminary Edition',
+        umbrella: 'Stardust Astrology'
       },
       site: {
-        stagingUrl: 'https://gcw1977.github.io/Stardust-Companion/',
         productionUrl: 'https://stardustastrology.net/',
+        qrDestinationUrl: 'https://stardustastrology.net/downloads',
         basePath: './'
       },
       nav: [],
@@ -34,13 +33,16 @@
       return window.STARDUST_DATA;
     }
     try {
-      const [cRes, sRes] = await Promise.all([
+      const [cardsRes, spreadsRes] = await Promise.all([
         fetch('./assets/data/cards.json'),
         fetch('./assets/data/spreads.json')
       ]);
-      const cJson = await cRes.json();
-      const sJson = await sRes.json();
-      return { cards: cJson.cards || [], spreads: sJson.spreads || [] };
+      const cardsJson = await cardsRes.json();
+      const spreadsJson = await spreadsRes.json();
+      return {
+        cards: cardsJson.cards || [],
+        spreads: spreadsJson.spreads || []
+      };
     } catch (e) {
       console.error('Failed to load Stardust data:', e);
       return { cards: [], spreads: [] };
@@ -50,13 +52,7 @@
   function shuffleCrypto(arr) {
     const copy = arr.slice();
     const buf = new Uint32Array(copy.length);
-    if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(buf);
-    } else if (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.getRandomValues) {
-      globalThis.crypto.getRandomValues(buf);
-    } else {
-      for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
-    }
+    crypto.getRandomValues(buf);
     for (let i = copy.length - 1; i > 0; i--) {
       const j = buf[i] % (i + 1);
       const tmp = copy[i];
@@ -67,51 +63,53 @@
   }
 
   function randomBoolCrypto() {
-    const buf = new Uint32Array(1);
-    if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(buf);
-      return (buf[0] & 1) === 1;
-    } else if (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.getRandomValues) {
-      globalThis.crypto.getRandomValues(buf);
-      return (buf[0] & 1) === 1;
-    }
-    return Math.random() < 0.5;
+    const buf = new Uint8Array(1);
+    crypto.getRandomValues(buf);
+    return (buf[0] & 1) === 1;
   }
 
-  function dealSpread(cards, spread, allowReversals) {
-    if (!Array.isArray(cards) || !spread || !Array.isArray(spread.positions)) return [];
-    const deck = shuffleCrypto(cards);
-    return spread.positions.map(function (pos, idx) {
-      return {
-        pos: pos,
-        card: deck[idx] || null,
-        reversed: allowReversals ? randomBoolCrypto() : false,
-        revealed: false
-      };
-    });
-  }
-
-  function suitBadgeClass(suit) {
-    const s = String(suit || '').toLowerCase();
-    if (s === 'wands') return 'badge badge-wands';
-    if (s === 'cups') return 'badge badge-cups';
-    if (s === 'swords') return 'badge badge-swords';
-    if (s === 'pentacles') return 'badge badge-pentacles';
-    return 'badge';
+  function dealSpread(cards, count, allowReversals) {
+    const shuffled = shuffleCrypto(cards);
+    return shuffled.slice(0, count).map(card => ({
+      card,
+      reversed: allowReversals ? randomBoolCrypto() : false
+    }));
   }
 
   function renderPlannedModules() {
-    const el = document.getElementById('planned-modules-strip');
-    if (!el) return;
     const cfg = getConfig();
-    const mods = Array.isArray(cfg.plannedModules) ? cfg.plannedModules : [];
-    if (!mods.length) return;
-    el.innerHTML =
-      '<span class="planned-label">Stardust Astrology Roadmap:</span> ' +
-      mods.map(function (m) {
-        return '<span class="planned-pill" aria-disabled="true" title="' + esc(m.summary) + '">' +
-          esc(m.title) + ' <em>(' + esc(m.status) + ')</em></span>';
-      }).join(' ');
+    const modules = cfg.plannedModules || [];
+    const containers = document.querySelectorAll('#planned-modules-strip');
+    containers.forEach(el => {
+      if (!modules.length) return;
+      el.innerHTML =
+        '<span class="planned-label">Planned Modules:</span> ' +
+        modules.map(m =>
+          '<span class="planned-pill" title="' + esc(m.description) + '">' +
+          esc(m.title) + ' <small>(' + esc(m.status) + ')</small></span>'
+        ).join(' ');
+    });
+  }
+
+  function highlightMatches(text, query) {
+    const safe = esc(text);
+    if (!query || !query.trim()) return safe;
+    const tokens = Array.from(new Set(query.trim().split(/\s+/).filter(Boolean)))
+      .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!tokens.length) return safe;
+    const re = new RegExp('(' + tokens.join('|') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+
+  function formatNumberDisplay(card) {
+    if (card.suit === 'Major') {
+      const romans = [
+        '0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+        'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'
+      ];
+      return romans[card.number] || String(card.number);
+    }
+    return card.title.split(' of ')[0];
   }
 
   function syncNavLinks(menu) {
@@ -144,24 +142,20 @@
     renderPlannedModules();
   }
 
-  if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initNav);
+  } else {
+    initNav();
   }
 
-  const api = {
+  window.StardustCommon = {
     esc: esc,
     getConfig: getConfig,
     loadStardustData: loadStardustData,
     shuffleCrypto: shuffleCrypto,
     randomBoolCrypto: randomBoolCrypto,
     dealSpread: dealSpread,
-    suitBadgeClass: suitBadgeClass
+    highlightMatches: highlightMatches,
+    formatNumberDisplay: formatNumberDisplay
   };
-
-  if (typeof window !== 'undefined') {
-    window.StardustCommon = api;
-  }
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = api;
-  }
 })();
