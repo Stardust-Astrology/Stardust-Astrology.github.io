@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Space Weather | Stardust Astrology</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="assets/css/zodiac-wheel.css" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/zodiac-wheel.css" />
   <style>
     .sc-main {
       max-width: 1240px;
@@ -244,23 +244,33 @@
     }
   </style>
 </head>
-<body class="page-stellarcartography">
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">Stardust Astrology</a>
-      <nav class="site-nav" aria-label="Primary Navigation">
-        <a href="index.html">Home</a>
-        <a href="draw.html">Draw</a>
-        <a href="spreads.html">Spreads</a>
-        <a href="library.html">Library</a>
-        <a href="vbooks.html">Books</a>
-        <a href="stellarcartography.html" aria-current="page">Space Weather</a>
-        <a href="musings.html">Musings</a>
-      </nav>
-    </div>
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html" aria-current="page">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="sc-main">
+  <main id="main" class="sc-main">
     <div class="sc-hero">
       <div>
         <span class="eyebrow">Mundane Ephemeris &amp; Space Weather</span>
@@ -312,15 +322,19 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>Stardust Astrology • Client-side ephemeris &amp; Space Weather cartography.</p>
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
     </div>
   </footer>
 
-  <script src="assets/js/astro-engine.js"></script>
-  <script src="assets/js/zodiac-wheel.js"></script>
-  <script src="assets/js/chart-state.js"></script>
-  <script src="assets/js/space-weather-archive.js"></script>
-  <script src="assets/js/space-weather-page.js"></script>
+  <script src="./assets/js/astro-engine.js"></script>
+  <script src="./assets/js/zodiac-wheel.js"></script>
+  <script src="./assets/js/chart-state.js"></script>
+  <script src="./assets/js/space-weather-archive.js"></script>
+  <script src="./assets/js/space-weather-page.js"></script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
 </body>
 </html>
