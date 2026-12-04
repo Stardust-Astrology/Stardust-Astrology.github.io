@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Private Journal — Sanctuary</title>
+  <title>Stardust Private Journal — Encrypted Personal Sanctuary</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
     .journal-header-bar {
@@ -18,10 +18,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       background: rgba(168, 130, 255, 0.14);
       border: 1px solid rgba(183, 148, 246, 0.36);
@@ -33,56 +33,69 @@
       color: #7ee2b8;
     }
 
-    .tamper-banner {
+    /* Security Alert Banner */
+    .security-alert-banner {
       display: none;
-      margin-top: 14px;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 118, 118, 0.55);
-      background: rgba(255, 86, 86, 0.12);
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 118, 118, 0.5);
+      background: rgba(255, 92, 92, 0.12);
       color: #ffd6d6;
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.92rem;
+      line-height: 1.55;
     }
-    .tamper-banner.visible {
+    .security-alert-banner.visible {
       display: block;
     }
 
     /* Passphrase Lock Screen */
     .lock-card {
-      max-width: 520px;
-      margin: 26px auto;
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.97), rgba(14, 17, 25, 0.99));
-      border: 1px solid rgba(183, 148, 246, 0.32);
+      max-width: 540px;
+      margin: 22px auto 0;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.98), rgba(13, 16, 24, 0.99));
+      border: 1px solid rgba(183, 148, 246, 0.3);
       border-radius: 18px;
-      padding: 26px;
+      padding: 26px 24px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
     .lock-icon {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: rgba(168, 130, 255, 0.16);
       border: 1px solid rgba(183, 148, 246, 0.38);
       color: #d6bcfa;
-      margin-bottom: 14px;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
     }
     .lock-title {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 1.4rem;
       margin: 0 0 8px;
     }
-    .lock-sub {
-      font-size: 0.92rem;
+    .lock-note {
+      font-size: 0.9rem;
       line-height: 1.6;
       color: var(--muted, #9aa4b2);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+    .lock-warning {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #ff9c9c;
+      margin: 0 0 16px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 118, 118, 0.35);
+      background: rgba(255, 92, 92, 0.09);
     }
     .lock-field {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
     .lock-field label {
       display: block;
@@ -91,32 +104,34 @@
       letter-spacing: 0.07em;
       color: #d6bcfa;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .lock-error {
       color: #ff9c9c;
       font-size: 0.86rem;
-      margin-top: 10px;
-      min-height: 1.2em;
+      min-height: 1.25em;
+      margin-top: 8px;
     }
 
-    /* Unlocked Journal Workspace */
+    /* Unlocked Private Journal Workspace */
     .journal-workspace {
       display: none;
       margin-top: 18px;
     }
-    .journal-workspace.active {
+    .journal-workspace.unlocked {
+      display: block;
+    }
+    .journal-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 18px;
       align-items: start;
     }
-    @media (min-width: 900px) {
-      .journal-workspace.active {
+    @media (min-width: 920px) {
+      .journal-grid {
         grid-template-columns: 1.35fr 1fr;
       }
     }
-
     .journal-panel {
       background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -126,10 +141,9 @@
     }
     @media (min-width: 720px) {
       .journal-panel {
-        padding: 26px 28px;
+        padding: 24px 26px;
       }
     }
-
     .panel-header {
       display: flex;
       flex-wrap: wrap;
@@ -142,7 +156,7 @@
     }
     .panel-title {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       font-weight: 700;
       margin: 0;
     }
@@ -161,21 +175,24 @@
       font-weight: 600;
       margin-bottom: 5px;
     }
-    .j-field label span.hint {
-      text-transform: none;
-      letter-spacing: normal;
-      font-weight: 400;
-      color: var(--muted, #9aa4b2);
-      font-size: 0.8rem;
+    .j-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .j-two-col {
+        grid-template-columns: 1fr 1fr;
+      }
     }
     .j-textarea {
       width: 100%;
-      min-height: 270px;
+      min-height: 260px;
       resize: vertical;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 1.04rem;
-      line-height: 1.78;
-      padding: 15px 17px;
+      line-height: 1.75;
+      padding: 14px 16px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(11, 14, 21, 0.92);
@@ -185,48 +202,36 @@
       outline: none;
       border-color: #b794f6;
     }
-
-    .meta-two-col {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 600px) {
-      .meta-two-col {
-        grid-template-columns: 0.75fr 1.25fr;
-      }
-    }
-
     .j-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .j-status {
       font-size: 0.84rem;
       color: #7ee2b8;
-      margin-top: 10px;
+      margin-top: 9px;
       min-height: 1.2em;
     }
 
     /* Past Entries List */
-    .entries-scroll {
+    .entries-feed {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 540px;
+      max-height: 560px;
       overflow-y: auto;
       padding-right: 2px;
       margin-top: 12px;
     }
     .j-entry-card {
-      padding: 13px 15px;
+      padding: 14px 15px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(183, 148, 246, 0.24);
+      background: rgba(168, 130, 255, 0.045);
     }
     .j-entry-top {
       display: flex;
@@ -237,32 +242,29 @@
     }
     .j-entry-title {
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
+      line-height: 1.35;
+    }
+    .j-entry-date {
+      font-size: 0.78rem;
+      color: #d6bcfa;
+      white-space: nowrap;
     }
     .j-entry-meta {
       font-size: 0.78rem;
       color: var(--muted, #9aa4b2);
       margin-bottom: 7px;
     }
-    .j-entry-excerpt {
+    .j-entry-body {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       line-height: 1.6;
-      color: var(--muted, #9aa4b2);
-      white-space: pre-wrap;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-    .j-entry-card.expanded .j-entry-excerpt {
-      -webkit-line-clamp: unset;
       color: var(--text, #eef2f7);
+      white-space: pre-wrap;
+      margin-bottom: 9px;
     }
     .j-entry-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
     }
     .j-entry-actions .btn {
@@ -270,30 +272,42 @@
       font-size: 0.78rem;
     }
 
-    /* Security & Access Audit Drawer */
+    /* Tamper-Evident Security & Access Log Drawer */
     .audit-panel {
       margin-top: 18px;
-      background: rgba(15, 18, 26, 0.92);
+      background: linear-gradient(180deg, rgba(18, 21, 30, 0.96), rgba(12, 15, 22, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 16px 20px;
+      border-radius: 16px;
+      padding: 18px 22px;
+    }
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.82rem;
     }
     .audit-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
       color: var(--muted, #9aa4b2);
     }
-    .audit-row:last-child {
-      border-bottom: none;
-    }
     .audit-row.is-alert {
-      color: #ff9c9c;
-      font-weight: 600;
+      background: rgba(255, 92, 92, 0.14);
+      border: 1px solid rgba(255, 118, 118, 0.4);
+      color: #ffd6d6;
+    }
+    .audit-row.is-warn {
+      background: rgba(214, 179, 106, 0.12);
+      border: 1px solid rgba(214, 179, 106, 0.34);
+      color: #f6e0b5;
     }
   </style>
 </head>
@@ -303,8 +317,8 @@
       <a class="brand" href="index.html">
         <div class="brand-badge">✦</div>
         <div>
-          <div class="brand-title">Stardust Sanctuary</div>
-          <div class="brand-sub">Private Personal Journal • Encrypted Sanctuary</div>
+          <div class="brand-title">Stardust Tarot</div>
+          <div class="brand-sub">Private Sanctuary • Personal Journal</div>
         </div>
       </a>
       <nav class="nav" aria-label="Primary"></nav>
@@ -314,126 +328,141 @@
   <main class="container">
     <section class="hero">
       <div class="journal-header-bar">
-        <div class="kicker" style="margin:0;">End-to-End Encrypted • Single-Owner Vault</div>
-        <span class="vault-pill" id="vaultStatusPill">🔒 Locked • Checking Vault…</span>
+        <div class="kicker" style="margin:0;">End-to-End Encrypted • Sole-Owner Vault</div>
+        <span class="vault-pill" id="vaultStatusPill">🔒 Vault Locked</span>
       </div>
       <h1>Private Journal</h1>
       <p>
-        Your quiet personal space. Every word is encrypted inside your browser with your personal passphrase before saving—no one else can read or open this vault, and every access attempt is logged.
+        Your personal space—encrypted directly in your browser before saving to the cloud. No passphrase, no access; every open, save, and attempt is logged below.
       </p>
-
-      <div id="tamperAlertBanner" class="tamper-banner" role="alert"></div>
     </section>
 
-    <!-- STEP 1: PASSPHRASE GATE (NO PASSPHRASE, NO ACCESS) -->
-    <section id="passphraseGate" class="lock-card" aria-label="Journal Passphrase Lock">
-      <div class="lock-icon">🔒</div>
-      <h2 class="lock-title" id="gateHeading">Connecting to Your Sanctuary…</h2>
-      <p class="lock-sub" id="gateDescription">
-        Verifying your private single-owner vault…
-      </p>
+    <!-- Tamper / Unauthorized Attempt Alert Banner -->
+    <div id="securityAlertBanner" class="security-alert-banner" role="alert"></div>
 
-      <form id="passphraseForm" style="display:none;" autocomplete="off">
+    <!-- Step 1: Passphrase Gate -->
+    <section id="passphraseGate" class="lock-card" aria-label="Journal passphrase gate">
+      <div class="lock-icon">🔒</div>
+      <h2 class="lock-title" id="gateHeading">Connecting to Your Encrypted Vault…</h2>
+      <p class="lock-note" id="gateDescription">
+        Verifying your Google session and checking your encrypted vault status.
+      </p>
+      <p class="lock-warning">Unauthorized access is logged and reported.</p>
+
+      <form id="passphraseForm" style="display:none;">
         <div class="lock-field">
-          <label for="passphraseInput" id="passphraseLabel">Enter Your Personal Passphrase</label>
+          <label for="passphraseInput" id="passphraseLabel">Enter Your Journal Passphrase</label>
           <input
             id="passphraseInput"
             class="input"
             type="password"
-            minlength="6"
+            autocomplete="current-password"
             required
-            placeholder="Enter your secret passphrase…" />
+            placeholder="Enter private passphrase…" />
         </div>
 
         <div class="lock-field" id="confirmPassphraseWrap" style="display:none;">
-          <label for="confirmPassphraseInput">Confirm Your Passphrase</label>
+          <label for="confirmPassphraseInput">Confirm Passphrase</label>
           <input
             id="confirmPassphraseInput"
             class="input"
             type="password"
-            minlength="6"
-            placeholder="Re-enter your passphrase to seal your vault…" />
+            autocomplete="new-password"
+            placeholder="Re-enter passphrase to create vault…" />
         </div>
 
-        <button type="submit" class="btn primary" id="unlockSubmitBtn" style="width:100%;">
-          Unlock Private Journal
-        </button>
-        <div id="lockErrorMsg" class="lock-error" aria-live="polite"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <button type="submit" class="btn primary" id="unlockVaultBtn">Unlock Private Journal</button>
+        </div>
+        <div id="lockError" class="lock-error" aria-live="polite"></div>
       </form>
     </section>
 
-    <!-- STEP 2: UNLOCKED PRIVATE JOURNAL WORKSPACE -->
-    <section id="journalWorkspace" class="journal-workspace" aria-label="Private Journal Editor">
-      <div class="journal-panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" id="editorHeading">New Private Entry</h2>
-            <div class="small muted">Encrypted in-browser before leaving your device</div>
+    <!-- Step 2: Unlocked Personal Journal -->
+    <section id="journalWorkspace" class="journal-workspace" aria-label="Private journal editor">
+      <div class="journal-grid">
+        <!-- Left: Personal Writing Editor -->
+        <div class="journal-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="editorHeading">New Personal Entry</h2>
+              <div class="small muted">Encrypted with AES-256-GCM before leaving your device</div>
+            </div>
+            <button type="button" class="btn" id="lockNowBtn">🔒 Lock Vault</button>
           </div>
-          <button type="button" class="btn" id="lockNowBtn">🔒 Lock Journal</button>
-        </div>
 
-        <div class="meta-two-col">
+          <div class="j-two-col">
+            <div class="j-field">
+              <label for="entryDate">Date</label>
+              <input id="entryDate" class="input" type="date" />
+            </div>
+            <div class="j-field">
+              <label for="entryMood">Mood / Energy <span class="small muted" style="text-transform:none;font-weight:400;">Optional</span></label>
+              <input id="entryMood" class="input" type="text" placeholder="e.g., Quiet, reflective, hopeful…" />
+            </div>
+          </div>
+
           <div class="j-field">
-            <label for="entryDate">Date</label>
-            <input id="entryDate" class="input" type="date" />
+            <label for="entryTitle">Entry Title <span class="small muted" style="text-transform:none;font-weight:400;">Optional</span></label>
+            <input id="entryTitle" class="input" type="text" placeholder="Give this entry a title or leave blank…" />
           </div>
+
           <div class="j-field">
-            <label for="entryTitle">Title <span class="hint">Optional</span></label>
-            <input id="entryTitle" class="input" type="text" placeholder="e.g., Quiet morning thoughts..." />
+            <label for="entryBody">Journal Entry</label>
+            <textarea
+              id="entryBody"
+              class="j-textarea"
+              placeholder="Write freely—your thoughts, memories, dreams, or anything you want to keep strictly for yourself…"></textarea>
           </div>
+
+          <div class="j-field">
+            <label for="entryTags">Tags <span class="small muted" style="text-transform:none;font-weight:400;">Optional</span></label>
+            <input id="entryTags" class="input" type="text" placeholder="#gratitude, #dreams, #personal" />
+          </div>
+
+          <div class="j-actions">
+            <button type="button" class="btn primary" id="saveEntryBtn">✦ Encrypt &amp; Save Entry</button>
+            <button type="button" class="btn" id="resetEntryBtn">Clear / New Entry</button>
+          </div>
+          <div id="journalStatus" class="j-status" aria-live="polite"></div>
         </div>
 
-        <div class="j-field">
-          <label for="entryBody">Your Entry <span class="hint">Private to you alone</span></label>
-          <textarea
-            id="entryBody"
-            class="j-textarea"
-            placeholder="Write freely here. Nothing in this journal is ever shared, published, or readable without your passphrase..."></textarea>
-        </div>
+        <!-- Right: Saved Private Entries -->
+        <aside class="journal-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Your Entries</h2>
+              <div class="small muted" id="entryCountLabel">0 encrypted entries</div>
+            </div>
+            <button type="button" class="btn" id="exportDecryptedBtn">Export Backup</button>
+          </div>
 
-        <div class="j-field">
-          <label for="entryMood">Mood / Tags <span class="hint">Optional</span></label>
-          <input id="entryMood" class="input" type="text" placeholder="reflective, grateful, tired, hopeful..." />
-        </div>
+          <input
+            id="searchEntriesInput"
+            class="input"
+            type="search"
+            placeholder="Search your entries by word, date, or tag…" />
 
-        <div class="j-actions">
-          <button type="button" class="btn primary" id="saveEntryBtn">✦ Save Encrypted Entry</button>
-          <button type="button" class="btn" id="newEntryBtn">Clear / New Entry</button>
-        </div>
-        <div id="journalStatus" class="j-status" aria-live="polite"></div>
+          <div id="entriesFeed" class="entries-feed"></div>
+        </aside>
       </div>
 
-      <aside class="journal-panel">
-        <div class="panel-header">
+      <!-- Tamper-Evident Security & Access Log -->
+      <section class="audit-panel" aria-label="Security and access log">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <h2 class="panel-title">Your Entries</h2>
-            <div class="small muted" id="entriesCountLabel">0 entries</div>
+            <strong>Security &amp; Access Log</strong>
+            <div class="small muted">Sole Authorized Account: <code id="authorizedOwnerEmail">Janiekaminski00@gmail.com</code></div>
           </div>
-          <button type="button" class="btn" id="exportDecryptedBtn">Export Backup</button>
+          <span class="badge" id="auditSummaryBadge">Monitoring Active</span>
         </div>
-
-        <input id="searchEntriesInput" class="input" type="search" placeholder="Search your entries..." />
-
-        <div id="entriesList" class="entries-scroll"></div>
-      </aside>
-    </section>
-
-    <!-- TAMPER-EVIDENT SECURITY & ACCESS LOG -->
-    <section id="auditSection" class="audit-panel" style="display:none;" aria-label="Security and Access Log">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <strong style="font-size:0.9rem;">🛡 Security &amp; Access Log</strong>
-        <span class="small muted" id="soleOwnerLabel">Sole Authorized Reader</span>
-      </div>
-      <div class="small muted" style="margin-bottom:10px;">
-        Every vault open, save, failed passphrase attempt, or unauthorized access attempt is permanently recorded below.
-      </div>
-      <div id="auditLogList"></div>
+        <div id="auditList" class="audit-list"></div>
+      </section>
     </section>
 
     <footer class="footer">
-      <div>Stardust Private Journal • Client-Side AES-256 Encrypted</div>
-      <div class="small">Locked to one owner • No passphrase, no access.</div>
+      <div>Stardust Private Journal • Zero-Knowledge Encrypted Sanctuary</div>
+      <div class="small">Passphrase-derived AES-256-GCM encryption • Key cleared automatically when you close this tab.</div>
     </footer>
   </main>
 
@@ -441,16 +470,16 @@
   <script src="assets/js/common.js"></script>
   <script>
     (function () {
-      const SESSION_KEY_B64 = "stardust_journal_session_key_v1";
-      const LEGACY_LOCAL_KEY = "stardust_tarot_journal_v1";
+      const VERIFIER_PLAINTEXT = "STARDUST_PRIVATE_JOURNAL_VERIFIED_V1";
+      const PBKDF2_ITERATIONS = 250000;
 
-      let ownerEmail = "";
-      let encryptedVaultRecord = null;
-      let cryptoKey = null;
+      let remoteVault = null;
+      let auditLog = [];
+      let ownerEmail = "Janiekaminski00@gmail.com";
+      let derivedCryptoKey = null;
       let vaultSaltB64 = "";
       let entries = [];
       let editingId = null;
-      let auditEvents = [];
 
       function escapeHtml(str) {
         return String(str || "")
@@ -460,27 +489,27 @@
           .replace(/"/g, "&quot;");
       }
 
-      function bufToB64(buf) {
-        const bytes = new Uint8Array(buf);
+      function bytesToB64(bytes) {
         let bin = "";
-        for (let i = 0; i < bytes.byteLength; i++) {
-          bin += String.fromCharCode(bytes[i]);
+        const arr = new Uint8Array(bytes);
+        for (let i = 0; i < arr.length; i++) {
+          bin += String.fromCharCode(arr[i]);
         }
         return btoa(bin);
       }
 
-      function b64ToBuf(b64) {
+      function b64ToBytes(b64) {
         const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
+        const arr = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
+          arr[i] = bin.charCodeAt(i);
         }
-        return bytes.buffer;
+        return arr;
       }
 
-      async function deriveAesKey(passphrase, saltBuf) {
+      async function deriveKeyFromPassphrase(passphrase, saltBytes) {
         const enc = new TextEncoder();
-        const keyMaterial = await crypto.subtle.importKey(
+        const baseKey = await crypto.subtle.importKey(
           "raw",
           enc.encode(passphrase),
           "PBKDF2",
@@ -490,436 +519,418 @@
         return crypto.subtle.deriveKey(
           {
             name: "PBKDF2",
-            salt: saltBuf,
-            iterations: 210000,
+            salt: saltBytes,
+            iterations: PBKDF2_ITERATIONS,
             hash: "SHA-256"
           },
-          keyMaterial,
+          baseKey,
           { name: "AES-GCM", length: 256 },
-          true,
+          false,
           ["encrypt", "decrypt"]
         );
       }
 
-      async function encryptEntries(plainEntries, key, saltB64) {
+      async function encryptString(cryptoKey, plaintext) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const enc = new TextEncoder();
-        const plaintext = enc.encode(JSON.stringify({ entries: plainEntries }));
-        const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          cryptoKey,
+          enc.encode(plaintext)
+        );
         return {
-          v: 1,
-          salt: saltB64,
-          iv: bufToB64(iv.buffer),
-          ciphertext: bufToB64(cipherBuf),
-          updatedAt: new Date().toISOString()
+          iv: bytesToB64(iv),
+          ciphertext: bytesToB64(cipherBuf)
         };
       }
 
-      async function decryptEntries(vaultObj, key) {
-        const iv = new Uint8Array(b64ToBuf(vaultObj.iv));
-        const cipherBuf = b64ToBuf(vaultObj.ciphertext);
-        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBuf);
-        const dec = new TextDecoder();
-        const parsed = JSON.parse(dec.decode(plainBuf));
-        return Array.isArray(parsed.entries) ? parsed.entries : [];
+      async function decryptString(cryptoKey, ivB64, cipherB64) {
+        const iv = b64ToBytes(ivB64);
+        const cipherBytes = b64ToBytes(cipherB64);
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          cryptoKey,
+          cipherBytes
+        );
+        return new TextDecoder().decode(plainBuf);
       }
 
-      async function cacheKeyInSession(key) {
-        try {
-          const raw = await crypto.subtle.exportKey("raw", key);
-          sessionStorage.setItem(SESSION_KEY_B64, bufToB64(raw));
-        } catch (err) {
-          // ignore
-        }
-      }
+      function renderAuditLog() {
+        const banner = document.getElementById("securityAlertBanner");
+        const listEl = document.getElementById("auditList");
+        const summaryBadge = document.getElementById("auditSummaryBadge");
 
-      async function restoreKeyFromSession() {
-        try {
-          const b64 = sessionStorage.getItem(SESSION_KEY_B64);
-          if (!b64) return null;
-          return await crypto.subtle.importKey(
-            "raw",
-            b64ToBuf(b64),
-            { name: "AES-GCM", length: 256 },
-            true,
-            ["encrypt", "decrypt"]
-          );
-        } catch (err) {
-          return null;
-        }
-      }
+        const alerts = auditLog.filter(
+          item => item.event === "UNAUTHORIZED_ACCESS_ATTEMPT" || item.event === "FAILED_PASSPHRASE"
+        );
 
-      function clearSessionKey() {
-        try {
-          sessionStorage.removeItem(SESSION_KEY_B64);
-        } catch (err) {
-          // ignore
-        }
-      }
-
-      function renderAuditLog(list) {
-        auditEvents = Array.isArray(list) ? list : [];
-        const section = document.getElementById("auditSection");
-        const container = document.getElementById("auditLogList");
-        const ownerLbl = document.getElementById("soleOwnerLabel");
-        const banner = document.getElementById("tamperAlertBanner");
-
-        if (!auditEvents.length) return;
-        section.style.display = "block";
-        if (ownerEmail) {
-          ownerLbl.textContent = `Sole Authorized Reader: ${ownerEmail}`;
-        }
-
-        const alerts = auditEvents.filter(a => a.severity === "alert" || a.severity === "warn");
         if (alerts.length) {
           const latest = alerts[0];
-          const when = new Date(latest.timestamp).toLocaleString();
+          const when = new Date(latest.at).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
           banner.classList.add("visible");
-          banner.innerHTML = latest.severity === "alert"
-            ? `<strong>Security Alert:</strong> An unauthorized account (<code>${escapeHtml(latest.email)}</code>) attempted to open this journal on ${escapeHtml(when)} and was blocked.`
-            : `<strong>Security Notice:</strong> A failed passphrase unlock attempt was logged on ${escapeHtml(when)}.`;
+          banner.innerHTML =
+            latest.event === "UNAUTHORIZED_ACCESS_ATTEMPT"
+              ? `<strong>Security Alert:</strong> An unauthorized account (<code>${escapeHtml(latest.email)}</code>) attempted to access your private journal on ${when} and was blocked.`
+              : `<strong>Security Notice:</strong> A failed passphrase unlock attempt was logged on ${when}. Review the Security &amp; Access Log below.`;
+          summaryBadge.textContent = `${alerts.length} Security Notice${alerts.length > 1 ? "s" : ""}`;
         } else {
           banner.classList.remove("visible");
+          summaryBadge.textContent = "All Clear • No Unauthorized Attempts";
         }
 
-        const labels = {
-          OWNER_INITIALIZED: "Sole owner lock established",
-          PASSPHRASE_VAULT_CREATED: "Encrypted passphrase vault created",
-          VAULT_OPENED: "Journal opened",
-          VAULT_SAVED: "Encrypted journal saved",
-          FAILED_PASSPHRASE_ATTEMPT: "⚠ Failed passphrase attempt",
-          UNAUTHORIZED_USER_BLOCKED: "🚨 Unauthorized email blocked",
-          UNAUTHENTICATED_BLOCKED: "🚨 Unauthenticated request blocked"
-        };
+        if (!auditLog.length) {
+          listEl.innerHTML = `<div class="small muted">No access events recorded yet.</div>`;
+          return;
+        }
 
-        container.innerHTML = auditEvents
-          .slice(0, 15)
+        listEl.innerHTML = auditLog
           .map(item => {
-            const isAlert = item.severity === "alert" || item.severity === "warn";
-            const timeStr = new Date(item.timestamp).toLocaleString([], {
+            const when = new Date(item.at).toLocaleString([], {
               month: "short",
               day: "numeric",
               hour: "2-digit",
               minute: "2-digit"
             });
+            const rowClass =
+              item.event === "UNAUTHORIZED_ACCESS_ATTEMPT"
+                ? "audit-row is-alert"
+                : item.event === "FAILED_PASSPHRASE"
+                  ? "audit-row is-warn"
+                  : "audit-row";
+            const labelMap = {
+              VAULT_OPENED: "Vault Opened",
+              VAULT_SAVED: "Encrypted Entry Saved",
+              FAILED_PASSPHRASE: "Failed Passphrase Attempt",
+              UNAUTHORIZED_ACCESS_ATTEMPT: "BLOCKED Unauthorized Email Attempt"
+            };
+            const label = labelMap[item.event] || item.event;
             return `
-              <div class="audit-row ${isAlert ? "is-alert" : ""}">
-                <span>${escapeHtml(labels[item.event] || item.event)} (${escapeHtml(item.email || "")})</span>
-                <span>${escapeHtml(timeStr)}${item.country ? ` • ${escapeHtml(item.country)}` : ""}</span>
+              <div class="${rowClass}">
+                <span><strong>${escapeHtml(label)}</strong> • ${escapeHtml(item.email || "")}${item.country ? ` (${escapeHtml(item.country)})` : ""}</span>
+                <span>${escapeHtml(when)}</span>
               </div>
             `;
           })
           .join("");
       }
 
-      async function saveVaultToServer(action = "vault_saved") {
-        const encrypted = await encryptEntries(entries, cryptoKey, vaultSaltB64);
+      async function saveEncryptedVault() {
+        if (!derivedCryptoKey || !vaultSaltB64) return false;
+        const verifierEnc = await encryptString(derivedCryptoKey, VERIFIER_PLAINTEXT);
+        const entriesEnc = await encryptString(derivedCryptoKey, JSON.stringify(entries));
+
         const res = await fetch("/api/journal", {
           method: "PUT",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, vault: encrypted })
+          body: JSON.stringify({
+            iterations: PBKDF2_ITERATIONS,
+            salt: vaultSaltB64,
+            verifier: verifierEnc,
+            iv: entriesEnc.iv,
+            ciphertext: entriesEnc.ciphertext
+          })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (!res.ok) throw new Error(`Save failed (${res.status})`);
         const payload = await res.json();
-        encryptedVaultRecord = encrypted;
-        if (payload.audit) renderAuditLog(payload.audit);
-      }
-
-      function readLegacyLocalEntries() {
-        try {
-          const raw = localStorage.getItem(LEGACY_LOCAL_KEY);
-          const parsed = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(parsed)) return [];
-          return parsed.map(item => ({
-            id: item.id || `legacy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            date: item.date || new Date().toISOString().slice(0, 10),
-            title: item.question || "",
-            body: [
-              item.notes || "",
-              item.cards ? `Cards noted: ${item.cards}` : ""
-            ].filter(Boolean).join("\n\n"),
-            mood: item.spread || "",
-            createdAt: item.createdAt || new Date().toISOString(),
-            updatedAt: item.createdAt || new Date().toISOString()
-          }));
-        } catch (err) {
-          return [];
+        if (Array.isArray(payload.audit)) {
+          auditLog = payload.audit;
+          renderAuditLog();
         }
+        return true;
       }
 
-      function resetEditor() {
+      function resetEditorForm() {
         editingId = null;
-        document.getElementById("editorHeading").textContent = "New Private Entry";
+        document.getElementById("editorHeading").textContent = "New Personal Entry";
         document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("entryMood").value = "";
         document.getElementById("entryTitle").value = "";
         document.getElementById("entryBody").value = "";
-        document.getElementById("entryMood").value = "";
-        document.getElementById("saveEntryBtn").textContent = "✦ Save Encrypted Entry";
+        document.getElementById("entryTags").value = "";
+        document.getElementById("saveEntryBtn").textContent = "✦ Encrypt & Save Entry";
       }
 
-      function renderEntriesList() {
-        const list = document.getElementById("entriesList");
-        const countLbl = document.getElementById("entriesCountLabel");
+      function renderEntriesFeed() {
+        const feed = document.getElementById("entriesFeed");
+        const countEl = document.getElementById("entryCountLabel");
         const q = (document.getElementById("searchEntriesInput").value || "").trim().toLowerCase();
+
+        countEl.textContent = `${entries.length} encrypted entr${entries.length === 1 ? "y" : "ies"}`;
 
         const filtered = entries.filter(e => {
           if (!q) return true;
-          return (
-            (e.title || "").toLowerCase().includes(q) ||
-            (e.body || "").toLowerCase().includes(q) ||
-            (e.mood || "").toLowerCase().includes(q) ||
-            (e.date || "").includes(q)
-          );
+          const hay = `${e.date || ""} ${e.title || ""} ${e.mood || ""} ${e.body || ""} ${(e.tags || []).join(" ")}`.toLowerCase();
+          return hay.includes(q);
         });
 
-        countLbl.textContent = `${entries.length} encrypted ${entries.length === 1 ? "entry" : "entries"}`;
-
         if (!filtered.length) {
-          list.innerHTML = `<div class="small muted" style="margin-top:8px;">${entries.length ? "No entries match your search." : "Your private journal is ready. Write your first entry on the left."}</div>`;
+          feed.innerHTML = `<div class="small muted">${entries.length ? "No entries match that search." : "Your private journal is ready. Write your first entry on the left."}</div>`;
           return;
         }
 
-        list.innerHTML = filtered
-          .map(entry => `
-            <article class="j-entry-card" data-card-id="${escapeHtml(entry.id)}">
-              <div class="j-entry-top">
-                <div class="j-entry-title">${escapeHtml(entry.title || entry.date || "Journal Entry")}</div>
-                <span class="badge">${escapeHtml(entry.date || "")}</span>
-              </div>
-              ${entry.mood ? `<div class="j-entry-meta">${escapeHtml(entry.mood)}</div>` : ""}
-              <div class="j-entry-excerpt">${escapeHtml(entry.body)}</div>
-              <div class="j-entry-actions">
-                <button type="button" class="btn" data-expand-id="${escapeHtml(entry.id)}">Read Full</button>
-                <button type="button" class="btn" data-edit-id="${escapeHtml(entry.id)}">Edit</button>
-              </div>
-            </article>
-          `)
+        feed.innerHTML = filtered
+          .map(entry => {
+            const metaParts = [
+              entry.mood ? `Mood: ${entry.mood}` : "",
+              Array.isArray(entry.tags) && entry.tags.length ? entry.tags.join(" ") : ""
+            ].filter(Boolean);
+
+            return `
+              <article class="j-entry-card">
+                <div class="j-entry-top">
+                  <div class="j-entry-title">${escapeHtml(entry.title || "Personal Reflection")}</div>
+                  <div class="j-entry-date">${escapeHtml(entry.date || "")}</div>
+                </div>
+                ${metaParts.length ? `<div class="j-entry-meta">${escapeHtml(metaParts.join(" • "))}</div>` : ""}
+                <div class="j-entry-body">${escapeHtml(entry.body)}</div>
+                <div class="j-entry-actions">
+                  <button type="button" class="btn" data-edit-id="${escapeHtml(entry.id)}">Edit</button>
+                  <button type="button" class="btn" data-delete-id="${escapeHtml(entry.id)}">Delete</button>
+                </div>
+              </article>
+            `;
+          })
           .join("");
 
-        list.querySelectorAll("[data-expand-id]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const card = list.querySelector(`.j-entry-card[data-card-id="${btn.dataset.expandId}"]`);
-            if (!card) return;
-            const expanded = card.classList.toggle("expanded");
-            btn.textContent = expanded ? "Collapse" : "Read Full";
-          });
-        });
-
-        list.querySelectorAll("[data-edit-id]").forEach(btn => {
+        feed.querySelectorAll("[data-edit-id]").forEach(btn => {
           btn.addEventListener("click", () => {
             const target = entries.find(e => e.id === btn.dataset.editId);
             if (!target) return;
             editingId = target.id;
             document.getElementById("editorHeading").textContent = "Editing Private Entry";
             document.getElementById("entryDate").value = target.date || new Date().toISOString().slice(0, 10);
+            document.getElementById("entryMood").value = target.mood || "";
             document.getElementById("entryTitle").value = target.title || "";
             document.getElementById("entryBody").value = target.body || "";
-            document.getElementById("entryMood").value = target.mood || "";
-            document.getElementById("saveEntryBtn").textContent = "✦ Update Encrypted Entry";
+            document.getElementById("entryTags").value = (target.tags || []).join(" ");
+            document.getElementById("saveEntryBtn").textContent = "✦ Encrypt & Update Entry";
+          });
+        });
+
+        feed.querySelectorAll("[data-delete-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Delete this private journal entry permanently?")) return;
+            entries = entries.filter(e => e.id !== btn.dataset.deleteId);
+            await saveEncryptedVault();
+            renderEntriesFeed();
           });
         });
       }
 
-      function showUnlockedWorkspace() {
+      function openUnlockedWorkspace() {
         document.getElementById("passphraseGate").style.display = "none";
-        document.getElementById("journalWorkspace").classList.add("active");
+        document.getElementById("journalWorkspace").classList.add("unlocked");
         const pill = document.getElementById("vaultStatusPill");
         pill.classList.add("is-unlocked");
-        pill.textContent = ownerEmail ? `🔓 Unlocked • ${ownerEmail}` : "🔓 Unlocked";
-        resetEditor();
-        renderEntriesList();
+        pill.textContent = `🔓 Unlocked • ${ownerEmail}`;
+        document.getElementById("authorizedOwnerEmail").textContent = ownerEmail;
+        resetEditorForm();
+        renderEntriesFeed();
+        renderAuditLog();
       }
 
-      function lockWorkspace() {
-        cryptoKey = null;
+      function lockVaultNow() {
+        derivedCryptoKey = null;
         entries = [];
-        clearSessionKey();
-        document.getElementById("journalWorkspace").classList.remove("active");
-        document.getElementById("passphraseGate").style.display = "block";
+        editingId = null;
         document.getElementById("passphraseInput").value = "";
-        document.getElementById("lockErrorMsg").textContent = "";
+        document.getElementById("confirmPassphraseInput").value = "";
+        document.getElementById("lockError").textContent = "";
+        document.getElementById("journalWorkspace").classList.remove("unlocked");
+        document.getElementById("passphraseGate").style.display = "block";
         const pill = document.getElementById("vaultStatusPill");
         pill.classList.remove("is-unlocked");
-        pill.textContent = "🔒 Locked";
+        pill.textContent = "🔒 Vault Locked";
       }
 
-      async function init() {
-        const gateHeading = document.getElementById("gateHeading");
-        const gateDesc = document.getElementById("gateDescription");
-        const form = document.getElementById("passphraseForm");
-        const pill = document.getElementById("vaultStatusPill");
-
+      async function initGate() {
         try {
           const res = await fetch("/api/journal", {
             method: "GET",
             credentials: "same-origin"
           });
-
           if (!res.ok) {
-            const errPayload = await res.json().catch(() => ({}));
-            pill.textContent = "🚫 Access Denied";
-            gateHeading.textContent = "Private Single-Owner Sanctuary";
-            gateDesc.textContent = errPayload.error || "Access denied. This journal is locked to a single owner.";
+            document.getElementById("gateHeading").textContent = "Access Restricted";
+            document.getElementById("gateDescription").textContent =
+              "This private journal is locked to Janiekaminski00@gmail.com. No unauthorized access is permitted.";
             return;
           }
 
           const payload = await res.json();
-          ownerEmail = payload.owner || "";
-          encryptedVaultRecord = payload.vault || null;
-          if (payload.audit) renderAuditLog(payload.audit);
+          remoteVault = payload.vault || null;
+          auditLog = Array.isArray(payload.audit) ? payload.audit : [];
+          if (payload.owner) ownerEmail = payload.owner;
 
-          // If already unlocked in this active browser tab session, decrypt immediately
-          if (encryptedVaultRecord && encryptedVaultRecord.ciphertext) {
-            const cachedKey = await restoreKeyFromSession();
-            if (cachedKey) {
-              try {
-                entries = await decryptEntries(encryptedVaultRecord, cachedKey);
-                cryptoKey = cachedKey;
-                vaultSaltB64 = encryptedVaultRecord.salt;
-                showUnlockedWorkspace();
-                return;
-              } catch (err) {
-                clearSessionKey();
-              }
-            }
-          }
+          renderAuditLog();
 
+          const form = document.getElementById("passphraseForm");
           form.style.display = "block";
-          if (!encryptedVaultRecord) {
-            pill.textContent = "🔒 First-Time Setup";
-            gateHeading.textContent = "Create Your Journal Passphrase";
-            gateDesc.textContent = "Choose a personal passphrase only you know. Your entries are encrypted in your browser with this passphrase—without it, no one can open or read your journal.";
-            document.getElementById("passphraseLabel").textContent = "Choose Your Secret Passphrase (min 6 characters)";
+
+          if (!remoteVault) {
+            document.getElementById("gateHeading").textContent = "Create Your Private Journal Passphrase";
+            document.getElementById("gateDescription").textContent =
+              "Choose a personal passphrase only you know. Your browser uses it to encrypt every entry before it leaves your device—without this passphrase, no one (not even the site administrator) can read your journal.";
+            document.getElementById("passphraseLabel").textContent = "Create Passphrase (Minimum 8 Characters)";
             document.getElementById("confirmPassphraseWrap").style.display = "block";
-            document.getElementById("unlockSubmitBtn").textContent = "Create Encrypted Journal";
+            document.getElementById("unlockVaultBtn").textContent = "✦ Create & Unlock Encrypted Journal";
           } else {
-            pill.textContent = "🔒 Passphrase Required";
-            gateHeading.textContent = "Enter Your Passphrase";
-            gateDesc.textContent = "Your journal is encrypted. Enter your passphrase to unlock your entries.";
+            document.getElementById("gateHeading").textContent = "Unlock Your Private Journal";
+            document.getElementById("gateDescription").textContent =
+              "Enter your personal passphrase to decrypt your journal locally in this browser.";
             document.getElementById("passphraseLabel").textContent = "Personal Passphrase";
             document.getElementById("confirmPassphraseWrap").style.display = "none";
-            document.getElementById("unlockSubmitBtn").textContent = "Unlock Private Journal";
+            document.getElementById("unlockVaultBtn").textContent = "🔓 Unlock Journal";
           }
         } catch (err) {
-          pill.textContent = "Offline / Error";
-          gateHeading.textContent = "Could Not Reach Private Vault";
-          gateDesc.textContent = "Please check your connection and refresh the page.";
+          document.getElementById("gateHeading").textContent = "Could Not Reach Encrypted Vault";
+          document.getElementById("gateDescription").textContent =
+            "Please check your connection and refresh the page to authenticate.";
         }
       }
 
       document.getElementById("passphraseForm").addEventListener("submit", async e => {
         e.preventDefault();
-        const errBox = document.getElementById("lockErrorMsg");
-        const submitBtn = document.getElementById("unlockSubmitBtn");
-        errBox.textContent = "";
+        const errEl = document.getElementById("lockError");
+        const unlockBtn = document.getElementById("unlockVaultBtn");
+        errEl.textContent = "";
 
         const pass = document.getElementById("passphraseInput").value;
-        if (!pass || pass.length < 6) {
-          errBox.textContent = "Please enter a passphrase of at least 6 characters.";
+        if (!pass || pass.length < 8) {
+          errEl.textContent = "Please enter a passphrase of at least 8 characters.";
           return;
         }
 
-        submitBtn.disabled = true;
+        unlockBtn.disabled = true;
 
         try {
-          if (!encryptedVaultRecord) {
+          if (!remoteVault) {
             const confirmPass = document.getElementById("confirmPassphraseInput").value;
             if (pass !== confirmPass) {
-              errBox.textContent = "Passphrases do not match—please re-enter both.";
-              submitBtn.disabled = false;
+              errEl.textContent = "Passphrases do not match—please re-enter both fields.";
+              unlockBtn.disabled = false;
               return;
             }
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            vaultSaltB64 = bufToB64(salt.buffer);
-            cryptoKey = await deriveAesKey(pass, salt.buffer);
-            entries = readLegacyLocalEntries();
-            await saveVaultToServer("vault_created");
-            await cacheKeyInSession(cryptoKey);
-            showUnlockedWorkspace();
+            const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+            vaultSaltB64 = bytesToB64(saltBytes);
+            derivedCryptoKey = await deriveKeyFromPassphrase(pass, saltBytes);
+            entries = [];
+            await saveEncryptedVault();
+            openUnlockedWorkspace();
           } else {
-            const saltBuf = b64ToBuf(encryptedVaultRecord.salt);
-            const candidateKey = await deriveAesKey(pass, saltBuf);
+            vaultSaltB64 = remoteVault.salt;
+            const saltBytes = b64ToBytes(vaultSaltB64);
+            const candidateKey = await deriveKeyFromPassphrase(pass, saltBytes);
+
             try {
-              entries = await decryptEntries(encryptedVaultRecord, candidateKey);
-              cryptoKey = candidateKey;
-              vaultSaltB64 = encryptedVaultRecord.salt;
-              await cacheKeyInSession(cryptoKey);
-              showUnlockedWorkspace();
+              const check = await decryptString(
+                candidateKey,
+                remoteVault.verifier.iv,
+                remoteVault.verifier.ciphertext
+              );
+              if (check !== VERIFIER_PLAINTEXT) throw new Error("Verifier mismatch");
+
+              const decryptedJson = await decryptString(
+                candidateKey,
+                remoteVault.iv,
+                remoteVault.ciphertext
+              );
+              const parsed = JSON.parse(decryptedJson);
+              entries = Array.isArray(parsed) ? parsed : [];
+              derivedCryptoKey = candidateKey;
+              openUnlockedWorkspace();
             } catch (decryptErr) {
-              // Log failed passphrase attempt to the tamper-evident audit log
-              const logRes = await fetch("/api/journal", {
-                method: "PUT",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "log_failed_unlock" })
-              });
-              if (logRes.ok) {
-                const logPayload = await logRes.json();
-                if (logPayload.audit) renderAuditLog(logPayload.audit);
+              // Log failed passphrase attempt to tamper-evident audit log
+              try {
+                const auditRes = await fetch("/api/journal/audit", {
+                  method: "POST",
+                  credentials: "same-origin",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ event: "FAILED_PASSPHRASE" })
+                });
+                if (auditRes.ok) {
+                  const data = await auditRes.json();
+                  if (Array.isArray(data.audit)) {
+                    auditLog = data.audit;
+                    renderAuditLog();
+                  }
+                }
+              } catch (_) {
+                // ignore audit network error
               }
-              errBox.textContent = "Incorrect passphrase. This failed attempt has been logged.";
+              errEl.textContent = "Incorrect passphrase — no access granted (attempt logged).";
             }
           }
-        } catch (err) {
-          errBox.textContent = "Could not unlock vault—please try again.";
         } finally {
-          submitBtn.disabled = false;
+          unlockBtn.disabled = false;
         }
       });
 
       document.getElementById("saveEntryBtn").addEventListener("click", async () => {
         const body = document.getElementById("entryBody").value.trim();
         if (!body) {
-          document.getElementById("journalStatus").textContent = "Write a few thoughts first before saving.";
+          document.getElementById("journalStatus").textContent = "Write a few lines first before saving.";
           return;
         }
 
-        const saveBtn = document.getElementById("saveEntryBtn");
-        saveBtn.disabled = true;
-        document.getElementById("journalStatus").textContent = "Encrypting & saving to your private vault…";
+        const btn = document.getElementById("saveEntryBtn");
+        btn.disabled = true;
+        document.getElementById("journalStatus").textContent = "Encrypting locally and saving to vault…";
 
         const date = document.getElementById("entryDate").value || new Date().toISOString().slice(0, 10);
-        const title = document.getElementById("entryTitle").value.trim();
         const mood = document.getElementById("entryMood").value.trim();
+        const title = document.getElementById("entryTitle").value.trim();
+        const tags = document.getElementById("entryTags").value
+          .split(/[,;\s]+/)
+          .map(t => t.trim())
+          .filter(Boolean)
+          .map(t => (t.startsWith("#") ? t : `#${t}`));
         const now = new Date().toISOString();
 
         if (editingId) {
           const existing = entries.find(e => e.id === editingId);
           if (existing) {
             existing.date = date;
+            existing.mood = mood;
             existing.title = title;
             existing.body = body;
-            existing.mood = mood;
+            existing.tags = tags;
             existing.updatedAt = now;
           }
         } else {
           entries.unshift({
-            id: `jentry-${Date.now()}`,
+            id: `pj-${Date.now()}`,
             date,
+            mood,
             title,
             body,
-            mood,
+            tags,
             createdAt: now,
             updatedAt: now
           });
         }
 
         try {
-          await saveVaultToServer("vault_saved");
-          document.getElementById("journalStatus").textContent = "✦ Encrypted & saved to your private vault.";
-          resetEditor();
-          renderEntriesList();
+          await saveEncryptedVault();
+          document.getElementById("journalStatus").textContent = "✦ Encrypted and saved to your private vault.";
+          resetEditorForm();
+          renderEntriesFeed();
         } catch (err) {
-          document.getElementById("journalStatus").textContent = "Could not reach your cloud vault—please try saving again.";
+          document.getElementById("journalStatus").textContent = "Save failed — please check your connection and try again.";
         } finally {
-          saveBtn.disabled = false;
+          btn.disabled = false;
         }
       });
 
-      document.getElementById("newEntryBtn").addEventListener("click", resetEditor);
-      document.getElementById("lockNowBtn").addEventListener("click", lockWorkspace);
-      document.getElementById("searchEntriesInput").addEventListener("input", renderEntriesList);
+      document.getElementById("resetEntryBtn").addEventListener("click", resetEditorForm);
+      document.getElementById("lockNowBtn").addEventListener("click", lockVaultNow);
+      document.getElementById("searchEntriesInput").addEventListener("input", renderEntriesFeed);
 
       document.getElementById("exportDecryptedBtn").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), entries }, null, 2)], {
@@ -928,12 +939,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `private-journal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `stardust-private-journal-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
       });
 
-      init();
+      initGate();
     })();
   </script>
 </body>
