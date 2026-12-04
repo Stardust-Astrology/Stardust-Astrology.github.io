@@ -1,21 +1,20 @@
 (function () {
   'use strict';
 
-  window.STARDUST_CONFIG = {
+  window.STARDUST_SITE_CONFIG = {
     brand: {
-      orgName: 'Stardust Astrology',
-      deckTitle: 'Stardust Tarot',
-      deckSubtitle: 'Sovereign Luminary Edition',
-      tagline: 'Complete 78-Card Digital Companion'
+      name: 'Stardust Tarot',
+      edition: 'Sovereign Luminary Edition',
+      umbrella: 'Stardust Astrology'
     },
     site: {
-      stagingUrl: 'https://gcw1977.github.io/Stardust-Companion/',
       productionUrl: 'https://stardustastrology.net/',
+      qrDestinationUrl: 'https://stardustastrology.net/downloads',
       basePath: './'
     },
     nav: [
       { label: 'Home', href: './index.html', match: ['index.html', ''] },
-      { label: 'Books', href: './book.html', match: ['book.html', 'book', 'companion.html', 'companion', 'stardustea.html', 'stardustea', 'voxlumina.html', 'voxlumina', 'workbook.html', 'workbook'] },
+      { label: 'Books', href: './vbooks.html', match: ['vbooks.html', 'vbooks', 'companion.html', 'companion', 'stardustea.html', 'stardustea', 'voxlumina.html', 'voxlumina', 'workbook.html', 'workbook'] },
       { label: 'Card Library', href: './library.html', match: ['library.html', 'library'] },
       { label: 'Card Draw', href: './draw.html', match: ['draw.html', 'draw'] },
       { label: 'Spreads', href: './spreads.html', match: ['spreads.html', 'spreads'] },
@@ -28,17 +27,13 @@
         id: 'instagram',
         name: 'Instagram',
         statusText: 'Instagram — coming soon',
-        description: 'Visual deck notes, celestial highlights, and announcements will be shared here once launched.',
-        url: null,
-        handle: null
+        url: null
       },
       {
         id: 'tiktok',
         name: 'TikTok',
         statusText: 'TikTok — coming soon',
-        description: 'Short-form reflections and card studies will be shared here once launched.',
-        url: null,
-        handle: null
+        url: null
       }
     ],
     plannedModules: [
@@ -46,22 +41,19 @@
         id: 'natal-chart',
         title: 'Natal Chart',
         status: 'Planned Standalone Module',
-        summary: 'Upcoming standalone Stardust Astrology natal chart module.',
-        url: null
+        description: 'Interactive birth chart and planetary placement explorer under the Stardust Astrology umbrella.'
       },
       {
         id: 'celestial-calendar',
         title: 'Celestial Calendar',
         status: 'Planned Module',
-        summary: 'Upcoming lunar phases, transits, and seasonal correspondence calendar.',
-        url: null
+        description: 'Lunar phases, eclipses, and seasonal astrological transits mapped alongside reflective spreads.'
       },
       {
         id: 'library-future-decks',
         title: 'Library & Future Decks',
-        status: 'Planned Expansion',
-        summary: 'Future Stardust Astrology deck editions and expanded archive.',
-        url: null
+        status: 'Planned Module',
+        description: 'Multi-deck archive and study library for future Stardust Astrology editions.'
       }
     ]
   };
