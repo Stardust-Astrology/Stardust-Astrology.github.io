@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>LCARS 47-ALPHA — STARDUST OPS</title>
+  <style>
+    :root {
+      --bg: #05050a;
+      --panel-bg: #0c0e1a;
+      --amber: #ff9900;
+      --peach: #ffaa66;
+      --gold: #ffcc66;
+      --violet: #cc99ff;
+      --lilac: #9999ff;
+      --sky: #6699ff;
+      --crimson: #ff5555;
+      --emerald: #44dd99;
+      --text: #f4f1ea;
+      --muted: #9aa0b8;
+      --radius-pill: 999px;
+      --radius-elbow: 28px;
+      --font-sans: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Consolas", "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+    }
+
+    .lcars-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+    }
+
+    .lcars-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .lcars-cap {
+      width: 140px;
+      background: var(--amber);
+      color: #05050a;
+      border-radius: var(--radius-pill) 12px 12px var(--radius-pill);
+      padding: 12px 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .lcars-title-bar {
+      flex: 1;
+      background: var(--panel-bg);
+      border-bottom: 6px solid var(--peach);
+      border-radius: 12px 24px 12px 12px;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lcars-title {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .lcars-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-access {
+      background: rgba(204, 153, 255, 0.16);
+      color: var(--violet);
+      border: 1px solid var(--violet);
+    }
+
+    .badge-status {
+      background: rgba(68, 221, 153, 0.14);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lcars-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rail-block {
+      background: var(--lilac);
+      color: #05050a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      padding: 10px 14px;
+      border-radius: 6px 20px 20px 6px;
+      text-transform: uppercase;
+    }
+
+    .rail-block.amber { background: var(--amber); }
+    .rail-block.peach { background: var(--peach); }
+    .rail-block.sky { background: var(--sky); }
+
+    .rail-btn {
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      background: var(--gold);
+      color: #05050a;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      border-radius: 6px 20px 20px 6px;
+      text-align: left;
+      text-transform: uppercase;
+      transition: filter 0.15s ease;
+    }
+
+    .rail-btn:hover { filter: brightness(1.12); }
+    .rail-btn.secondary { background: var(--violet); }
+
+    .rail-meta {
+      margin-top: auto;
+      background: var(--panel-bg);
+      border-left: 6px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .lcars-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 170, 102, 0.25);
+      border-top: 5px solid var(--amber);
+      border-radius: 10px 22px 12px 12px;
+      padding: 16px 18px;
+    }
+
+    .section-heading {
+      margin: 0 0 12px 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--peach);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .telem-tile {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(153, 153, 255, 0.25);
+      border-left: 6px solid var(--sky);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .telem-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .telem-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 4px 0;
+    }
+
+    .telem-status {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+
+    .ledger-table th {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--lilac);
+      text-transform: uppercase;
+    }
+
+    .state-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+    }
+
+    .state-QUEUED { background: rgba(255, 204, 102, 0.16); color: var(--gold); border: 1px solid var(--gold); }
+    .state-IN_PROGRESS { background: rgba(102, 153, 255, 0.2); color: var(--sky); border: 1px solid var(--sky); }
+    .state-PASSED { background: rgba(68, 221, 153, 0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+    .state-FAILED, .state-BLOCKED { background: rgba(255, 85, 85, 0.2); color: var(--crimson); border: 1px solid var(--crimson); }
+
+    .criteria-list {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .invariants-list,
+    .log-list {
+      margin: 0;
+      padding-left: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .log-entry {
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .log-entry strong {
+      color: var(--gold);
+    }
+
+    @media (max-width: 860px) {
+      .lcars-shell {
+        grid-template-columns: 1fr;
+      }
+      .lcars-cap {
+        width: auto;
+      }
+      .ledger-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lcars-shell">
+    <header class="lcars-header">
+      <div class="lcars-cap">
+        <span>LCARS 47-ALPHA</span>
+      </div>
+      <div class="lcars-title-bar">
+        <div>
+          <h1 class="lcars-title" id="missionTitle">STARDUST ASTROLOGICAL SUITE EXPANSION</h1>
+          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);" id="missionMeta">
+            MISSION: STARDUST-ASTRO-EXPANSION-001 | STARDATE: 2026.338 | UPDATED: --
+          </div>
+        </div>
+        <div class="lcars-badges">
+          <span class="badge badge-access">ACCESS: CREATORS ONLY • CF-ACCESS PROTECTED</span>
+          <span class="badge badge-status" id="systemStatus">INITIALIZING TELEMETRY...</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="lcars-sidebar">
+      <div class="rail-block amber">STARDUST OPS</div>
+      <div class="rail-block peach">QUEUE: T-01 → T-07</div>
+      <div class="rail-block sky">VAULT: AES-GCM</div>
+      <button type="button" class="rail-btn" id="syncRepoBtn">SYNC REPO JSON</button>
+      <button type="button" class="rail-btn secondary" id="exportLedgerBtn">EXPORT LEDGER JSON</button>
+      <div class="rail-meta" id="syncFeedback">
+        Source: <code>data/lcars-mission.json</code><br />
+        Untethered internal ops view.
+      </div>
+    </aside>
+
+    <main class="lcars-main">
+      <section class="section-card">
+        <h2 class="section-heading">
+          <span>SUBSPACE TELEMETRY &amp; METRICS (STAGED)</span>
+          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--lilac);" id="telemetryNote">STANDBY</span>
+        </h2>
+        <div class="telemetry-grid" id="telemetryGrid"></div>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading">
+          <span>EXECUTION LEDGER (T-01 → T-07)</span>
+          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold);" id="ledgerCounts">0 / 7 PASSED</span>
+        </h2>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task &amp; Pass Criteria</th>
+              <th>State</th>
+              <th>Artifacts</th>
+              <th>Dependencies / Blocker</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading">ARCHITECTURAL &amp; SECURITY INVARIANTS</h2>
+        <ul class="invariants-list" id="invariantsList"></ul>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-heading">CRASH RECOVERY &amp; AUDIT LOG</h2>
+        <div id="recoveryLog"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const FALLBACK_LEDGER = {
+      missionId: "STARDUST-ASTRO-EXPANSION-001",
+      stardate: "2026.338",
+      title: "STARDUST ASTROLOGICAL SUITE EXPANSION",
+      systemStatus: "OPERATIONAL — QUEUE INITIALIZED",
+      lastUpdated: "2026-12-04T18:15:00Z",
+      telemetry: {
+        enabled: false,
+        note: "Subspace telemetry & live site metrics panels staged for post-build activation",
+        panels: [
+          { id: "stellarcartography-hits", label: "STELLAR CARTOGRAPHY VIEWS", value: "STAGED", status: "STANDBY" },
+          { id: "vault-audit-events", label: "VAULT ACCESS LOGS", value: "ACTIVE", status: "NOMINAL" },
+          { id: "published-reports", label: "SPACE WEATHER REPORTS", value: "0", status: "READY" },
+          { id: "worker-health", label: "EDGE WORKER / KV", value: "ONLINE", status: "NOMINAL" }
+        ]
+      },
+      invariants: [
+        "ZERO-SERVER EPHEMERIS COMPUTE (CLIENT WASM ONLY)",
+        "STARDUST_VAULT CLIENT-SIDE AES-GCM ENCRYPTION + AUDIT LOG",
+        "UNTETHERED ROUTES BEHIND CLOUDFLARE ACCESS",
+        "STOREFRONT / E-COMMERCE BACKBURNERED"
+      ],
+      tasks: [],
+      recoveryLog: []
+    };
+
+    let currentLedger = FALLBACK_LEDGER;
+
+    function renderLedger(data) {
+      currentLedger = data;
+      document.getElementById("missionTitle").textContent = data.title || "STARDUST ASTROLOGICAL SUITE EXPANSION";
+      document.getElementById("missionMeta").textContent =
+        `MISSION: ${data.missionId || "STARDUST-ASTRO-EXPANSION-001"} | STARDATE: ${data.stardate || "2026.338"} | UPDATED: ${data.lastUpdated || "--"}`;
+      document.getElementById("systemStatus").textContent = data.systemStatus || "OPERATIONAL";
+
+      const telem = data.telemetry || {};
+      document.getElementById("telemetryNote").textContent = telem.enabled ? "LIVE TELEMETRY" : "STAGED TELEMETRY";
+      const grid = document.getElementById("telemetryGrid");
+      grid.innerHTML = (telem.panels || []).map(p => `
+        <div class="telem-tile">
+          <div class="telem-label">${escapeHtml(p.label)}</div>
+          <div class="telem-val">${escapeHtml(p.value)}</div>
+          <div class="telem-status">${escapeHtml(p.status)}</div>
+        </div>
+      `).join("");
+
+      const tasks = data.tasks || [];
+      const passedCount = tasks.filter(t => t.state === "PASSED").length;
+      document.getElementById("ledgerCounts").textContent = `${passedCount} / ${tasks.length} PASSED`;
+
+      const tbody = document.getElementById("ledgerBody");
+      tbody.innerHTML = tasks.map(t => {
+        const criteriaHtml = (t.passCriteria || []).map(c => `<li>${escapeHtml(c)}</li>`).join("");
+        const artifactsHtml = (t.artifacts || []).map(a => `<code>${escapeHtml(a)}</code>`).join("<br />");
+        const deps = (t.dependencies || []).length ? t.dependencies.join(", ") : "None";
+        const blockerText = t.blocker ? `<br /><span style="color: var(--peach);">Blocker: ${escapeHtml(t.blocker)}</span>` : "";
+        return `
+          <tr>
+            <td style="font-family: var(--font-mono); font-weight: 700; color: var(--gold);">${escapeHtml(t.id)}</td>
+            <td>
+              <strong>${escapeHtml(t.name)}</strong>
+              <ul class="criteria-list">${criteriaHtml}</ul>
+            </td>
+            <td><span class="state-pill state-${escapeHtml(t.state)}">${escapeHtml(t.state)}</span></td>
+            <td style="font-family: var(--font-mono); font-size: 0.78rem;">${artifactsHtml}</td>
+            <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);">
+              Deps: ${escapeHtml(deps)}${blockerText}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const invList = document.getElementById("invariantsList");
+      invList.innerHTML = (data.invariants || []).map(inv => `<li>${escapeHtml(inv)}</li>`).join("");
+
+      const logEl = document.getElementById("recoveryLog");
+      logEl.innerHTML = (data.recoveryLog || []).map(entry => `
+        <div class="log-entry">
+          <strong>[${escapeHtml(entry.timestamp)}] ${escapeHtml(entry.event)}</strong> — ${escapeHtml(entry.detail)}
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadRepoJson() {
+      const fb = document.getElementById("syncFeedback");
+      try {
+        const res = await fetch("./data/lcars-mission.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        renderLedger(json);
+        fb.innerHTML = `Synced <code>data/lcars-mission.json</code><br />Last sync: ${new Date().toISOString()}`;
+      } catch (err) {
+        renderLedger(FALLBACK_LEDGER);
+        fb.innerHTML = `Fallback ledger active (${escapeHtml(err.message)})`;
+      }
+    }
+
+    function exportLedgerJson() {
+      const blob = new Blob([JSON.stringify(currentLedger, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lcars-mission.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("syncRepoBtn").addEventListener("click", loadRepoJson);
+    document.getElementById("exportLedgerBtn").addEventListener("click", exportLedgerJson);
+
+    loadRepoJson();
+  </script>
+</body>
+</html>

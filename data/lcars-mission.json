@@ -1,0 +1,127 @@
+{
+  "missionId": "STARDUST-ASTRO-EXPANSION-001",
+  "stardate": "2026.338",
+  "title": "STARDUST ASTROLOGICAL SUITE EXPANSION",
+  "systemStatus": "OPERATIONAL — PHASE 0 BOOTSTRAP COMMITTED",
+  "lastUpdated": "2026-12-04T18:16:00Z",
+  "telemetry": {
+    "enabled": false,
+    "note": "Subspace telemetry & live site metrics panels staged for post-build activation",
+    "panels": [
+      { "id": "stellarcartography-hits", "label": "STELLAR CARTOGRAPHY VIEWS", "value": "STAGED", "status": "STANDBY" },
+      { "id": "vault-audit-events", "label": "VAULT ACCESS LOGS", "value": "ACTIVE", "status": "NOMINAL" },
+      { "id": "published-reports", "label": "SPACE WEATHER REPORTS", "value": "0", "status": "READY" },
+      { "id": "worker-health", "label": "EDGE WORKER / KV", "value": "ONLINE", "status": "NOMINAL" }
+    ]
+  },
+  "invariants": [
+    "ZERO-SERVER EPHEMERIS COMPUTE (CLIENT WASM ONLY)",
+    "STARDUST_VAULT CLIENT-SIDE AES-GCM ENCRYPTION + AUDIT LOG",
+    "UNTETHERED ROUTES BEHIND CLOUDFLARE ACCESS",
+    "STOREFRONT / E-COMMERCE BACKBURNERED"
+  ],
+  "tasks": [
+    {
+      "id": "T-01",
+      "name": "Ephemeris & Aspect Engine",
+      "state": "QUEUED",
+      "dependencies": [],
+      "artifacts": ["assets/js/astro-engine.js", "assets/wasm/"],
+      "passCriteria": [
+        "Deterministic longitudes verified against J2000.0 & 2026-12-04 epochs with zero HTTP calls",
+        "Retrograde/stationary flags verified across Mercury retrograde window",
+        "Unknown birth time suppresses houses cleanly (house: '—') without NaN/errors",
+        "Bi-wheel mode outputs distinct natal, transit, and crossRing aspect arrays"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "T-02",
+      "name": "SVG Zodiac Wheel Renderer",
+      "state": "QUEUED",
+      "dependencies": ["T-01"],
+      "artifacts": ["assets/js/zodiac-wheel.js", "assets/css/styles.css"],
+      "passCriteria": [
+        "Crisp vector SVG at 375px mobile and 1440px desktop without label clipping",
+        "Zoom 0.5x–4.0x and pan preserve crisp text and reset cleanly",
+        "Body/aspect toggles update SVG DOM immediately without reload",
+        "Empty selection renders clean empty-state overlay"
+      ],
+      "blocker": "Waiting on T-01"
+    },
+    {
+      "id": "T-03",
+      "name": "Chart State, Presets & Save-State Serializer",
+      "state": "QUEUED",
+      "dependencies": ["T-01", "T-02"],
+      "artifacts": ["assets/js/chart-state.js"],
+      "passCriteria": [
+        "Round-trip JSON serialization preserves all toggles, orbs, presets, and hidden controls",
+        "Subsequent toggle changes never mutate previously captured Save State checkpoints",
+        "Exposed bodies table updates in <50ms on toggle change"
+      ],
+      "blocker": "Waiting on T-01, T-02"
+    },
+    {
+      "id": "T-04",
+      "name": "Stellar Cartography — Live & Report Views",
+      "state": "QUEUED",
+      "dependencies": ["T-01", "T-02", "T-03"],
+      "artifacts": ["stellarcartography.html", "assets/js/space-weather-page.js"],
+      "passCriteria": [
+        "Loads Live View at current timestamp with zero auth prompts and zero console errors",
+        "Report View renders published multi-checkpoint readings with clean empty fallback"
+      ],
+      "blocker": "Waiting on T-01 through T-03"
+    },
+    {
+      "id": "T-05",
+      "name": "Stellar Cartography — Archive Calendar",
+      "state": "QUEUED",
+      "dependencies": ["T-04"],
+      "artifacts": ["assets/js/space-weather-archive.js"],
+      "passCriteria": [
+        "Month navigation and date selection work with zero timezone off-by-one bugs",
+        "Published dates load report + chart snapshot; unpublished dates compute sky chart"
+      ],
+      "blocker": "Waiting on T-04"
+    },
+    {
+      "id": "T-06",
+      "name": "Encrypted Natal Profile Vault (STARDUST_VAULT)",
+      "state": "QUEUED",
+      "dependencies": ["T-03"],
+      "artifacts": ["assets/js/natal-vault.js", "Worker KV routes"],
+      "passCriteria": [
+        "Raw KV entries contain zero plaintext PII (ciphertext only)",
+        "Wrong passphrase fails cleanly and records failed attempt in audit log",
+        "Create -> Reload -> Unlock -> Edit -> Delete lifecycle passes end-to-end"
+      ],
+      "blocker": "Waiting on T-03"
+    },
+    {
+      "id": "T-07",
+      "name": "Creative Desk 50/50 Split, Preview & Publish",
+      "state": "QUEUED",
+      "dependencies": ["T-03", "T-05", "T-06"],
+      "artifacts": ["author.html", "studio.html", "assets/js/creative-desk-astro.js"],
+      "passCriteria": [
+        "Full reading flow (declutter -> zoom -> Save State -> Preview -> spellcheck -> Publish) succeeds",
+        "Published report appears immediately on stellarcartography.html Report & Archive views"
+      ],
+      "blocker": "Waiting on T-03, T-05, T-06"
+    }
+  ],
+  "recoveryLog": [
+    {
+      "timestamp": "2026-12-04T18:15:00Z",
+      "event": "STAGING_ARTIFACTS_COMMITTED_TO_DRIVE",
+      "detail": "Staged lcars.html, data/lcars-mission.json, and DEPLOY-MISSION-SPEC-001.md in Google Drive (/Gemini/Stardust-Astrology-Staging/) for MCP ingestion."
+    },
+    {
+      "timestamp": "2026-12-04T18:16:00Z",
+      "event": "PHASE_0_BOOTSTRAP_COMMITTED",
+      "detail": "Committed untethered lcars.html and data/lcars-mission.json to Stardust-Astrology/Stardust-Astrology.github.io (branch main). Public navigation untouched."
+    }
+  ]
+}
