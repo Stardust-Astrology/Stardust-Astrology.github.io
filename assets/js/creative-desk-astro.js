@@ -70,7 +70,7 @@
           </div>
         </div>
 
-        <div class="cd-astro-status" id="cdAstroStatus">Creative Desk Astrological Suite ready.</div>
+        <div class="cd-astro-status" id="cdAstroStatus">Stardust Astrology workbench ready.</div>
 
         <div class="cd-astro-split">
           <section class="cd-astro-pane cd-pane-left" aria-label="Chart & Exposed Bodies">
