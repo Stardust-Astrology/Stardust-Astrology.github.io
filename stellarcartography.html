@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellar Cartography — Space Weather | Stardust Astrology</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/zodiac-wheel.css" />
+  <style>
+    .sc-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      color: #f4f1ea;
+    }
+    .sc-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(230, 184, 76, 0.25);
+    }
+    .sc-title {
+      margin: 4px 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      color: #f5d27a;
+    }
+    .sc-subtitle {
+      margin: 0;
+      color: #cbd5e1;
+      max-width: 62ch;
+    }
+    .sc-tabs {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .sc-tab-btn {
+      appearance: none;
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      background: rgba(19, 12, 41, 0.85);
+      color: #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sc-tab-btn.is-active {
+      background: #e6b84c;
+      color: #080514;
+      border-color: #f5d27a;
+    }
+    .sc-live-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .sc-panel {
+      background: rgba(13, 9, 28, 0.88);
+      border: 1px solid rgba(158, 123, 255, 0.28);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .sc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .sc-toggles-group {
+      margin-bottom: 16px;
+    }
+    .sc-toggles-group h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: #f5d27a;
+    }
+    .sc-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sc-toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(230, 184, 76, 0.25);
+      cursor: pointer;
+    }
+    .stardust-exposed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .stardust-exposed-table th,
+    .stardust-exposed-table td {
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stardust-exposed-table th {
+      color: #f5d27a;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+    .sc-report-empty {
+      text-align: center;
+      padding: 36px 20px;
+      background: rgba(13, 9, 28, 0.88);
+      border: 1px solid rgba(230, 184, 76, 0.28);
+      border-radius: 14px;
+    }
+    .sc-checkpoint-card {
+      background: rgba(13, 9, 28, 0.88);
+      border: 1px solid rgba(158, 123, 255, 0.28);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .sc-cp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px) {
+      .sc-live-grid, .sc-cp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="page-stellarcartography">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Stardust Astrology</a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="draw.html">Draw</a>
+        <a href="spreads.html">Spreads</a>
+        <a href="library.html">Library</a>
+        <a href="vbooks.html">Books</a>
+        <a href="stellarcartography.html" aria-current="page">Stellar Cartography</a>
+        <a href="musings.html">Musings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sc-main">
+    <div class="sc-hero">
+      <div>
+        <span class="eyebrow">Mundane Ephemeris &amp; Space Weather</span>
+        <h1 class="sc-title">Stellar Cartography</h1>
+        <p class="sc-subtitle">Public real-time sky transits and published Space Weather dispatches computed client-side with zero birth data or sign-in required.</p>
+      </div>
+    </div>
+
+    <div class="sc-tabs" role="tablist" aria-label="Stellar Cartography Views">
+      <button type="button" class="sc-tab-btn is-active" role="tab" aria-selected="true" data-sc-tab="live">Live View</button>
+      <button type="button" class="sc-tab-btn" role="tab" aria-selected="false" data-sc-tab="report">Report View</button>
+      <button type="button" class="sc-tab-btn" role="tab" aria-selected="false" data-sc-tab="archive">Archive</button>
+    </div>
+
+    <section id="scPanelLive" role="tabpanel">
+      <div class="sc-meta-bar">
+        <span id="scTimestampLabel">Live Sky • Loading...</span>
+        <button type="button" class="wheel-ctrl-btn" id="scRefreshNowBtn">Sync to Now</button>
+      </div>
+      <div class="sc-live-grid">
+        <div class="sc-panel">
+          <div id="scWheelHost"></div>
+        </div>
+        <div class="sc-panel">
+          <div class="sc-toggles-group">
+            <h3>Celestial Bodies</h3>
+            <div class="sc-chips-wrap" id="scBodyToggles"></div>
+          </div>
+          <div class="sc-toggles-group">
+            <h3>Aspect Filter</h3>
+            <div class="sc-chips-wrap" id="scAspectToggles"></div>
+          </div>
+          <div class="sc-toggles-group">
+            <h3>Exposed Bodies</h3>
+            <div id="scExposedTableHost"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scPanelReport" role="tabpanel" hidden>
+      <div id="scReportHost"></div>
+    </section>
+
+    <section id="scPanelArchive" role="tabpanel" hidden>
+      <div id="scArchiveHost"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Stardust Astrology • Client-side ephemeris &amp; Space Weather cartography.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/astro-engine.js"></script>
+  <script src="assets/js/zodiac-wheel.js"></script>
+  <script src="assets/js/chart-state.js"></script>
+  <script src="assets/js/space-weather-page.js"></script>
+</body>
+</html>
