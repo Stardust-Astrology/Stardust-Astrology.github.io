@@ -2,8 +2,8 @@
   "missionId": "STARDUST-ASTRO-EXPANSION-001",
   "stardate": "2026.338",
   "title": "STARDUST ASTROLOGICAL SUITE EXPANSION",
-  "systemStatus": "OPERATIONAL — T-03 PASSED",
-  "lastUpdated": "2026-12-04T18:49:00Z",
+  "systemStatus": "OPERATIONAL — EXECUTING T-04",
+  "lastUpdated": "2026-12-04T18:55:00Z",
   "telemetry": {
     "enabled": false,
     "note": "Subspace telemetry & live site metrics panels staged for post-build activation",
@@ -65,7 +65,7 @@
     {
       "id": "T-04",
       "name": "Stellar Cartography — Live & Report Views",
-      "state": "QUEUED",
+      "state": "IN_PROGRESS",
       "dependencies": ["T-01", "T-02", "T-03"],
       "artifacts": ["stellarcartography.html", "assets/js/space-weather-page.js"],
       "passCriteria": [
@@ -152,6 +152,11 @@
       "timestamp": "2026-12-04T18:49:00Z",
       "event": "TASK_T03_PASSED",
       "detail": "Implemented assets/js/chart-state.js with round-trip ChartConfigState JSON serialization, built-in and custom presets, user default profile persistence, hiddenControlIds, fast Exposed Bodies Table rendering, and deep-cloned Save State checkpoints in IndexedDB (stardust_reading_drafts)."
+    },
+    {
+      "timestamp": "2026-12-04T18:55:00Z",
+      "event": "TASK_T04_IN_PROGRESS",
+      "detail": "Transitioned T-04 (Stellar Cartography — Live & Report Views) to IN_PROGRESS."
     }
   ]
 }
