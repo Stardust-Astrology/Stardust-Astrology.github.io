@@ -98,7 +98,6 @@
     const p2 = polarPoint(rOuter, a2);
     const p3 = polarPoint(rInner, a2);
     const p4 = polarPoint(rInner, a1);
-    // Counter-clockwise sweep in standard math angles corresponds to clockwise in SVG screen Y-down
     return [
       `M ${p1.x} ${p1.y}`,
       `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
@@ -384,7 +383,6 @@
       const rNatalOuter = 236;
       const rAspectInner = 184;
 
-      // Deep nebula disc + core chamber
       baseRingGroup.appendChild(svgEl("circle", {
         cx: CX, cy: CY, r: rOuter + 6,
         fill: `url(#${uid}_nebula)`
@@ -394,7 +392,6 @@
         fill: `url(#${uid}_core)`
       }));
 
-      // Alternating subtle elemental sector fills around zodiac band
       ZODIAC_SIGNS.forEach((sign, idx) => {
         const startLon = idx * 30;
         const midLon = startLon + 15;
@@ -424,7 +421,6 @@
         glyphEl.setAttribute("transform", `rotate(${(90 - (180 - midLon)).toFixed(1)}, ${pGlyph.x}, ${pGlyph.y})`);
         baseRingGroup.appendChild(glyphEl);
 
-        // Degree ticks: every 1°, 5°, and 15° around the inner zodiac rim
         for (let d = 1; d < 30; d += 1) {
           const degLon = startLon + d;
           const isMajor = d % 15 === 0;
@@ -440,7 +436,6 @@
         }
       });
 
-      // Decorative degree scale ring & primary celestial rings
       baseRingGroup.appendChild(svgEl("circle", {
         cx: CX, cy: CY, r: rOuter,
         class: "zodiac-ring-outer"
@@ -466,7 +461,6 @@
         class: "zodiac-ring-aspect-core"
       }));
 
-      // Center astrolabe crosshair & star emblem
       baseRingGroup.appendChild(svgEl("line", {
         x1: CX - 16, y1: CY, x2: CX + 16, y2: CY,
         class: "zodiac-center-crosshair"
@@ -498,47 +492,83 @@
       });
     }
 
-    function renderAspects(chartData) {
+    function getPlacedRingMap(bodies, ringRadius, labelRadius, minSepDeg = 4.0) {
+      const placed = spreadClusters(bodies, minSepDeg);
+      const map = new Map();
+      for (const b of placed) {
+        const dispPt = lonToPoint(b.displayLon, labelRadius);
+        const actualPt = lonToPoint(b.longitude, ringRadius);
+        map.set(b.bodyId, {
+          ...b,
+          actualPt,
+          dispPt
+        });
+      }
+      return map;
+    }
+
+    function renderAspects(chartData, transitMap, natalMap) {
       aspectGroup.innerHTML = "";
       if (!state.layers.aspectLines || !chartData) return;
 
-      const transitBodies = chartData.transit?.bodies || [];
-      const natalBodies = chartData.natal?.bodies || [];
-      const byIdTransit = new Map(transitBodies.map(b => [b.bodyId, b]));
-      const byIdNatal = new Map(natalBodies.map(b => [b.bodyId, b]));
-
+      const badgeRadius = 14;
       const allAspects = [];
+
       if (state.layers.outerTransitRing && Array.isArray(chartData.aspects?.transit)) {
         for (const asp of chartData.aspects.transit) {
-          const a = byIdTransit.get(asp.sourceBodyId);
-          const b = byIdTransit.get(asp.targetBodyId);
+          const a = transitMap.get(asp.sourceBodyId);
+          const b = transitMap.get(asp.targetBodyId);
           if (a && b) {
-            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 182), p2: lonToPoint(b.longitude, 182) });
+            allAspects.push({
+              ...asp,
+              c1: a.dispPt,
+              c2: b.dispPt,
+              r1: badgeRadius,
+              r2: badgeRadius
+            });
           }
         }
       }
 
       if (state.mode === "bi_wheel" && state.layers.crossRingAspects && Array.isArray(chartData.aspects?.crossRing)) {
         for (const asp of chartData.aspects.crossRing) {
-          const a = byIdNatal.get(asp.sourceBodyId);
-          const b = byIdTransit.get(asp.targetBodyId);
+          const a = natalMap.get(asp.sourceBodyId);
+          const b = transitMap.get(asp.targetBodyId);
           if (a && b) {
-            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 182), p2: lonToPoint(b.longitude, 236) });
+            allAspects.push({
+              ...asp,
+              c1: a.dispPt,
+              c2: b.dispPt,
+              r1: badgeRadius,
+              r2: badgeRadius
+            });
           }
         }
       }
 
       for (const chord of allAspects) {
+        const dx = chord.c2.x - chord.c1.x;
+        const dy = chord.c2.y - chord.c1.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= chord.r1 + chord.r2) continue;
+
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const startX = Number((chord.c1.x + ux * chord.r1).toFixed(2));
+        const startY = Number((chord.c1.y + uy * chord.r1).toFixed(2));
+        const endX = Number((chord.c2.x - ux * chord.r2).toFixed(2));
+        const endY = Number((chord.c2.y - uy * chord.r2).toFixed(2));
+
         const strokeColor = ASPECT_COLORS[chord.aspectId] || "#9e7bff";
         const isHighlighted = state.selectedBodyId &&
           (chord.sourceBodyId === state.selectedBodyId || chord.targetBodyId === state.selectedBodyId);
 
         const attrs = {
-          x1: chord.p1.x, y1: chord.p1.y,
-          x2: chord.p2.x, y2: chord.p2.y,
+          x1: startX, y1: startY,
+          x2: endX, y2: endY,
           stroke: strokeColor,
           "stroke-width": isHighlighted ? "2.6" : "1.35",
-          "stroke-opacity": state.selectedBodyId ? (isHighlighted ? "0.96" : "0.18") : "0.62",
+          "stroke-opacity": state.selectedBodyId ? (isHighlighted ? "0.96" : "0.18") : "0.65",
           class: `zodiac-aspect-chord aspect-${chord.aspectId}`
         };
         if (isHighlighted) {
@@ -548,11 +578,9 @@
       }
     }
 
-    function renderBodyRing(bodies, ringRadius, labelRadius, ringName) {
-      const placed = spreadClusters(bodies, 4.0);
-      placed.forEach((b) => {
-        const actualPt = lonToPoint(b.longitude, ringRadius);
-        const dispPt = lonToPoint(b.displayLon, labelRadius);
+    function renderBodyRing(placedList, ringName) {
+      placedList.forEach((b) => {
+        const { actualPt, dispPt } = b;
         const isSelected = state.selectedBodyId === b.bodyId;
 
         const g = svgEl("g", {
@@ -594,7 +622,7 @@
         }, b.glyph || "✦"));
 
         if (state.layers.degreeLabels) {
-          const degPt = lonToPoint(b.displayLon, labelRadius + (ringName === "transit" ? 23 : -23));
+          const degPt = lonToPoint(b.displayLon, (ringName === "transit" ? 274 : (state.mode === "bi_wheel" ? 204 : 266)) + (ringName === "transit" ? 23 : -23));
           const shortDeg = `${b.degree}°${b.retrograde ? "R" : ""}`;
           g.appendChild(svgEl("text", {
             x: degPt.x, y: degPt.y,
@@ -627,7 +655,6 @@
     function render() {
       renderBaseRings();
       renderHouses(state.chartData);
-      renderAspects(state.chartData);
       bodyGroup.innerHTML = "";
 
       const transitBodies = state.layers.outerTransitRing ? (state.chartData?.transit?.bodies || []) : [];
@@ -637,19 +664,31 @@
 
       const totalBodies = transitBodies.length + natalBodies.length;
       if (totalBodies === 0) {
+        aspectGroup.innerHTML = "";
         emptyOverlay.hidden = false;
         applyTransform();
         return;
       }
 
       emptyOverlay.hidden = true;
+
+      const transitMap = transitBodies.length > 0
+        ? getPlacedRingMap(transitBodies, 304, 274, 4.0)
+        : new Map();
+
+      const natRingR = state.mode === "bi_wheel" ? 232 : 296;
+      const natLabelR = state.mode === "bi_wheel" ? 204 : 266;
+      const natalMap = natalBodies.length > 0
+        ? getPlacedRingMap(natalBodies, natRingR, natLabelR, 4.0)
+        : new Map();
+
+      renderAspects(state.chartData, transitMap, natalMap);
+
       if (transitBodies.length > 0) {
-        renderBodyRing(transitBodies, 304, 274, "transit");
+        renderBodyRing([...transitMap.values()], "transit");
       }
       if (natalBodies.length > 0) {
-        const natRingR = state.mode === "bi_wheel" ? 232 : 296;
-        const natLabelR = state.mode === "bi_wheel" ? 204 : 266;
-        renderBodyRing(natalBodies, natRingR, natLabelR, "natal");
+        renderBodyRing([...natalMap.values()], "natal");
       }
 
       applyTransform();
@@ -694,7 +733,7 @@
   }
 
   const ZodiacWheel = {
-    version: "1.1.0",
+    version: "1.2.0",
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,
     zodiacSigns: ZODIAC_SIGNS,
