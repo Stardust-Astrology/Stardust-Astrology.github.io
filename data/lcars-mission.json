@@ -2,8 +2,8 @@
   "missionId": "STARDUST-ASTRO-EXPANSION-001",
   "stardate": "2026.338",
   "title": "STARDUST ASTROLOGICAL SUITE EXPANSION",
-  "systemStatus": "OPERATIONAL — PHASE 0 BOOTSTRAP COMMITTED",
-  "lastUpdated": "2026-12-04T18:16:00Z",
+  "systemStatus": "OPERATIONAL — EXECUTING T-01",
+  "lastUpdated": "2026-12-04T18:17:00Z",
   "telemetry": {
     "enabled": false,
     "note": "Subspace telemetry & live site metrics panels staged for post-build activation",
@@ -24,7 +24,7 @@
     {
       "id": "T-01",
       "name": "Ephemeris & Aspect Engine",
-      "state": "QUEUED",
+      "state": "IN_PROGRESS",
       "dependencies": [],
       "artifacts": ["assets/js/astro-engine.js", "assets/wasm/"],
       "passCriteria": [
@@ -122,6 +122,11 @@
       "timestamp": "2026-12-04T18:16:00Z",
       "event": "PHASE_0_BOOTSTRAP_COMMITTED",
       "detail": "Committed untethered lcars.html and data/lcars-mission.json to Stardust-Astrology/Stardust-Astrology.github.io (branch main). Public navigation untouched."
+    },
+    {
+      "timestamp": "2026-12-04T18:17:00Z",
+      "event": "TASK_T01_IN_PROGRESS",
+      "detail": "Transitioned T-01 (Ephemeris & Aspect Engine) to IN_PROGRESS."
     }
   ]
 }
