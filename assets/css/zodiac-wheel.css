@@ -1,0 +1,217 @@
+/* Stardust Astrology — SVG Zodiac Wheel Styles (T-02) */
+.stardust-wheel-host {
+  width: 100%;
+  display: block;
+}
+
+.stardust-wheel-frame {
+  position: relative;
+  background: radial-gradient(circle at center, rgba(124, 77, 255, 0.14) 0%, #080514 72%);
+  border: 1px solid rgba(230, 184, 76, 0.35);
+  border-radius: 16px;
+  overflow: hidden;
+  color: #f4f1ea;
+}
+
+.stardust-wheel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(8, 5, 20, 0.85);
+  border-bottom: 1px solid rgba(230, 184, 76, 0.2);
+  flex-wrap: wrap;
+}
+
+.wheel-ctrl-btn {
+  appearance: none;
+  border: 1px solid rgba(230, 184, 76, 0.45);
+  background: rgba(230, 184, 76, 0.12);
+  color: #f5d27a;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.wheel-ctrl-btn:hover {
+  background: rgba(230, 184, 76, 0.24);
+}
+
+.wheel-zoom-readout {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e6b84c;
+  font-variant-numeric: tabular-nums;
+}
+
+.stardust-wheel-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 760px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.stardust-wheel-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.stardust-zodiac-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zodiac-ring-outer,
+.zodiac-ring-zodiac-inner,
+.zodiac-ring-transit,
+.zodiac-ring-natal,
+.zodiac-ring-aspect-core {
+  fill: none;
+}
+
+.zodiac-ring-outer {
+  stroke: rgba(230, 184, 76, 0.65);
+  stroke-width: 2;
+}
+
+.zodiac-ring-zodiac-inner {
+  stroke: rgba(230, 184, 76, 0.45);
+  stroke-width: 1.5;
+}
+
+.zodiac-ring-transit {
+  stroke: rgba(158, 123, 255, 0.45);
+  stroke-width: 1.25;
+}
+
+.zodiac-ring-natal {
+  stroke: rgba(245, 210, 122, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.zodiac-ring-aspect-core {
+  stroke: rgba(124, 77, 255, 0.35);
+  stroke-width: 1;
+}
+
+.zodiac-sign-divider {
+  stroke: rgba(230, 184, 76, 0.32);
+  stroke-width: 1.2;
+}
+
+.zodiac-degree-tick {
+  stroke: rgba(244, 241, 234, 0.25);
+  stroke-width: 0.9;
+}
+
+.zodiac-sign-glyph {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.zodiac-sign-glyph.element-fire { fill: #f5d27a; }
+.zodiac-sign-glyph.element-earth { fill: #8fd19e; }
+.zodiac-sign-glyph.element-air { fill: #9ec5ff; }
+.zodiac-sign-glyph.element-water { fill: #c792ff; }
+
+.zodiac-cusp-line {
+  stroke: rgba(158, 123, 255, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.zodiac-angle-line {
+  stroke: rgba(245, 210, 122, 0.65);
+  stroke-width: 1.6;
+}
+
+.zodiac-body-node {
+  cursor: pointer;
+}
+
+.zodiac-leader-line {
+  stroke: rgba(245, 210, 122, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.zodiac-body-pip {
+  fill: #e6b84c;
+  stroke: #080514;
+  stroke-width: 1.2;
+}
+
+.zodiac-body-badge {
+  fill: #130c29;
+  stroke: rgba(230, 184, 76, 0.75);
+  stroke-width: 1.5;
+}
+
+.zodiac-body-node.is-selected .zodiac-body-badge {
+  fill: #2d1b54;
+  stroke: #f5d27a;
+  stroke-width: 2.4;
+}
+
+.zodiac-body-glyph {
+  fill: #f5d27a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.zodiac-body-deg {
+  fill: #cbd5e1;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.stardust-wheel-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 5, 20, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+.stardust-wheel-empty[hidden] {
+  display: none;
+}
+
+.wheel-empty-card {
+  max-width: 320px;
+  text-align: center;
+  padding: 20px;
+  border-radius: 12px;
+  background: #120b26;
+  border: 1px solid rgba(230, 184, 76, 0.4);
+}
+
+.wheel-empty-glyph {
+  font-size: 1.6rem;
+  color: #f5d27a;
+  margin-bottom: 6px;
+}
+
+.wheel-empty-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #f5d27a;
+}
+
+.wheel-empty-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
