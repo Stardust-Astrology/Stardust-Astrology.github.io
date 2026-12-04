@@ -3,65 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardust Astrology — Tarot, Astrology &amp; Sacred Guidance</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <title>Home — Stardust Tarot</title>
+  <meta name="description" content="Stardust Tarot — Sovereign Luminary Edition digital companion, 78-card library, spreads, books, and offline downloads." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
-<body class="page-home">
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">Stardust Astrology</a>
-      <nav class="site-nav" aria-label="Primary Navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="draw.html">Draw</a>
-        <a href="spreads.html">Spreads</a>
-        <a href="library.html">Library</a>
-        <a href="vbooks.html">Books</a>
-        <a href="stellarcartography.html">Space Weather</a>
-        <a href="musings.html">Musings</a>
-      </nav>
-    </div>
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html" aria-current="page">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <span class="eyebrow">Stardust Tarot: Sovereign Luminary Edition</span>
-      <h1>Celestial insight, tarot clarity, and contemplative guidance.</h1>
-      <p class="lead">Explore a full 78-card deck, guided spreads, and astrological reflections crafted to support mindful reflection, creative clarity, and personal study.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="draw.html">Draw a Card</a>
-        <a class="btn btn-secondary" href="spreads.html">Explore Spreads</a>
-        <a class="btn btn-secondary" href="stellarcartography.html">Space Weather</a>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Sovereign Luminary Edition · 78-Card Illustrated Tarot</p>
+      <h1>Stardust Tarot Digital Companion</h1>
+      <p class="hero-lead">Nocturnal celestial woodcut and Art Nouveau tarot centering wisdom, groundedness, resilience, and self-determination across all seventy-eight cards.</p>
+      <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;">
+        <a class="btn btn-primary" href="./draw.html">Draw a Card</a>
+        <a class="btn btn-secondary" href="./library.html">Explore All 78 Cards</a>
+        <a class="btn btn-secondary" href="./vbooks.html">Explore the Books</a>
+        <a class="btn btn-secondary" href="./stellarcartography.html">Space Weather</a>
+      </div>
+      <div class="dedication-box">
+        <img class="dedication-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <p class="dedication-to">For my loving wife, Janie</p>
+        <p class="dedication-lines">I always knew the stars were calling out to me,<br />but now they speak with your voice,<br />and I can understand them.</p>
       </div>
     </section>
 
-    <section class="card-grid">
-      <article class="card">
-        <h2>Daily Card Draw</h2>
-        <p>Pull single cards or spread layouts with upright and reversed guidance and instant card-meaning lookup.</p>
-        <a href="draw.html">Open Draw Studio →</a>
+    <section class="container">
+      <div class="grid-3">
+        <article class="panel">
+          <span class="badge">Books &amp; Readers</span>
+          <h2 style="margin-top:0.6rem;font-size:1.25rem;">The Stardust Library</h2>
+          <p style="color:var(--muted);font-size:0.93rem;">Read <em>The Sovereign Luminary Companion</em>, explore <em>Stardust: Encyclopedia Arcana</em>, follow <em>Vox Lumina</em>, or study illustrated spreads in <em>The Workbook</em>.</p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a class="btn btn-secondary btn-sm" href="./vbooks.html">All Books</a>
+            <a class="btn btn-secondary btn-sm" href="./companion.html">Companion</a>
+          </div>
+        </article>
+        <article class="panel">
+          <span class="badge">78 Cards</span>
+          <h2 style="margin-top:0.6rem;font-size:1.25rem;">Card Library &amp; Correspondences</h2>
+          <p style="color:var(--muted);font-size:0.93rem;">Browse the Major Arcana and all four suits, filter by astrological correspondence or mineral basis, and open full artwork and upright/reversed meanings.</p>
+          <a class="btn btn-secondary btn-sm" href="./library.html">Browse Card Library</a>
+        </article>
+        <article class="panel">
+          <span class="badge">Reflective Practice</span>
+          <h2 style="margin-top:0.6rem;font-size:1.25rem;">Interactive Draws &amp; Spreads</h2>
+          <p style="color:var(--muted);font-size:0.93rem;">Draw 1 to 12 cards or lay out any of the five documented companion spreads—using local browser randomness with zero duplicate cards per reading.</p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a class="btn btn-secondary btn-sm" href="./draw.html">Card Draw</a>
+            <a class="btn btn-secondary btn-sm" href="./spreads.html">Spreads</a>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel" style="margin-top:1.75rem;">
+        <span class="badge">Philosophy</span>
+        <h2 style="margin-top:0.6rem;font-size:1.35rem;">Deck Philosophy</h2>
+        <p style="color:var(--muted);">Stardust Tarot — Sovereign Luminary Edition was conceived to honor the lived and empowered female experience in all its complexity. It celebrates not only feminine strength, wisdom, and intuition, but also the experiences through which they are forged: love and loss, vulnerability and resilience, creation and transformation, independence and connection.</p>
+        <p style="color:var(--muted);margin-bottom:0;">Importantly, it celebrates the female experience without suggesting that femininity must conform to any particular archetype, appearance, age, or role.</p>
       </article>
-      <article class="card">
-        <h2>Card Library</h2>
-        <p>Browse all 78 cards across Major Arcana and suits with search, symbolism, and reflective notes.</p>
-        <a href="library.html">Browse Library →</a>
-      </article>
-      <article class="card">
-        <h2>Books &amp; Workbooks</h2>
-        <p>Read the companion guide, Encyclopedia Arcana, Vox Lumina writings, and interactive spread lessons.</p>
-        <a href="vbooks.html">Open Books →</a>
-      </article>
-      <article class="card">
-        <h2>Space Weather</h2>
-        <p>Inspect real-time sky transits, published Space Weather reports, and the monthly transit archive.</p>
-        <a href="stellarcartography.html">Open Space Weather →</a>
+
+      <article class="panel" style="margin-top:1.75rem;">
+        <span class="badge">Stardust Astrology Ecosystem</span>
+        <h2 style="margin-top:0.6rem;font-size:1.35rem;">Companion Pages &amp; Planned Modules</h2>
+        <p style="color:var(--muted);font-size:0.93rem;">The Stardust Tarot Digital Companion operates as a live archive today and is structured for ongoing expansion under the Stardust Astrology umbrella.</p>
+        <div class="grid-2" style="margin-top:1rem;">
+          <div>
+            <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Active in This Release</h3>
+            <ul style="margin:0;padding-left:1.15rem;color:var(--muted);font-size:0.92rem;display:flex;flex-direction:column;gap:0.35rem;">
+              <li><a href="./musings.html">Musings</a> — Reflections, public journal, and daily affirmations from Stardust Astrology</li>
+              <li><a href="./voxlumina.html">Vox Lumina</a> — Living manuscript on intuitive tarot and energetic practice</li>
+              <li><a href="./workbook.html">The Workbook</a> — Illustrated spread breakdowns and visual walkthroughs</li>
+              <li><a href="./socials.html">Stardust's Socials</a> — Social channels directory</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Planned Future Modules</h3>
+            <ul style="margin:0;padding-left:1.15rem;color:var(--muted);font-size:0.92rem;display:flex;flex-direction:column;gap:0.35rem;">
+              <li><a href="./stellarcartography.html">Space Weather</a> — Live sky transits and Space Weather dispatches</li>
+              <li><strong>Natal Chart</strong> — Planned standalone astrology module</li>
+              <li><strong>Celestial Calendar</strong> — Lunar phases &amp; seasonal transits</li>
+              <li><strong>Library &amp; Future Decks</strong> — Multi-deck archive expansion</li>
+            </ul>
+          </div>
+        </div>
       </article>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>Stardust Astrology • Tarot, astrology, and contemplative study.</p>
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
     </div>
   </footer>
+
+  <script src="./assets/js/data-bundle.js"></script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
 </body>
 </html>

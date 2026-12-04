@@ -3,42 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spreads — Stardust Astrology</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <title>Spreads — Stardust Tarot</title>
+  <meta name="description" content="Interactive tarot spreads documented in The Sovereign Luminary Companion." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
-<body class="page-spreads">
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">Stardust Astrology</a>
-      <nav class="site-nav" aria-label="Primary Navigation">
-        <a href="index.html">Home</a>
-        <a href="draw.html">Draw</a>
-        <a href="spreads.html" aria-current="page">Spreads</a>
-        <a href="library.html">Library</a>
-        <a href="vbooks.html">Books</a>
-        <a href="stellarcartography.html">Space Weather</a>
-        <a href="musings.html">Musings</a>
-      </nav>
-    </div>
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html" aria-current="page">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="page-head">
-      <span class="eyebrow">Spread Architecture</span>
-      <h1>Guided Spreads</h1>
-      <p class="lead">Review positional meanings across single-card pulls, three-card arcs, crossroads, Celtic Cross, and twelve-house wheels, or pair readings with <a href="stellarcartography.html">Space Weather</a>.</p>
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Five Documented Companion Spreads</p>
+      <h1>Interactive Spreads</h1>
+      <p class="hero-lead">Explore the five spreads documented in The Sovereign Luminary Companion—draw shuffled cards without replacement or select cards manually for any position.</p>
     </section>
-    <div id="spreadsApp"></div>
+
+    <section class="container">
+      <div class="panel">
+        <div>
+          <p id="spread-select-label" style="font-weight:600;margin:0 0 0.65rem;">Spread:</p>
+          <div id="spread-chips" class="chip-group" role="group" aria-labelledby="spread-select-label"></div>
+        </div>
+        <div class="draw-controls-bar">
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem;">
+            <input id="spread-reversals" type="checkbox" /> Include Reversals (Opt-in)
+          </label>
+          <div class="draw-actions">
+            <button id="spread-draw-btn" class="btn btn-primary" type="button">Shuffle &amp; Deal Spread</button>
+            <button id="spread-reveal-btn" class="btn btn-secondary" type="button" disabled>Reveal All</button>
+            <button id="spread-reset-btn" class="btn btn-secondary" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="spread-info" style="margin-top:1rem;"></div>
+      </div>
+
+      <div id="spread-stage" class="drawn-grid tarot-cloth-stage"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>Stardust Astrology • Spread Guide.</p>
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
     </div>
   </footer>
 
-  <script src="assets/js/site-config.js"></script>
-  <script src="assets/js/data-bundle.js"></script>
-  <script src="assets/js/common.js"></script>
+  <script src="./assets/js/data-bundle.js"></script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const C = window.StardustCommon;
+    let allCards = [];
+    let allSpreads = [];
+    let activeSpread = null;
+    let slots = [];
+
+    const spreadChipsEl = document.getElementById('spread-chips');
+    const revEl = document.getElementById('spread-reversals');
+    const drawBtn = document.getElementById('spread-draw-btn');
+    const revealBtn = document.getElementById('spread-reveal-btn');
+    const resetBtn = document.getElementById('spread-reset-btn');
+    const infoEl = document.getElementById('spread-info');
+    const stageEl = document.getElementById('spread-stage');
+
+    function applySpreadLayoutClass(sp) {
+      stageEl.className = sp && sp.id
+        ? `drawn-grid tarot-cloth-stage spread-layout-${sp.id}`
+        : 'drawn-grid tarot-cloth-stage';
+    }
+
+    function updateSpreadChipStates(selectedId) {
+      spreadChipsEl.querySelectorAll('.chip[data-spread-id]').forEach(btn => {
+        const isActive = btn.dataset.spreadId === selectedId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function initSpread(sp) {
+      activeSpread = sp;
+      updateSpreadChipStates(sp ? sp.id : '');
+      applySpreadLayoutClass(sp);
+      slots = sp.positions.map(pos => ({ pos: pos, card: null, reversed: false, revealed: false }));
+      infoEl.innerHTML = `
+        <h2 style="font-size:1.3rem;margin-bottom:0.35rem;">${C.esc(sp.name)} (${sp.cardCount} Card${sp.cardCount > 1 ? 's' : ''})</h2>
+        <p style="margin:0 0 0.5rem;color:var(--muted);">${C.esc(sp.description)}</p>
+        <details>
+          <summary style="cursor:pointer;color:var(--gold-bright);font-size:0.9rem;">Companion Worked Example</summary>
+          <p style="margin:0.5rem 0 0;font-size:0.9rem;color:var(--muted);">${C.esc(sp.example)}</p>
+        </details>
+      `;
+      renderSlots();
+    }
+
+    function renderSlots() {
+      applySpreadLayoutClass(activeSpread);
+      const hasAny = slots.some(s => s.card !== null);
+      revealBtn.disabled = !hasAny;
+      const usedIds = new Set(slots.filter(s => s.card).map(s => s.card.card_id));
+
+      stageEl.innerHTML = slots.map((s, idx) => {
+        const c = s.card;
+        const orient = s.reversed ? 'Reversed' : 'Upright';
+        const options = ['<option value="">— Manual Select —</option>'].concat(
+          allCards.map(card => {
+            const selected = c && c.card_id === card.card_id ? ' selected' : '';
+            const disabled = !selected && usedIds.has(card.card_id) ? ' disabled' : '';
+            return `<option value="${C.esc(card.card_id)}"${selected}${disabled}>${C.esc(card.title)}</option>`;
+          })
+        ).join('');
+        return `
+          <article class="drawn-slot" data-slot="${idx + 1}">
+            <div>
+              <span class="badge">Position ${s.pos.index}</span>
+              <h3 style="font-size:1.05rem;margin:0.35rem 0 0.2rem;">${C.esc(s.pos.label)}</h3>
+              <p style="font-size:0.84rem;color:var(--muted);margin:0;">${C.esc(s.pos.meaning)}</p>
+            </div>
+            <button class="slot-card-btn" type="button" data-slot="${idx}" aria-label="${c ? (s.revealed ? C.esc(c.title) : 'Reveal ' + C.esc(s.pos.label)) : 'Empty position ' + s.pos.index}">
+              <img src="./${c && s.revealed ? C.esc(c.full_image) : 'assets/img/card-back.webp'}" alt="${c && s.revealed ? C.esc(c.title) : 'Stardust Tarot card back'}" class="${c && s.revealed && s.reversed ? 'reversed' : ''}" />
+            </button>
+            <label class="skip-link" for="manual-${idx}">Manual card for position ${s.pos.index}</label>
+            <select id="manual-${idx}" class="select manual-pick" data-slot="${idx}" style="width:100%;font-size:0.82rem;">${options}</select>
+            ${c && s.revealed ? `
+              <div>
+                <p style="font-size:0.9rem;margin:0 0 0.3rem;"><strong>${C.esc(c.title)}</strong> (${orient})</p>
+                <p style="font-size:0.85rem;margin:0 0 0.4rem;">${C.esc(s.reversed ? c.reversed_meaning : c.upright_meaning)}</p>
+                <a class="btn btn-secondary btn-sm" href="./library.html#${encodeURIComponent(c.card_id)}">Card Details</a>
+              </div>
+            ` : (c ? `<p style="text-align:center;font-size:0.82rem;color:var(--muted);margin:0;">Tap card to reveal</p>` : '')}
+          </article>
+        `;
+      }).join('');
+    }
+
+    spreadChipsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.chip[data-spread-id]');
+      if (!btn) return;
+      const sp = allSpreads.find(x => x.id === btn.dataset.spreadId);
+      if (sp) initSpread(sp);
+    });
+
+    drawBtn.addEventListener('click', () => {
+      if (!activeSpread || !allCards.length) return;
+      slots = C.dealSpread(allCards, activeSpread, revEl.checked);
+      renderSlots();
+    });
+
+    stageEl.addEventListener('click', e => {
+      const btn = e.target.closest('.slot-card-btn');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.slot, 10);
+      if (slots[idx] && slots[idx].card && !slots[idx].revealed) {
+        slots[idx].revealed = true;
+        renderSlots();
+      }
+    });
+
+    stageEl.addEventListener('change', e => {
+      const sel = e.target.closest('.manual-pick');
+      if (!sel) return;
+      const idx = parseInt(sel.dataset.slot, 10);
+      const cid = sel.value;
+      if (!cid) {
+        slots[idx].card = null; slots[idx].revealed = false;
+      } else {
+        slots[idx].card = allCards.find(c => c.card_id === cid) || null;
+        slots[idx].reversed = revEl.checked ? C.randomBoolCrypto() : false;
+        slots[idx].revealed = true;
+      }
+      renderSlots();
+    });
+
+    revealBtn.addEventListener('click', () => {
+      slots.forEach(s => { if (s.card) s.revealed = true; });
+      renderSlots();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (activeSpread) initSpread(activeSpread);
+    });
+
+    C.loadStardustData().then(data => {
+      allCards = data.cards;
+      allSpreads = (data.spreads || []).filter(function (s) { return s.source === 'companion' || s.isDocumented; });
+      spreadChipsEl.innerHTML = allSpreads.map(s =>
+        `<button class="chip" type="button" data-spread-id="${C.esc(s.id)}" aria-pressed="false">${C.esc(s.name)} (${s.cardCount})</button>`
+      ).join('');
+      if (allSpreads.length) initSpread(allSpreads[0]);
+    });
+  })();
+  </script>
 </body>
 </html>
