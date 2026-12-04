@@ -2,8 +2,8 @@
   "missionId": "STARDUST-ASTRO-EXPANSION-001",
   "stardate": "2026.338",
   "title": "STARDUST ASTROLOGICAL SUITE EXPANSION",
-  "systemStatus": "OPERATIONAL — T-05 PASSED",
-  "lastUpdated": "2026-12-04T21:59:00Z",
+  "systemStatus": "OPERATIONAL — EXECUTING T-06",
+  "lastUpdated": "2026-12-04T22:04:00Z",
   "telemetry": {
     "enabled": false,
     "note": "Subspace telemetry & live site metrics panels staged for post-build activation",
@@ -89,7 +89,7 @@
     {
       "id": "T-06",
       "name": "Encrypted Natal Profile Vault (STARDUST_VAULT)",
-      "state": "QUEUED",
+      "state": "IN_PROGRESS",
       "dependencies": ["T-03"],
       "artifacts": ["assets/js/natal-vault.js", "Worker KV routes"],
       "passCriteria": [
@@ -172,6 +172,11 @@
       "timestamp": "2026-12-04T21:59:00Z",
       "event": "TASK_T05_PASSED",
       "detail": "Implemented assets/js/space-weather-archive.js and wired it into stellarcartography.html with UTC-safe YYYY-MM-DD calendar navigation, published report badges and report+chart rendering, and 12:00 UTC sky chart computation on unpublished dates."
+    },
+    {
+      "timestamp": "2026-12-04T22:04:00Z",
+      "event": "TASK_T06_IN_PROGRESS",
+      "detail": "Transitioned T-06 (Encrypted Natal Profile Vault in STARDUST_VAULT) to IN_PROGRESS."
     }
   ]
 }
