@@ -1,175 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Workbook — Illustrated Spreads &amp; Visual Study</title>
-  <meta name="description" content="Card-by-card visual breakdowns, live spread walkthroughs, and teaching syntheses for Stardust Tarot.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
-  <style>
-    .wb-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 1.25rem;
-    }
-    .wb-search {
-      max-width: 340px;
-      width: 100%;
-    }
-    .wb-lessons {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .wb-lesson-card {
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 22px 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-    @media (min-width: 720px) {
-      .wb-lesson-card {
-        padding: 28px 32px;
-      }
-    }
-    .wb-lesson-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .wb-lesson-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
-      margin: 0 0 6px;
-    }
-    .wb-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .wb-video-wrap {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 12px;
-      border: 1px solid rgba(214, 179, 106, 0.3);
-      margin-bottom: 18px;
-      background: #0b0e15;
-    }
-    .wb-video-wrap iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .wb-anchors {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    @media (min-width: 760px) {
-      .wb-anchors {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    .wb-anchor-box {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(214, 179, 106, 0.24);
-      background: rgba(214, 179, 106, 0.05);
-    }
-    .wb-anchor-label {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--gold, #d6b36a);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .wb-anchor-text {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 0.96rem;
-      line-height: 1.65;
-      color: var(--text, #eef2f7);
-      white-space: pre-wrap;
-    }
-    .wb-positions-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 760px) {
-      .wb-positions-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    .wb-pos-item {
-      display: grid;
-      grid-template-columns: 68px 1fr;
-      gap: 12px;
-      align-items: start;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.025);
-    }
-    .wb-pos-thumb {
-      width: 68px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid rgba(214, 179, 106, 0.34);
-      background: #0d1017;
-    }
-    .wb-pos-thumb img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .wb-pos-thumb.is-reversed img {
-      transform: rotate(180deg);
-    }
-    .wb-pos-slot {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold, #d6b36a);
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-    .wb-pos-card {
-      font-weight: 600;
-      font-size: 0.96rem;
-      margin-bottom: 5px;
-    }
-    .wb-pos-note {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--muted, #9aa4b2);
-      white-space: pre-wrap;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Workbook — Stardust Tarot</title>
+  <meta name="description" content="Interactive spread breakdowns and guided lessons in Tarot, Astrology, and energy work for Stardust Tarot." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
         <span class="brand-text">
           <span class="brand-title">Stardust Tarot</span>
           <span class="brand-sub">Sovereign Luminary Edition</span>
@@ -178,10 +22,11 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html" aria-current="page">Books</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
         <li><a href="./library.html">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
         <li><a href="./musings.html">Musings</a></li>
         <li><a href="./socials.html">Socials</a></li>
         <li><a href="./downloads.html">Downloads</a></li>
@@ -191,26 +36,22 @@
 
   <main id="main">
     <section class="page-hero">
-      <p class="kicker">Stardust Library · Book III</p>
+      <p class="kicker">Book III · Visual Study &amp; Lessons</p>
       <h1>The Workbook</h1>
-      <p class="hero-lead">Card-by-card visual breakdowns, live spread walkthroughs, and teaching syntheses.</p>
+      <p class="hero-lead">Guided spread lessons and reflective exercises pairing tarot draws with astrological and energetic context.</p>
     </section>
 
     <section class="container">
-      <div class="wb-toolbar">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn btn-secondary btn-sm" href="./vbooks.html">&larr; All Books</a>
-          <a class="btn btn-secondary btn-sm" href="./voxlumina.html">Vox Lumina</a>
-          <a class="btn btn-secondary btn-sm" href="./musings.html">Musings</a>
-        </div>
-        <input id="wbSearch" class="input wb-search" type="search" placeholder="Search lessons, spreads, or cards..." />
+      <div class="grid-2">
+        <article class="panel">
+          <h2>Spread Study</h2>
+          <p style="color:var(--muted);">Practice reading card relationships across positions using <a href="./draw.html">Card Draw</a> and <a href="./spreads.html">Spreads</a>.</p>
+        </article>
+        <article class="panel">
+          <h2>Celestial Context</h2>
+          <p style="color:var(--muted);">Observe current planetary aspects and transits on <a href="./stellarcartography.html">Space Weather</a>.</p>
+        </article>
       </div>
-
-      <section id="wbLessonsContainer" class="wb-lessons" aria-live="polite">
-        <div class="wb-lesson-card">
-          <div style="font-size:0.9rem;color:var(--muted);">Loading Workbook lessons…</div>
-        </div>
-      </section>
     </section>
   </main>
 
@@ -224,164 +65,5 @@
 
   <script src="./assets/js/site-config.js"></script>
   <script src="./assets/js/common.js"></script>
-  <script>
-    (function () {
-      let lessons = [];
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function resolveThumb(cardId) {
-        const raw = String(cardId || "").trim();
-        if (!raw) return "";
-        const base = raw.replace(/^tarot_/, "");
-        return `assets/cards/thumb/tarot_${base}_thumb.webp`;
-      }
-
-      function sanitizeYoutubeId(rawId) {
-        const clean = String(rawId || "").trim();
-        return /^[A-Za-z0-9_-]{6,20}$/.test(clean) ? clean : "";
-      }
-
-      function renderLessons() {
-        const container = document.getElementById("wbLessonsContainer");
-        const query = (document.getElementById("wbSearch").value || "").trim().toLowerCase();
-
-        const filtered = lessons.filter(lesson => {
-          if (!lesson) return false;
-          if (!query) return true;
-          const posText = Array.isArray(lesson.positions)
-            ? lesson.positions.map(p => `${p.slot || ""} ${p.card || ""} ${p.note || ""}`).join(" ")
-            : "";
-          const anchorText = Array.isArray(lesson.anchors)
-            ? lesson.anchors.map(a => `${a.label || ""} ${a.prompt || ""}`).join(" ")
-            : "";
-          const hay = [
-            lesson.title || "",
-            lesson.subtitle || "",
-            ...(Array.isArray(lesson.badges) ? lesson.badges : []),
-            posText,
-            anchorText
-          ]
-            .join(" ")
-            .toLowerCase();
-          return hay.includes(query);
-        });
-
-        if (!filtered.length) {
-          container.innerHTML = `
-            <div class="wb-lesson-card">
-              <div style="font-size:0.9rem;color:var(--muted);">
-                ${lessons.length ? "No Workbook lessons match your search." : "No Workbook lessons published yet—check back soon."}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = filtered
-          .map(lesson => {
-            const ytId = sanitizeYoutubeId(lesson.youtubeId);
-            const badges = Array.isArray(lesson.badges) ? lesson.badges : [];
-            const anchors = Array.isArray(lesson.anchors)
-              ? lesson.anchors.filter(a => a && a.prompt && a.prompt.trim())
-              : [];
-            const positions = Array.isArray(lesson.positions) ? lesson.positions : [];
-
-            return `
-              <article class="wb-lesson-card">
-                <div class="wb-lesson-header">
-                  <div>
-                    <h2 class="wb-lesson-title">${escapeHtml(lesson.title || "Workbook Lesson")}</h2>
-                    ${lesson.subtitle ? `<div style="font-size:0.88rem;color:var(--muted);">${escapeHtml(lesson.subtitle)}</div>` : ""}
-                  </div>
-                  <div class="wb-badges">
-                    ${badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}
-                  </div>
-                </div>
-
-                ${
-                  ytId
-                    ? `<div class="wb-video-wrap">
-                        <iframe
-                          src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}"
-                          title="${escapeHtml(lesson.title || "Workbook Video")}"
-                          loading="lazy"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowfullscreen></iframe>
-                      </div>`
-                    : ""
-                }
-
-                ${
-                  anchors.length
-                    ? `<div class="wb-anchors">
-                        ${anchors
-                          .map(
-                            a => `
-                            <div class="wb-anchor-box">
-                              <div class="wb-anchor-label">${escapeHtml(a.label || "Teaching Note")}</div>
-                              <div class="wb-anchor-text">${escapeHtml(a.prompt)}</div>
-                            </div>
-                          `
-                          )
-                          .join("")}
-                      </div>`
-                    : ""
-                }
-
-                <div class="wb-positions-grid">
-                  ${positions
-                    .map(p => {
-                      const thumbUrl = resolveThumb(p.card_id);
-                      const isRev = /\(Reversed\)/i.test(p.card || "");
-                      return `
-                        <div class="wb-pos-item">
-                          ${
-                            thumbUrl
-                              ? `<div class="wb-pos-thumb ${isRev ? "is-reversed" : ""}">
-                                  <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(p.card || "Card")}" loading="lazy" />
-                                </div>`
-                              : `<div class="wb-pos-thumb" style="aspect-ratio:2/3;display:grid;place-items:center;color:var(--gold,#d6b36a);">✦</div>`
-                          }
-                          <div>
-                            <div class="wb-pos-slot">${escapeHtml(p.slot || "Position")}</div>
-                            <div class="wb-pos-card">${escapeHtml(p.card || "")}</div>
-                            <div class="wb-pos-note">${escapeHtml(p.note || "Card breakdown pending.")}</div>
-                          </div>
-                        </div>
-                      `;
-                    })
-                    .join("")}
-                </div>
-              </article>
-            `;
-          })
-          .join("");
-      }
-
-      document.getElementById("wbSearch").addEventListener("input", renderLessons);
-
-      async function init() {
-        try {
-          const res = await fetch("/api/public/workbook", { cache: "no-store" });
-          if (res.ok) {
-            const payload = await res.json();
-            lessons = Array.isArray(payload.lessons) ? payload.lessons : [];
-          }
-        } catch (err) {
-          console.warn("Could not load Workbook lessons:", err);
-        }
-        renderLessons();
-      }
-
-      init();
-    })();
-  </script>
 </body>
 </html>

@@ -1,170 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vox Lumina — Living Tarot Manuscript</title>
-  <meta name="description" content="Vox Lumina — Philosophy of interpretation, energetic practice, and living card reflections from Stardust Astrology.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
-  <style>
-    .vox-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (min-width: 900px) {
-      .vox-layout {
-        grid-template-columns: 270px 1fr;
-      }
-    }
-    .vox-toc {
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    @media (min-width: 900px) {
-      .vox-toc {
-        position: sticky;
-        top: 76px;
-      }
-    }
-    .vox-toc-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold, #d6b36a);
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-    .vox-toc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .vox-toc-link {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      text-decoration: none;
-      color: var(--text, #eef2f7);
-      font-size: 0.86rem;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-    }
-    .vox-toc-link:hover {
-      background: rgba(214, 179, 106, 0.1);
-      border-color: rgba(214, 179, 106, 0.3);
-    }
-    .vox-chapters {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .vox-chapter {
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 22px 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-      scroll-margin-top: 84px;
-    }
-    @media (min-width: 720px) {
-      .vox-chapter {
-        padding: 30px 34px;
-      }
-    }
-    .vox-chapter-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.55rem;
-      margin: 0 0 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .vox-segment {
-      margin-top: 18px;
-    }
-    .vox-segment:first-of-type {
-      margin-top: 0;
-    }
-    .vox-segment-heading {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold, #d6b36a);
-      font-weight: 600;
-      margin: 0 0 6px;
-    }
-    .vox-segment-prompt {
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--muted, #9aa4b2);
-      margin-bottom: 12px;
-    }
-    .vox-passage {
-      margin-top: 14px;
-      padding: 18px 20px;
-      border-radius: 12px;
-      border-left: 3px solid var(--gold, #d6b36a);
-      background: rgba(255, 255, 255, 0.025);
-    }
-    .vox-passage-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: #f7e6bf;
-    }
-    .vox-passage-body {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.04rem;
-      line-height: 1.78;
-      color: var(--text, #eef2f7);
-    }
-    .vox-passage-body p {
-      margin: 0 0 13px;
-    }
-    .vox-passage-body p:last-child {
-      margin-bottom: 0;
-    }
-    .vox-passage-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.8rem;
-      color: var(--muted, #9aa4b2);
-    }
-    .vox-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .vox-tag {
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(214, 179, 106, 0.28);
-      background: rgba(214, 179, 106, 0.08);
-      color: var(--gold, #d6b36a);
-      font-size: 0.74rem;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vox Lumina — Stardust Tarot</title>
+  <meta name="description" content="Vox Lumina — living manuscript on tarot, astrology, energy work, and contemplative practice from Stardust Astrology." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
         <span class="brand-text">
           <span class="brand-title">Stardust Tarot</span>
           <span class="brand-sub">Sovereign Luminary Edition</span>
@@ -173,10 +22,11 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html" aria-current="page">Books</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
         <li><a href="./library.html">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
         <li><a href="./musings.html">Musings</a></li>
         <li><a href="./socials.html">Socials</a></li>
         <li><a href="./downloads.html">Downloads</a></li>
@@ -186,25 +36,19 @@
 
   <main id="main">
     <section class="page-hero">
-      <p class="kicker">Stardust Library · Book II</p>
+      <p class="kicker">Book II · Living Manuscript</p>
       <h1>Vox Lumina</h1>
-      <p class="hero-lead">Philosophy of interpretation, energetic practice, and living card reflections—expanding chapter by chapter.</p>
-      <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
-        <a class="btn btn-secondary btn-sm" href="./vbooks.html">&larr; All Books</a>
-        <a class="btn btn-secondary btn-sm" href="./musings.html">Musings</a>
-        <a class="btn btn-secondary btn-sm" href="./workbook.html">The Workbook</a>
-      </div>
+      <p class="hero-lead">An evolving manuscript on Tarot, Astrology, energy work, space-holding, and reflective practice under Stardust Astrology.</p>
     </section>
 
     <section class="container">
-      <div class="vox-layout">
-        <aside class="vox-toc" aria-label="Chapters">
-          <div class="vox-toc-title">Chapters</div>
-          <div id="voxTocList" class="vox-toc-list"></div>
-        </aside>
-
-        <section id="voxChaptersContainer" class="vox-chapters" aria-live="polite"></section>
-      </div>
+      <article class="panel" style="margin-bottom:1.25rem;">
+        <blockquote style="margin:0;font-style:italic;color:var(--muted);">“The heavens declare the glory of God; and the firmament sheweth his handywork. Day unto day uttereth speech, and night unto night sheweth knowledge.” — Psalm 19:1–2 (Authorized King James Version, Public Domain)</blockquote>
+      </article>
+      <article class="panel">
+        <h2>Voice of Light</h2>
+        <p style="color:var(--muted);">This living manuscript gathers chapters and notes on intuitive discernment, lunar and planetary cycles, and holding steady space during transitions.</p>
+      </article>
     </section>
   </main>
 
@@ -218,239 +62,5 @@
 
   <script src="./assets/js/site-config.js"></script>
   <script src="./assets/js/common.js"></script>
-  <script>
-    (function () {
-      const VOX_CHAPTERS = [
-        {
-          chapterId: "chapter-1-philosophy",
-          chapterTitle: "Chapter I: Philosophy of Interpretation",
-          segments: [
-            {
-              id: "core-beliefs",
-              label: "Core Beliefs on Tarot",
-              prompt: "Foundational philosophy: what tarot is, how a reading is approached, and the principles that guide the reader's voice."
-            },
-            {
-              id: "intuition-tradition",
-              label: "Intuition & Tradition",
-              prompt: "Balancing traditional card symbolism with direct intuitive knowing."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-2-energy-work",
-          chapterTitle: "Chapter II: Energy Work & Practice",
-          segments: [
-            {
-              id: "preparing-space",
-              label: "Preparing the Space & Self",
-              prompt: "Grounding, clearing energy, centering, and attuning to the deck before opening a session."
-            },
-            {
-              id: "ethics-boundaries",
-              label: "Ethics, Boundaries & Flow",
-              prompt: "Energetic boundaries, intention-setting, and closing a reading cleanly."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-3-major-arcana",
-          chapterTitle: "Chapter III: The Major Arcana",
-          segments: [
-            {
-              id: "understanding-major",
-              label: "Understanding the Major Arcana",
-              prompt: "Interpreting the 22 Major Arcana as spiritual milestones, energetic currents, and archetypal teachers."
-            },
-            {
-              id: "major-card-notes",
-              label: "Personal Card Notes",
-              prompt: "Individual Major Arcana reflections and cards carrying special resonance."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-4-wands",
-          chapterTitle: "Chapter IV: The Suit of Wands",
-          segments: [
-            {
-              id: "interpreting-wands",
-              label: "Interpreting Wands",
-              prompt: "Reading the Fire element, inspiration, momentum, and spiritual drive across the Suit of Wands."
-            },
-            {
-              id: "wands-card-notes",
-              label: "Individual Card Reflections",
-              prompt: "Notes on specific Wands cards, court personalities, and energetic patterns."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-5-cups",
-          chapterTitle: "Chapter V: The Suit of Cups",
-          segments: [
-            {
-              id: "interpreting-cups",
-              label: "Interpreting Cups",
-              prompt: "Reading the Water element, emotional currents, empathy, and relational energy across the Suit of Cups."
-            },
-            {
-              id: "cups-card-notes",
-              label: "Individual Card Reflections",
-              prompt: "Notes on specific Cups cards, court personalities, and emotional archetypes."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-6-swords",
-          chapterTitle: "Chapter VI: The Suit of Swords",
-          segments: [
-            {
-              id: "interpreting-swords",
-              label: "Interpreting Swords",
-              prompt: "Reading the Air element, mental clarity, discernment, shadow beliefs, and truth across the Suit of Swords."
-            },
-            {
-              id: "swords-card-notes",
-              label: "Individual Card Reflections",
-              prompt: "Notes on specific Swords cards, court personalities, and breakthroughs."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-7-pentacles",
-          chapterTitle: "Chapter VII: The Suit of Pentacles",
-          segments: [
-            {
-              id: "interpreting-pentacles",
-              label: "Interpreting Pentacles",
-              prompt: "Reading the Earth element, physical grounding, abundance, patience, and manifestation across the Suit of Pentacles."
-            },
-            {
-              id: "pentacles-card-notes",
-              label: "Individual Card Reflections",
-              prompt: "Notes on specific Pentacles cards, court personalities, and grounded wisdom."
-            }
-          ]
-        },
-        {
-          chapterId: "chapter-8-spreads-and-voice",
-          chapterTitle: "Chapter VIII: Signature Spreads & Living Notes",
-          segments: [
-            {
-              id: "original-spreads",
-              label: "Original Spreads",
-              prompt: "Original spread designs—their positions, intentions, and energetic flow."
-            },
-            {
-              id: "field-notes",
-              label: "Field Notes & Evolution",
-              prompt: "Ongoing observations, reading insights, and chapters emerging in real time."
-            }
-          ]
-        }
-      ];
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatParagraphs(text) {
-        return String(text || "")
-          .split(/\n\s*\n/)
-          .map(p => p.trim())
-          .filter(Boolean)
-          .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-          .join("");
-      }
-
-      function renderBook(passages) {
-        const toc = document.getElementById("voxTocList");
-        const container = document.getElementById("voxChaptersContainer");
-
-        toc.innerHTML = VOX_CHAPTERS.map(ch => {
-          const count = passages.filter(p => p.chapterId === ch.chapterId).length;
-          const shortTitle = ch.chapterTitle.replace(/^Chapter\s+/, "");
-          return `
-            <a class="vox-toc-link" href="#${escapeHtml(ch.chapterId)}">
-              <span>${escapeHtml(shortTitle)}</span>
-              ${count ? `<span class="badge">${count}</span>` : ""}
-            </a>
-          `;
-        }).join("");
-
-        container.innerHTML = VOX_CHAPTERS.map(ch => {
-          const segmentsHtml = ch.segments
-            .map(seg => {
-              const matching = passages
-                .filter(p => p.chapterId === ch.chapterId && p.segmentId === seg.id)
-                .slice()
-                .reverse();
-
-              const passagesHtml = matching.length
-                ? matching
-                    .map(p => {
-                      const tags = Array.isArray(p.keywords) ? p.keywords : [];
-                      const dateStr = new Date(p.createdAt || p.updatedAt || Date.now()).toLocaleDateString([], {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric"
-                      });
-                      return `
-                        <div class="vox-passage">
-                          ${p.passageTitle ? `<h4 class="vox-passage-title">${escapeHtml(p.passageTitle)}</h4>` : ""}
-                          <div class="vox-passage-body">${formatParagraphs(p.body)}</div>
-                          <div class="vox-passage-meta">
-                            <div class="vox-tags">
-                              ${tags.map(t => `<span class="vox-tag">${escapeHtml(t)}</span>`).join("")}
-                            </div>
-                            <div>${escapeHtml(dateStr)}${p.inspiration ? ` • ✧ ${escapeHtml(p.inspiration)}` : ""}</div>
-                          </div>
-                        </div>
-                      `;
-                    })
-                    .join("")
-                : `<div style="font-size:0.86rem;color:var(--muted);font-style:italic;">Chapter segment open for upcoming manuscript notes.</div>`;
-
-              return `
-                <div class="vox-segment" id="${escapeHtml(ch.chapterId)}--${escapeHtml(seg.id)}">
-                  <h3 class="vox-segment-heading">${escapeHtml(seg.label)}</h3>
-                  <div class="vox-segment-prompt">${escapeHtml(seg.prompt)}</div>
-                  ${passagesHtml}
-                </div>
-              `;
-            })
-            .join("");
-
-          return `
-            <article class="vox-chapter" id="${escapeHtml(ch.chapterId)}">
-              <h2 class="vox-chapter-title">${escapeHtml(ch.chapterTitle)}</h2>
-              ${segmentsHtml}
-            </article>
-          `;
-        }).join("");
-      }
-
-      async function init() {
-        let passages = [];
-        try {
-          const res = await fetch("/api/public/vox", { cache: "no-store" });
-          if (res.ok) {
-            const payload = await res.json();
-            passages = Array.isArray(payload.passages) ? payload.passages : [];
-          }
-        } catch (err) {
-          console.warn("Could not load Vox Lumina passages:", err);
-        }
-        renderBook(passages);
-      }
-
-      init();
-    })();
-  </script>
 </body>
 </html>

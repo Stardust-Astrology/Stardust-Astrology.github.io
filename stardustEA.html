@@ -1,322 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stardust: Encyclopedia Arcana — Reference Dictionary</title>
-  <meta name="description" content="Complete card-by-card reference dictionary, astrological correspondences, and spread guides for Stardust Tarot.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
-  <style>
-    .reader-toolbar {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 720px) {
-      .reader-toolbar {
-        grid-template-columns: 1.4fr 1fr auto;
-        align-items: center;
-      }
-    }
-    .reader-stage {
-      margin-top: 16px;
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-    @media (min-width: 720px) {
-      .reader-stage {
-        padding: 32px 38px;
-      }
-    }
-    .reader-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .reader-chapter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: rgba(214, 179, 106, 0.14);
-      border: 1px solid rgba(214, 179, 106, 0.32);
-      color: var(--gold, #d6b36a);
-    }
-    .reader-page-count {
-      font-size: 0.85rem;
-      color: var(--muted, #9aa4b2);
-    }
-    .book-cover-spread {
-      max-width: 560px;
-      margin: 8px auto 16px;
-      text-align: center;
-      padding: 36px 22px 28px;
-      border: 1px solid rgba(214, 179, 106, 0.34);
-      border-radius: 14px;
-      background: radial-gradient(circle at 50% 18%, rgba(214, 179, 106, 0.14), rgba(13, 16, 23, 0.92) 72%);
-      box-shadow: inset 0 0 0 6px rgba(214, 179, 106, 0.06);
-    }
-    .book-cover-ornament {
-      font-size: 1.5rem;
-      letter-spacing: 0.35em;
-      color: var(--gold, #d6b36a);
-      margin-bottom: 16px;
-    }
-    .book-cover-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(1.85rem, 4.4vw, 2.65rem);
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      line-height: 1.2;
-      margin: 0 0 10px;
-      color: var(--text, #eef2f7);
-    }
-    .book-cover-subtitle {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 1.12rem;
-      color: var(--gold, #d6b36a);
-      margin: 0 0 24px;
-    }
-    .book-cover-rule {
-      width: 96px;
-      height: 1px;
-      margin: 0 auto 24px;
-      background: linear-gradient(90deg, transparent, rgba(214, 179, 106, 0.65), transparent);
-    }
-    .book-cover-edition {
-      display: inline-block;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted, #9aa4b2);
-      margin-bottom: 24px;
-    }
-    .book-cover-note {
-      max-width: 440px;
-      margin: 0 auto;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.95rem;
-      line-height: 1.65;
-      color: var(--muted, #9aa4b2);
-    }
-    .reader-card-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (min-width: 680px) {
-      .reader-card-layout.has-art {
-        grid-template-columns: minmax(190px, 240px) 1fr;
-      }
-    }
-    .reader-card-thumb-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    @media (min-width: 680px) {
-      .reader-card-thumb-wrap {
-        position: sticky;
-        top: 84px;
-      }
-    }
-    .reader-card-thumb-btn {
-      display: block;
-      width: 190px;
-      padding: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(214, 179, 106, 0.36);
-      background: #0d1017;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-      cursor: zoom-in;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    @media (min-width: 680px) {
-      .reader-card-thumb-btn {
-        width: 100%;
-      }
-    }
-    .reader-card-thumb-btn:hover,
-    .reader-card-thumb-btn:focus {
-      transform: translateY(-2px);
-      border-color: var(--gold, #d6b36a);
-      outline: none;
-    }
-    .reader-card-thumb-btn img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .reader-thumb-hint {
-      font-size: 0.74rem;
-      color: var(--muted, #9aa4b2);
-      text-align: center;
-    }
-    .reader-body h2 {
-      margin: 0 0 6px;
-      font-size: 1.55rem;
-    }
-    .reader-subtitle {
-      color: var(--muted, #9aa4b2);
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-    }
-    .reader-correspondences {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .reader-section {
-      margin-top: 15px;
-    }
-    .reader-section-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold, #d6b36a);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-    .reader-prose {
-      line-height: 1.68;
-      font-size: 0.99rem;
-      color: var(--text, #eef2f7);
-    }
-    .reader-prose p {
-      margin: 0 0 10px;
-    }
-    .reader-prose p:last-child {
-      margin-bottom: 0;
-    }
-    .reader-nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .reader-nav-bar .btn {
-      min-width: 112px;
-      justify-content: center;
-    }
-    .reader-search-results {
-      margin-top: 10px;
-      display: none;
-      max-height: 260px;
-      overflow-y: auto;
-      background: rgba(13, 16, 23, 0.98);
-      border: 1px solid rgba(214, 179, 106, 0.3);
-      border-radius: 12px;
-      padding: 6px;
-    }
-    .reader-search-results.open {
-      display: block;
-    }
-    .reader-search-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 0;
-      color: inherit;
-      padding: 9px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .reader-search-item:hover,
-    .reader-search-item:focus {
-      background: rgba(214, 179, 106, 0.14);
-      outline: none;
-    }
-    .reader-search-item small {
-      color: var(--muted, #9aa4b2);
-      white-space: nowrap;
-    }
-    .reader-toc-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .card-lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(7, 9, 14, 0.88);
-      backdrop-filter: blur(6px);
-    }
-    .card-lightbox.open {
-      display: flex;
-    }
-    .card-lightbox-dialog {
-      position: relative;
-      max-width: min(440px, 92vw);
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      background: #111520;
-      border: 1px solid rgba(214, 179, 106, 0.4);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .card-lightbox-dialog img {
-      display: block;
-      width: 100%;
-      max-height: 74vh;
-      object-fit: contain;
-      border-radius: 10px;
-    }
-    .card-lightbox-bar {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .card-lightbox-title {
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--gold, #d6b36a);
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardust: Encyclopedia Arcana — Stardust Tarot</title>
+  <meta name="description" content="Illustrated 78-card visual dictionary and correspondence guide for Stardust Tarot — Sovereign Luminary Edition." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
         <span class="brand-text">
           <span class="brand-title">Stardust Tarot</span>
           <span class="brand-sub">Sovereign Luminary Edition</span>
@@ -325,10 +22,11 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html" aria-current="page">Books</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
         <li><a href="./library.html">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
         <li><a href="./musings.html">Musings</a></li>
         <li><a href="./socials.html">Socials</a></li>
         <li><a href="./downloads.html">Downloads</a></li>
@@ -338,40 +36,41 @@
 
   <main id="main">
     <section class="page-hero">
-      <p class="kicker">Digital Compendium · Visual Dictionary</p>
+      <p class="kicker">78-Card Visual Dictionary</p>
       <h1>Stardust: Encyclopedia Arcana</h1>
-      <p class="hero-lead">The complete card-by-card visual dictionary, astrological correspondences, and spread guides for the Stardust Tarot deck.</p>
-      <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
-        <a class="btn btn-secondary btn-sm" href="./vbooks.html">&larr; All Books</a>
-        <a class="btn btn-secondary btn-sm" href="./companion.html">Companion</a>
-        <a class="btn btn-secondary btn-sm" href="./voxlumina.html">Vox Lumina</a>
-        <a class="btn btn-secondary btn-sm" href="./workbook.html">The Workbook</a>
-      </div>
+      <p class="hero-lead">Browse all 78 cards with artwork on the left and upright/reversed meanings, astrological correspondences, mineral notes, and guidance on the right.</p>
     </section>
 
     <section class="container">
-      <div class="panel">
-        <div class="reader-toolbar">
-          <div>
-            <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:4px;" for="bookSearch">Search encyclopedia &amp; meanings</label>
-            <input id="bookSearch" class="input" type="search" placeholder="Search card name, crystal, zodiac, or phrase..." autocomplete="off" style="width:100%;" />
-          </div>
-          <div>
-            <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:4px;" for="bookJump">Jump to section or card</label>
-            <select id="bookJump" class="select" style="width:100%;"></select>
-          </div>
-          <div style="align-self:end;">
-            <a class="btn btn-secondary btn-sm" href="./downloads.html">Download PDF / EPUB</a>
-          </div>
+      <div class="panel" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;flex:1 1 280px;">
+          <label for="ea-search" class="skip-link">Search cards</label>
+          <input id="ea-search" class="input" type="search" placeholder="Filter cards by title, suit, or correspondence..." style="min-width:220px;flex:1 1 220px;" />
+          <label for="ea-jump" class="skip-link">Jump to card</label>
+          <select id="ea-jump" class="select"></select>
         </div>
-
-        <div id="searchResults" class="reader-search-results" role="listbox" aria-label="Search results"></div>
-        <div id="chapterChips" class="reader-toc-chips" aria-label="Book sections"></div>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="ea-prev" class="btn btn-secondary btn-sm" type="button">&larr; Previous</button>
+          <button id="ea-next" class="btn btn-secondary btn-sm" type="button">Next &rarr;</button>
+        </div>
       </div>
 
-      <article id="readerStage" class="reader-stage" aria-live="polite">
-        <p style="color:var(--muted);">Loading Encyclopedia Arcana...</p>
-      </article>
+      <div id="ea-spread" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;align-items:start;">
+        <div>
+          <img id="ea-img" src="./assets/img/card-back.webp" alt="" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto;" />
+        </div>
+        <div>
+          <span id="ea-suit" class="badge">Major</span>
+          <h2 id="ea-title" style="margin:0.5rem 0 0.75rem;">Loading…</h2>
+          <p><strong>Upright:</strong> <span id="ea-upright"></span></p>
+          <p><strong>Reversed:</strong> <span id="ea-reversed"></span></p>
+          <p><strong>Astrology:</strong> <span id="ea-astro"></span></p>
+          <p><strong>Mineral:</strong> <span id="ea-mineral"></span></p>
+          <p><strong>Symbolism:</strong> <span id="ea-symbolism"></span></p>
+          <p><strong>Guidance:</strong> <span id="ea-guidance"></span></p>
+          <p><strong>Reflection:</strong> <em id="ea-reflection"></em></p>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -383,450 +82,79 @@
     </div>
   </footer>
 
-  <div id="cardLightbox" class="card-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-    <div class="card-lightbox-dialog">
-      <img id="lightboxImg" src="" alt="" />
-      <div class="card-lightbox-bar">
-        <span id="lightboxTitle" class="card-lightbox-title"></span>
-        <button type="button" class="btn btn-secondary btn-sm" id="lightboxClose">Close</button>
-      </div>
-    </div>
-  </div>
-
+  <script src="./assets/js/data-bundle.js"></script>
   <script src="./assets/js/site-config.js"></script>
   <script src="./assets/js/common.js"></script>
-  <script src="./assets/js/data-bundle.js"></script>
   <script>
-    (function () {
-      const SUIT_ORDER = [
-        { key: "Major Arcana", label: "Part I • Major Arcana" },
-        { key: "Wands", label: "Part II • Suit of Wands" },
-        { key: "Cups", label: "Part III • Suit of Cups" },
-        { key: "Swords", label: "Part IV • Suit of Swords" },
-        { key: "Pentacles", label: "Part V • Suit of Pentacles" }
-      ];
+  (function () {
+    'use strict';
+    const C = window.StardustCommon;
+    let cards = [];
+    let viewList = [];
+    let idx = 0;
 
-      let pages = [];
-      let currentIndex = 0;
+    const searchEl = document.getElementById('ea-search');
+    const jumpEl = document.getElementById('ea-jump');
+    const prevBtn = document.getElementById('ea-prev');
+    const nextBtn = document.getElementById('ea-next');
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+    function renderEntry() {
+      const c = viewList[idx];
+      if (!c) {
+        document.getElementById('ea-title').textContent = 'No matching card';
+        return;
       }
+      document.getElementById('ea-suit').className = C.suitBadgeClass(c.suit);
+      document.getElementById('ea-suit').textContent = c.suit;
+      document.getElementById('ea-title').textContent = (c.roman_numeral ? c.roman_numeral + '. ' : '') + c.title;
+      const img = document.getElementById('ea-img');
+      img.src = './' + c.full_image;
+      img.alt = c.title + ' — Stardust Tarot';
+      document.getElementById('ea-upright').textContent = c.upright_meaning;
+      document.getElementById('ea-reversed').textContent = c.reversed_meaning;
+      document.getElementById('ea-astro').textContent = `${c.astrological_correspondence} (${c.astrological_tradition})`;
+      document.getElementById('ea-mineral').textContent = c.mineral_name === 'None (composition-first)'
+        ? 'None (composition-first)'
+        : `${c.mineral_name} (${c.mineral_basis}) — ${c.mineral_symbolism}`;
+      document.getElementById('ea-symbolism').textContent = c.core_symbolism;
+      document.getElementById('ea-guidance').textContent = c.basic_guidance;
+      document.getElementById('ea-reflection').textContent = c.reflection_prompt;
+      jumpEl.value = c.card_id;
+    }
 
-      function formatParagraphs(text) {
-        const clean = String(text || "").trim();
-        if (!clean) return "";
-        return clean
-          .split(/\n{2,}|\r\n\r\n/)
-          .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-          .join("");
-      }
+    function applyFilter() {
+      const q = (searchEl.value || '').trim().toLowerCase();
+      viewList = q
+        ? cards.filter(c => [c.title, c.suit, c.astrological_correspondence, c.mineral_name, c.core_symbolism].join(' ').toLowerCase().includes(q))
+        : cards.slice();
+      idx = 0;
+      jumpEl.innerHTML = viewList.map(c => `<option value="${C.esc(c.card_id)}">${C.esc(c.title)}</option>`).join('');
+      renderEntry();
+    }
 
-      function resolveCardImages(card) {
-        const rawId = card.card_id || card.id || "";
-        const base = rawId.replace(/^tarot_/, "");
-        const thumb = card.thumb || card.image_thumb || (base ? `assets/cards/thumb/tarot_${base}_thumb.webp` : "");
-        const full = card.image || card.img || (base ? `assets/cards/full/tarot_${base}.webp` : thumb);
-        return { thumb: thumb || full, full: full || thumb };
-      }
+    searchEl.addEventListener('input', applyFilter);
+    jumpEl.addEventListener('change', () => {
+      const found = viewList.findIndex(c => c.card_id === jumpEl.value);
+      if (found >= 0) { idx = found; renderEntry(); }
+    });
+    prevBtn.addEventListener('click', () => {
+      if (!viewList.length) return;
+      idx = (idx - 1 + viewList.length) % viewList.length;
+      renderEntry();
+    });
+    nextBtn.addEventListener('click', () => {
+      if (!viewList.length) return;
+      idx = (idx + 1) % viewList.length;
+      renderEntry();
+    });
 
-      function buildBookPages(cards, spreads) {
-        const bookPages = [];
-
-        bookPages.push({
-          id: "title-page",
-          chapter: "Title Page",
-          chapterKey: "Title Page",
-          title: "Stardust: Encyclopedia Arcana",
-          isCover: true,
-          searchText: "stardust encyclopedia arcana reference dictionary cards spreads"
-        });
-
-        SUIT_ORDER.forEach(group => {
-          const matching = (cards || []).filter(c => {
-            const s = (c.suit || c.arcana || "").toLowerCase();
-            if (group.key === "Major Arcana") {
-              return s.includes("major") || (!c.suit && (c.arcana || "").toLowerCase().includes("major"));
-            }
-            return s === group.key.toLowerCase();
-          });
-
-          matching.forEach((card, idx) => {
-            const title = card.title || card.name || `Card ${idx + 1}`;
-            const numLabel = card.number !== undefined && card.number !== null && card.number !== ""
-              ? `${card.number} • `
-              : "";
-
-            const astro = card.astrological_correspondence || [card.astrology, card.zodiac, card.planet, card.element].filter(Boolean).join(" • ");
-            const badges = [];
-            if (astro) badges.push(astro);
-            if (card.mineral_basis) badges.push(`Mineral: ${card.mineral_basis}`);
-            if (card.mineral_meaning) badges.push(card.mineral_meaning);
-
-            const sections = [];
-            const fieldMap = [
-              { label: "Upright Meaning", val: card.upright_meaning || card.upright || card.meaning_upright },
-              { label: "Reversed & Shadow", val: card.reversed_meaning || card.reversed || card.meaning_reversed },
-              { label: "Core Symbolism", val: card.core_symbolism || card.symbolism },
-              { label: "Artwork Symbolism", val: card.artwork_symbolism || card.imagery },
-              { label: "Feminine Archetype", val: card.feminine_archetype },
-              { label: "Astrology & Mineral Note", val: card.astrology_mineral_note },
-              { label: "Guidance", val: card.basic_guidance || card.guidance },
-              { label: "Reflection Prompt", val: card.reflection_prompt || card.reflection },
-              { label: "Shadow Work", val: card.shadow_work }
-            ];
-
-            fieldMap.forEach(item => {
-              if (item.val && String(item.val).trim()) {
-                sections.push({ label: item.label, body: String(item.val).trim() });
-              }
-            });
-
-            if (!sections.length) {
-              Object.entries(card).forEach(([k, v]) => {
-                if (["card_id", "id", "title", "name", "suit", "arcana", "number", "image", "img", "thumb"].includes(k)) return;
-                if (v && typeof v === "string" && v.trim()) {
-                  const prettyLabel = k.replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
-                  sections.push({ label: prettyLabel, body: v.trim() });
-                }
-              });
-            }
-
-            const imgs = resolveCardImages(card);
-            const searchBlob = [
-              title,
-              group.key,
-              badges.join(" "),
-              sections.map(s => s.body).join(" ")
-            ].join(" ").toLowerCase();
-
-            bookPages.push({
-              id: card.card_id || card.id || `card-${bookPages.length}`,
-              chapter: group.label,
-              chapterKey: group.key,
-              title: `${numLabel}${title}`,
-              subtitle: group.key,
-              badges,
-              thumb: imgs.thumb,
-              fullImage: imgs.full,
-              sections,
-              searchText: searchBlob
-            });
-          });
-        });
-
-        (spreads || []).forEach((sp, idx) => {
-          const title = sp.name || sp.title || `Spread ${idx + 1}`;
-          const positions = Array.isArray(sp.positions)
-            ? sp.positions.map((p, i) => `${i + 1}. ${typeof p === "string" ? p : (p.name || p.label || "")}${p.meaning || p.description ? ` — ${p.meaning || p.description}` : ""}`).join("\n")
-            : "";
-          const sections = [];
-          if (sp.description || sp.overview) {
-            sections.push({ label: "Overview", body: sp.description || sp.overview });
-          }
-          if (positions) {
-            sections.push({ label: "Card Positions", body: positions });
-          }
-          bookPages.push({
-            id: sp.id || `spread-${idx}`,
-            chapter: "Part VI • Spread Guides",
-            chapterKey: "Spreads",
-            title,
-            subtitle: sp.cardCount ? `${sp.cardCount}-Card Spread` : "Tarot Spread",
-            sections,
-            searchText: `${title} spread ${sp.description || ""} ${positions}`.toLowerCase()
-          });
-        });
-
-        return bookPages;
-      }
-
-      function renderControls() {
-        const jump = document.getElementById("bookJump");
-        const chips = document.getElementById("chapterChips");
-
-        const groups = new Map();
-        pages.forEach((p, idx) => {
-          if (!groups.has(p.chapter)) groups.set(p.chapter, []);
-          groups.get(p.chapter).push({ p, idx });
-        });
-
-        jump.innerHTML = "";
-        groups.forEach((items, chapter) => {
-          const og = document.createElement("optgroup");
-          og.label = chapter;
-          items.forEach(({ p, idx }) => {
-            const opt = document.createElement("option");
-            opt.value = String(idx);
-            opt.textContent = p.title;
-            og.appendChild(opt);
-          });
-          jump.appendChild(og);
-        });
-
-        chips.innerHTML = "";
-        groups.forEach((items, chapter) => {
-          const firstIdx = items[0].idx;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip";
-          btn.dataset.chapter = chapter;
-          btn.textContent = chapter.replace(/^Part [IVX]+ • /, "");
-          btn.addEventListener("click", () => goToPage(firstIdx));
-          chips.appendChild(btn);
-        });
-      }
-
-      function openLightbox(src, title) {
-        const lb = document.getElementById("cardLightbox");
-        const img = document.getElementById("lightboxImg");
-        const lbl = document.getElementById("lightboxTitle");
-        if (!lb || !img) return;
-        img.src = src;
-        img.alt = title || "Card artwork";
-        if (lbl) lbl.textContent = title || "";
-        lb.classList.add("open");
-      }
-
-      function closeLightbox() {
-        const lb = document.getElementById("cardLightbox");
-        if (lb) lb.classList.remove("open");
-      }
-
-      function renderPage(idx) {
-        if (!pages.length) return;
-        currentIndex = Math.max(0, Math.min(pages.length - 1, idx));
-        const page = pages[currentIndex];
-        const stage = document.getElementById("readerStage");
-
-        const jump = document.getElementById("bookJump");
-        if (jump) jump.value = String(currentIndex);
-
-        document.querySelectorAll("#chapterChips .chip").forEach(ch => {
-          ch.classList.toggle("active", ch.dataset.chapter === page.chapter);
-        });
-
-        let bodyHtml = "";
-        if (page.isCover) {
-          bodyHtml = `
-            <div class="book-cover-spread">
-              <div class="book-cover-ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
-              <h2 class="book-cover-title">Stardust:<br>Encyclopedia Arcana</h2>
-              <div class="book-cover-subtitle">Complete Visual Dictionary of the Seventy-Eight Cards &amp; Spreads</div>
-              <div class="book-cover-rule"></div>
-              <div class="book-cover-edition">Digital Reference Dictionary</div>
-              <p class="book-cover-note">
-                Use the section chips above to explore the Major Arcana, Minor Arcana suits, and Spread Guides, or search any card name, crystal, or astrological correspondence.
-              </p>
-            </div>
-          `;
-        } else {
-          const hasArt = Boolean(page.fullImage || page.thumb);
-          const artHtml = hasArt
-            ? `
-              <div class="reader-card-thumb-wrap">
-                <button type="button" class="reader-card-thumb-btn" id="cardThumbBtn" aria-label="Expand ${escapeHtml(page.title)} artwork">
-                  <img src="${escapeHtml(page.fullImage || page.thumb)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.closest('.reader-card-thumb-wrap').style.display='none'" />
-                </button>
-                <span class="reader-thumb-hint">Tap plate for full-screen view</span>
-              </div>
-            `
-            : "";
-
-          const badgesHtml = page.badges && page.badges.length
-            ? `<div class="reader-correspondences">${page.badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}</div>`
-            : "";
-
-          const sectionsHtml = (page.sections || [])
-            .map(sec => `
-              <div class="reader-section">
-                <div class="reader-section-label">${escapeHtml(sec.label)}</div>
-                <div class="reader-prose">${formatParagraphs(sec.body)}</div>
-              </div>
-            `)
-            .join("");
-
-          bodyHtml = `
-            <div class="reader-card-layout ${hasArt ? "has-art" : ""}">
-              ${artHtml}
-              <div class="reader-body">
-                <h2>${escapeHtml(page.title)}</h2>
-                ${page.subtitle ? `<div class="reader-subtitle">${escapeHtml(page.subtitle)}</div>` : ""}
-                ${badgesHtml}
-                ${sectionsHtml}
-              </div>
-            </div>
-          `;
-        }
-
-        stage.innerHTML = `
-          <div class="reader-meta">
-            <span class="reader-chapter-pill">${escapeHtml(page.chapter)}</span>
-            <span class="reader-page-count">Page ${currentIndex + 1} of ${pages.length}</span>
-          </div>
-          ${bodyHtml}
-          <div class="reader-nav-bar">
-            <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
-            <span style="font-size:0.85rem;color:var(--muted);">${currentIndex + 1} / ${pages.length}</span>
-            <button type="button" class="btn btn-primary btn-sm" id="nextPageBtn" ${currentIndex === pages.length - 1 ? "disabled" : ""}>Next →</button>
-          </div>
-        `;
-
-        document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(currentIndex - 1));
-        document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(currentIndex + 1));
-        document.getElementById("cardThumbBtn")?.addEventListener("click", () => {
-          openLightbox(page.fullImage || page.thumb, page.title);
-        });
-
-        if (history.replaceState) {
-          history.replaceState(null, "", `#${encodeURIComponent(page.id)}`);
-        }
-      }
-
-      function goToPage(idx, scrollTop = true) {
-        renderPage(idx);
-        if (scrollTop) {
-          document.getElementById("readerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-
-      function setupSearch() {
-        const input = document.getElementById("bookSearch");
-        const box = document.getElementById("searchResults");
-
-        input.addEventListener("input", () => {
-          const q = input.value.trim().toLowerCase();
-          if (!q) {
-            box.classList.remove("open");
-            box.innerHTML = "";
-            return;
-          }
-
-          const matches = [];
-          for (let i = 0; i < pages.length; i++) {
-            if (pages[i].searchText.includes(q)) {
-              matches.push({ page: pages[i], idx: i });
-              if (matches.length >= 25) break;
-            }
-          }
-
-          if (!matches.length) {
-            box.innerHTML = `<div style="font-size:0.85rem;color:var(--muted);padding:10px 12px;">No matching passages found for "${escapeHtml(input.value)}".</div>`;
-            box.classList.add("open");
-            return;
-          }
-
-          box.innerHTML = matches
-            .map(({ page, idx }) => `
-              <button type="button" class="reader-search-item" data-idx="${idx}">
-                <span><strong>${escapeHtml(page.title)}</strong></span>
-                <small>${escapeHtml(page.chapter.replace(/^Part [IVX]+ • /, ""))} • p.${idx + 1}</small>
-              </button>
-            `)
-            .join("");
-
-          box.querySelectorAll(".reader-search-item").forEach(btn => {
-            btn.addEventListener("click", () => {
-              const target = Number(btn.dataset.idx);
-              box.classList.remove("open");
-              goToPage(target);
-            });
-          });
-
-          box.classList.add("open");
-        });
-      }
-
-      function setupGesturesAndKeys() {
-        const lb = document.getElementById("cardLightbox");
-        document.getElementById("lightboxClose")?.addEventListener("click", closeLightbox);
-        lb?.addEventListener("click", e => {
-          if (e.target === lb) closeLightbox();
-        });
-
-        document.addEventListener("keydown", e => {
-          if (e.key === "Escape") {
-            closeLightbox();
-            return;
-          }
-          if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-          if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
-          if (e.key === "ArrowRight") goToPage(currentIndex + 1);
-        });
-
-        let touchStartX = 0;
-        let touchStartY = 0;
-        const stage = document.getElementById("readerStage");
-        stage.addEventListener("touchstart", e => {
-          if (e.changedTouches.length === 1) {
-            touchStartX = e.changedTouches[0].clientX;
-            touchStartY = e.changedTouches[0].clientY;
-          }
-        }, { passive: true });
-
-        stage.addEventListener("touchend", e => {
-          if (e.changedTouches.length !== 1) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) goToPage(currentIndex + 1);
-            else goToPage(currentIndex - 1);
-          }
-        }, { passive: true });
-      }
-
-      async function init() {
-        let cards = [];
-        let spreads = [];
-
-        try {
-          if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.cards)) {
-            cards = window.STARDUST_DATA.cards;
-          } else {
-            const res = await fetch("./assets/data/cards.json");
-            if (res.ok) {
-              const json = await res.json();
-              cards = Array.isArray(json) ? json : (json.cards || []);
-            }
-          }
-        } catch (err) {
-          console.warn("Could not load cards data:", err);
-        }
-
-        try {
-          if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.spreads)) {
-            spreads = window.STARDUST_DATA.spreads;
-          } else {
-            const res = await fetch("./assets/data/spreads.json");
-            if (res.ok) {
-              const json = await res.json();
-              spreads = Array.isArray(json) ? json : (json.spreads || []);
-            }
-          }
-        } catch (err) {
-          console.warn("Could not load spreads data:", err);
-        }
-
-        pages = buildBookPages(cards, spreads);
-        renderControls();
-        setupSearch();
-        setupGesturesAndKeys();
-
-        document.getElementById("bookJump").addEventListener("change", e => {
-          goToPage(Number(e.target.value));
-        });
-
-        const hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
-        const startIdx = hash ? pages.findIndex(p => p.id === hash) : 0;
-        renderPage(startIdx >= 0 ? startIdx : 0);
-      }
-
-      init();
-    })();
+    if (C && typeof C.loadStardustData === 'function') {
+      C.loadStardustData().then(data => {
+        cards = data.cards || [];
+        applyFilter();
+      });
+    }
+  })();
   </script>
 </body>
 </html>

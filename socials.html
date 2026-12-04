@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stardust's Socials — Stardust Astrology</title>
-  <meta name="description" content="Official social channels for Stardust Astrology and Stardust Tarot.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardust's Socials — Stardust Tarot</title>
+  <meta name="description" content="Official channels and community links for Stardust Astrology and Stardust Tarot — Sovereign Luminary Edition." />
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
         <span class="brand-text">
           <span class="brand-title">Stardust Tarot</span>
           <span class="brand-sub">Sovereign Luminary Edition</span>
@@ -22,10 +22,11 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./book.html">Books</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
         <li><a href="./library.html">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
         <li><a href="./musings.html">Musings</a></li>
         <li><a href="./socials.html" aria-current="page">Socials</a></li>
         <li><a href="./downloads.html">Downloads</a></li>
@@ -35,22 +36,24 @@
 
   <main id="main">
     <section class="page-hero">
-      <p class="kicker">Stardust Astrology · Official Channels</p>
+      <p class="kicker">Stardust Astrology Ecosystem</p>
       <h1>Stardust's Socials</h1>
-      <p class="hero-lead">Official social channels for Stardust Astrology will be linked here as they launch. No third-party tracking or external embeds are loaded on this page.</p>
+      <p class="hero-lead">Official dispatches, readings, and community spaces for Stardust Tarot — Sovereign Luminary Edition.</p>
     </section>
 
     <section class="container">
-      <div id="socials-grid" class="grid-2">
-        <article class="social-card">
-          <span class="badge">Social Channel</span>
-          <h2 style="font-size:1.3rem;margin:0;">Instagram</h2>
-          <p class="social-status-plain">Instagram — coming soon</p>
+      <div class="grid-2">
+        <article class="panel">
+          <span class="badge">Editorial &amp; Reflections</span>
+          <h2 style="margin-top:0.65rem;font-size:1.25rem;">Musings &amp; Public Journal</h2>
+          <p style="color:var(--muted);">Read seasonal reflections, affirmations, and public notes directly on the site.</p>
+          <a class="btn btn-primary btn-sm" href="./musings.html">Visit Musings</a>
         </article>
-        <article class="social-card">
-          <span class="badge">Social Channel</span>
-          <h2 style="font-size:1.3rem;margin:0;">TikTok</h2>
-          <p class="social-status-plain">TikTok — coming soon</p>
+        <article class="panel">
+          <span class="badge">Sky &amp; Transits</span>
+          <h2 style="margin-top:0.65rem;font-size:1.25rem;">Space Weather</h2>
+          <p style="color:var(--muted);">Check live client-side sky transits, published reports, and the transit archive.</p>
+          <a class="btn btn-secondary btn-sm" href="./stellarcartography.html">Open Space Weather</a>
         </article>
       </div>
     </section>
@@ -66,29 +69,5 @@
 
   <script src="./assets/js/site-config.js"></script>
   <script src="./assets/js/common.js"></script>
-  <script>
-  (function () {
-    'use strict';
-    const C = window.StardustCommon;
-    const gridEl = document.getElementById('socials-grid');
-    const cfg = C.getConfig();
-    const socials = Array.isArray(cfg.socials) ? cfg.socials : [];
-    if (!socials.length || !gridEl) return;
-    gridEl.innerHTML = socials.map(item => {
-      const hasUrl = typeof item.url === 'string' && /^https:\/\//.test(item.url);
-      return `
-        <article class="social-card">
-          <span class="badge">${hasUrl ? 'Active Channel' : 'Upcoming Channel'}</span>
-          <h2 style="font-size:1.3rem;margin:0;">${C.esc(item.name)}</h2>
-          <p style="margin:0;color:var(--muted);font-size:0.93rem;">${C.esc(item.description || '')}</p>
-          ${hasUrl
-            ? `<a class="btn btn-primary btn-sm" style="align-self:flex-start;" href="${C.esc(item.url)}" rel="noopener noreferrer" target="_blank">Visit ${C.esc(item.name)}</a>`
-            : `<p class="social-status-plain" aria-label="${C.esc(item.statusText)}">${C.esc(item.statusText)}</p>`
-          }
-        </article>
-      `;
-    }).join('');
-  })();
-  </script>
 </body>
 </html>
