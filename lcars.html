@@ -153,6 +153,7 @@
 
     .rail-btn:hover { filter: brightness(1.12); }
     .rail-btn.secondary { background: var(--violet); }
+    .rail-btn.active-live { background: var(--emerald); }
 
     .rail-meta {
       margin-top: auto;
@@ -318,7 +319,7 @@
         </div>
         <div class="lcars-badges">
           <span class="badge badge-access">ACCESS: CREATORS ONLY • CF-ACCESS PROTECTED</span>
-          <span class="badge badge-status" id="systemStatus">INITIALIZING TELEMETRY...</span>
+          <span class="badge badge-status" id="systemStatus">AUTO-POLLING ACTIVE • 5S</span>
         </div>
       </div>
     </header>
@@ -327,11 +328,12 @@
       <div class="rail-block amber">STARDUST OPS</div>
       <div class="rail-block peach">QUEUE: T-01 → T-07</div>
       <div class="rail-block sky">VAULT: AES-GCM</div>
-      <button type="button" class="rail-btn" id="syncRepoBtn">SYNC REPO JSON</button>
+      <button type="button" class="rail-btn active-live" id="autoPollBtn">AUTO-POLL: ON (5S)</button>
+      <button type="button" class="rail-btn" id="syncRepoBtn">SYNC NOW</button>
       <button type="button" class="rail-btn secondary" id="exportLedgerBtn">EXPORT LEDGER JSON</button>
       <div class="rail-meta" id="syncFeedback">
         Source: <code>data/lcars-mission.json</code><br />
-        Untethered internal ops view.
+        Auto-polling every 5s + on focus/visibility.
       </div>
     </aside>
 
@@ -376,6 +378,7 @@
   </div>
 
   <script>
+    const POLL_INTERVAL_MS = 5000;
     const FALLBACK_LEDGER = {
       missionId: "STARDUST-ASTRO-EXPANSION-001",
       stardate: "2026.338",
@@ -386,10 +389,10 @@
         enabled: false,
         note: "Subspace telemetry & live site metrics panels staged for post-build activation",
         panels: [
-          { id: "stellarcartography-hits", label: "STELLAR CARTOGRAPHY VIEWS", value: "STAGED", status: "STANDBY" },
-          { id: "vault-audit-events", label: "VAULT ACCESS LOGS", value: "ACTIVE", status: "NOMINAL" },
-          { id: "published-reports", label: "SPACE WEATHER REPORTS", value: "0", status: "READY" },
-          { id: "worker-health", label: "EDGE WORKER / KV", value: "ONLINE", status: "NOMINAL" }
+          { id: "stellarcartography-hits", label: "STELLAR CARTOGRAPHY VIEWS", "value": "STAGED", "status": "STANDBY" },
+          { id: "vault-audit-events", label: "VAULT ACCESS LOGS", "value": "ACTIVE", "status": "NOMINAL" },
+          { id: "published-reports", label: "SPACE WEATHER REPORTS", "value": "0", "status": "READY" },
+          { id: "worker-health", "label": "EDGE WORKER / KV", "value": "ONLINE", "status": "NOMINAL" }
         ]
       },
       invariants: [
@@ -403,6 +406,9 @@
     };
 
     let currentLedger = FALLBACK_LEDGER;
+    let lastSerializedSnapshot = "";
+    let autoPollEnabled = true;
+    let pollTimerId = null;
 
     function renderLedger(data) {
       currentLedger = data;
@@ -469,15 +475,55 @@
 
     async function loadRepoJson() {
       const fb = document.getElementById("syncFeedback");
+      const nowTime = new Date().toLocaleTimeString();
       try {
-        const res = await fetch("./data/lcars-mission.json", { cache: "no-store" });
+        const bustUrl = `./data/lcars-mission.json?_t=${Date.now()}`;
+        const res = await fetch(bustUrl, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        renderLedger(json);
-        fb.innerHTML = `Synced <code>data/lcars-mission.json</code><br />Last sync: ${new Date().toISOString()}`;
+        const serialized = JSON.stringify(json);
+        const changed = serialized !== lastSerializedSnapshot;
+        if (changed || !lastSerializedSnapshot) {
+          lastSerializedSnapshot = serialized;
+          renderLedger(json);
+        }
+        fb.innerHTML = `Auto-sync ${autoPollEnabled ? "ON (5s)" : "PAUSED"} • ${escapeHtml(nowTime)}<br />${changed ? "Ledger updated" : "In sync"} • <code>data/lcars-mission.json</code>`;
       } catch (err) {
-        renderLedger(FALLBACK_LEDGER);
-        fb.innerHTML = `Fallback ledger active (${escapeHtml(err.message)})`;
+        if (!lastSerializedSnapshot) {
+          renderLedger(FALLBACK_LEDGER);
+        }
+        fb.innerHTML = `Sync retry (${escapeHtml(err.message)}) • ${escapeHtml(nowTime)}`;
+      }
+    }
+
+    function startAutoPoll() {
+      stopAutoPoll();
+      if (!autoPollEnabled) return;
+      pollTimerId = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          loadRepoJson();
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopAutoPoll() {
+      if (pollTimerId !== null) {
+        window.clearInterval(pollTimerId);
+        pollTimerId = null;
+      }
+    }
+
+    function toggleAutoPoll() {
+      autoPollEnabled = !autoPollEnabled;
+      const btn = document.getElementById("autoPollBtn");
+      btn.textContent = autoPollEnabled ? "AUTO-POLL: ON (5S)" : "AUTO-POLL: PAUSED";
+      btn.classList.toggle("active-live", autoPollEnabled);
+      if (autoPollEnabled) {
+        startAutoPoll();
+        loadRepoJson();
+      } else {
+        stopAutoPoll();
+        document.getElementById("syncFeedback").innerHTML = `Auto-sync PAUSED • Tap <strong>SYNC NOW</strong> or re-enable.`;
       }
     }
 
@@ -491,10 +537,24 @@
       URL.revokeObjectURL(url);
     }
 
+    document.getElementById("autoPollBtn").addEventListener("click", toggleAutoPoll);
     document.getElementById("syncRepoBtn").addEventListener("click", loadRepoJson);
     document.getElementById("exportLedgerBtn").addEventListener("click", exportLedgerJson);
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && autoPollEnabled) {
+        loadRepoJson();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (autoPollEnabled) {
+        loadRepoJson();
+      }
+    });
+
     loadRepoJson();
+    startAutoPoll();
   </script>
 </body>
 </html>
