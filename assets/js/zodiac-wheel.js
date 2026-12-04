@@ -83,6 +83,31 @@
     };
   }
 
+  function polarPoint(radius, svgAngleDeg) {
+    const rad = (svgAngleDeg * Math.PI) / 180;
+    return {
+      x: Number((CX + radius * Math.cos(rad)).toFixed(2)),
+      y: Number((CY - radius * Math.sin(rad)).toFixed(2))
+    };
+  }
+
+  function buildAnnularSectorPath(rOuter, rInner, startLon, endLon) {
+    const a1 = 180 - normalizeDeg(startLon);
+    const a2 = 180 - normalizeDeg(endLon);
+    const p1 = polarPoint(rOuter, a1);
+    const p2 = polarPoint(rOuter, a2);
+    const p3 = polarPoint(rInner, a2);
+    const p4 = polarPoint(rInner, a1);
+    // Counter-clockwise sweep in standard math angles corresponds to clockwise in SVG screen Y-down
+    return [
+      `M ${p1.x} ${p1.y}`,
+      `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
+      `L ${p3.x} ${p3.y}`,
+      `A ${rInner} ${rInner} 0 0 0 ${p4.x} ${p4.y}`,
+      "Z"
+    ].join(" ");
+  }
+
   function spreadClusters(bodies, minSepDeg = 4.0) {
     if (!Array.isArray(bodies) || bodies.length === 0) return [];
     const items = bodies.map((b, idx) => ({
@@ -120,6 +145,8 @@
     if (!container) {
       throw new Error("createZodiacWheel requires a DOM container element");
     }
+
+    const uid = `wheel_${Math.random().toString(36).slice(2, 8)}`;
 
     const state = {
       mode: initialOptions.mode || "space_weather",
@@ -202,13 +229,26 @@
     });
 
     const defs = svgEl("defs");
-    const glowFilter = svgEl("filter", { id: "stardustGoldGlow", x: "-20%", y: "-20%", width: "140%", height: "140%" });
-    glowFilter.appendChild(svgEl("feGaussianBlur", { stdDeviation: "2.5", result: "blur" }));
+
+    const nebulaGrad = svgEl("radialGradient", { id: `${uid}_nebula`, cx: "50%", cy: "50%", r: "52%" });
+    nebulaGrad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#1f1242", "stop-opacity": "0.95" }));
+    nebulaGrad.appendChild(svgEl("stop", { offset: "62%", "stop-color": "#0d081f", "stop-opacity": "0.98" }));
+    nebulaGrad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#06040e", "stop-opacity": "1" }));
+    defs.appendChild(nebulaGrad);
+
+    const coreGrad = svgEl("radialGradient", { id: `${uid}_core`, cx: "50%", cy: "50%", r: "50%" });
+    coreGrad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#2a185c", "stop-opacity": "0.7" }));
+    coreGrad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#080514", "stop-opacity": "0.92" }));
+    defs.appendChild(coreGrad);
+
+    const glowFilter = svgEl("filter", { id: `${uid}_glow`, x: "-25%", y: "-25%", width: "150%", height: "150%" });
+    glowFilter.appendChild(svgEl("feGaussianBlur", { stdDeviation: "2.6", result: "blur" }));
     const merge = svgEl("feMerge");
     merge.appendChild(svgEl("feMergeNode", { in: "blur" }));
     merge.appendChild(svgEl("feMergeNode", { in: "SourceGraphic" }));
     glowFilter.appendChild(merge);
     defs.appendChild(glowFilter);
+
     svg.appendChild(defs);
 
     const viewportGroup = svgEl("g", { class: "wheel-viewport-group" });
@@ -239,7 +279,6 @@
       const z = state.viewport.zoom;
       const px = state.viewport.panX;
       const py = state.viewport.panY;
-      // Scale around wheel center (CX, CY) plus pan translation
       const tx = CX * (1 - z) + px;
       const ty = CY * (1 - z) + py;
       viewportGroup.setAttribute("transform", `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${z.toFixed(3)})`);
@@ -273,14 +312,12 @@
     zoomResetBtn.addEventListener("click", resetViewport);
     fitBtn.addEventListener("click", resetViewport);
 
-    // Wheel zoom
     canvasWrap.addEventListener("wheel", (e) => {
       e.preventDefault();
       const delta = e.deltaY < 0 ? 0.15 : -0.15;
       setZoom(state.viewport.zoom + delta);
     }, { passive: false });
 
-    // Pointer drag pan & pinch zoom
     const activePointers = new Map();
     let dragStart = null;
     let pinchStartDist = null;
@@ -341,36 +378,32 @@
 
     function renderBaseRings() {
       baseRingGroup.innerHTML = "";
-      const rOuter = 368;
-      const rZodiacInner = 314;
-      const rTransitOuter = 308;
+      const rOuter = 372;
+      const rZodiacInner = 316;
+      const rTransitOuter = 310;
       const rNatalOuter = 236;
-      const rAspectInner = 186;
+      const rAspectInner = 184;
 
+      // Deep nebula disc + core chamber
       baseRingGroup.appendChild(svgEl("circle", {
-        cx: CX, cy: CY, r: rOuter,
-        class: "zodiac-ring-outer"
-      }));
-      baseRingGroup.appendChild(svgEl("circle", {
-        cx: CX, cy: CY, r: rZodiacInner,
-        class: "zodiac-ring-zodiac-inner"
-      }));
-      baseRingGroup.appendChild(svgEl("circle", {
-        cx: CX, cy: CY, r: rTransitOuter,
-        class: "zodiac-ring-transit"
-      }));
-      baseRingGroup.appendChild(svgEl("circle", {
-        cx: CX, cy: CY, r: rNatalOuter,
-        class: "zodiac-ring-natal"
+        cx: CX, cy: CY, r: rOuter + 6,
+        fill: `url(#${uid}_nebula)`
       }));
       baseRingGroup.appendChild(svgEl("circle", {
         cx: CX, cy: CY, r: rAspectInner,
-        class: "zodiac-ring-aspect-core"
+        fill: `url(#${uid}_core)`
       }));
 
+      // Alternating subtle elemental sector fills around zodiac band
       ZODIAC_SIGNS.forEach((sign, idx) => {
         const startLon = idx * 30;
         const midLon = startLon + 15;
+        const sectorPath = buildAnnularSectorPath(rOuter, rZodiacInner, startLon, startLon + 30);
+        baseRingGroup.appendChild(svgEl("path", {
+          d: sectorPath,
+          class: `zodiac-sector-fill element-sector-${sign.element}`
+        }));
+
         const pOuterStart = lonToPoint(startLon, rOuter);
         const pInnerStart = lonToPoint(startLon, rAspectInner);
         const pGlyph = lonToPoint(midLon, (rOuter + rZodiacInner) / 2);
@@ -391,19 +424,61 @@
         glyphEl.setAttribute("transform", `rotate(${(90 - (180 - midLon)).toFixed(1)}, ${pGlyph.x}, ${pGlyph.y})`);
         baseRingGroup.appendChild(glyphEl);
 
-        if (state.layers.degreeLabels) {
-          for (let d = 5; d < 30; d += 5) {
-            const degLon = startLon + d;
-            const tickLen = d % 15 === 0 ? 8 : 4;
-            const t1 = lonToPoint(degLon, rZodiacInner);
-            const t2 = lonToPoint(degLon, rZodiacInner - tickLen);
-            baseRingGroup.appendChild(svgEl("line", {
-              x1: t1.x, y1: t1.y, x2: t2.x, y2: t2.y,
-              class: "zodiac-degree-tick"
-            }));
-          }
+        // Degree ticks: every 1°, 5°, and 15° around the inner zodiac rim
+        for (let d = 1; d < 30; d += 1) {
+          const degLon = startLon + d;
+          const isMajor = d % 15 === 0;
+          const isFive = d % 5 === 0;
+          if (!state.layers.degreeLabels && !isFive) continue;
+          const tickLen = isMajor ? 10 : isFive ? 6 : 3;
+          const t1 = lonToPoint(degLon, rZodiacInner);
+          const t2 = lonToPoint(degLon, rZodiacInner - tickLen);
+          baseRingGroup.appendChild(svgEl("line", {
+            x1: t1.x, y1: t1.y, x2: t2.x, y2: t2.y,
+            class: isMajor ? "zodiac-degree-tick-major" : isFive ? "zodiac-degree-tick-mid" : "zodiac-degree-tick"
+          }));
         }
       });
+
+      // Decorative degree scale ring & primary celestial rings
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rOuter,
+        class: "zodiac-ring-outer"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rZodiacInner,
+        class: "zodiac-ring-zodiac-inner"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rZodiacInner - 11,
+        class: "zodiac-ring-degree-track"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rTransitOuter,
+        class: "zodiac-ring-transit"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rNatalOuter,
+        class: "zodiac-ring-natal"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: rAspectInner,
+        class: "zodiac-ring-aspect-core"
+      }));
+
+      // Center astrolabe crosshair & star emblem
+      baseRingGroup.appendChild(svgEl("line", {
+        x1: CX - 16, y1: CY, x2: CX + 16, y2: CY,
+        class: "zodiac-center-crosshair"
+      }));
+      baseRingGroup.appendChild(svgEl("line", {
+        x1: CX, y1: CY - 16, x2: CX, y2: CY + 16,
+        class: "zodiac-center-crosshair"
+      }));
+      baseRingGroup.appendChild(svgEl("circle", {
+        cx: CX, cy: CY, r: 5,
+        class: "zodiac-center-hub"
+      }));
     }
 
     function renderHouses(chartData) {
@@ -413,7 +488,7 @@
 
       cusps.forEach((c, i) => {
         const pInner = lonToPoint(c.longitude, 120);
-        const pOuter = lonToPoint(c.longitude, 308);
+        const pOuter = lonToPoint(c.longitude, 310);
         const isAngle = i === 0 || i === 3 || i === 6 || i === 9;
         houseGroup.appendChild(svgEl("line", {
           x1: pInner.x, y1: pInner.y,
@@ -438,7 +513,7 @@
           const a = byIdTransit.get(asp.sourceBodyId);
           const b = byIdTransit.get(asp.targetBodyId);
           if (a && b) {
-            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 184), p2: lonToPoint(b.longitude, 184) });
+            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 182), p2: lonToPoint(b.longitude, 182) });
           }
         }
       }
@@ -448,7 +523,7 @@
           const a = byIdNatal.get(asp.sourceBodyId);
           const b = byIdTransit.get(asp.targetBodyId);
           if (a && b) {
-            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 184), p2: lonToPoint(b.longitude, 236) });
+            allAspects.push({ ...asp, p1: lonToPoint(a.longitude, 182), p2: lonToPoint(b.longitude, 236) });
           }
         }
       }
@@ -458,14 +533,18 @@
         const isHighlighted = state.selectedBodyId &&
           (chord.sourceBodyId === state.selectedBodyId || chord.targetBodyId === state.selectedBodyId);
 
-        aspectGroup.appendChild(svgEl("line", {
+        const attrs = {
           x1: chord.p1.x, y1: chord.p1.y,
           x2: chord.p2.x, y2: chord.p2.y,
           stroke: strokeColor,
-          "stroke-width": isHighlighted ? "2.4" : "1.25",
-          "stroke-opacity": state.selectedBodyId ? (isHighlighted ? "0.95" : "0.22") : "0.62",
+          "stroke-width": isHighlighted ? "2.6" : "1.35",
+          "stroke-opacity": state.selectedBodyId ? (isHighlighted ? "0.96" : "0.18") : "0.62",
           class: `zodiac-aspect-chord aspect-${chord.aspectId}`
-        }));
+        };
+        if (isHighlighted) {
+          attrs.filter = `url(#${uid}_glow)`;
+        }
+        aspectGroup.appendChild(svgEl("line", attrs));
       }
     }
 
@@ -498,10 +577,14 @@
           class: "zodiac-body-pip"
         }));
 
-        g.appendChild(svgEl("circle", {
-          cx: dispPt.x, cy: dispPt.y, r: isSelected ? 15 : 13,
+        const badgeAttrs = {
+          cx: dispPt.x, cy: dispPt.y, r: isSelected ? 16 : 14,
           class: "zodiac-body-badge"
-        }));
+        };
+        if (isSelected) {
+          badgeAttrs.filter = `url(#${uid}_glow)`;
+        }
+        g.appendChild(svgEl("circle", badgeAttrs));
 
         g.appendChild(svgEl("text", {
           x: dispPt.x, y: dispPt.y,
@@ -511,7 +594,7 @@
         }, b.glyph || "✦"));
 
         if (state.layers.degreeLabels) {
-          const degPt = lonToPoint(b.displayLon, labelRadius + (ringName === "transit" ? 22 : -22));
+          const degPt = lonToPoint(b.displayLon, labelRadius + (ringName === "transit" ? 23 : -23));
           const shortDeg = `${b.degree}°${b.retrograde ? "R" : ""}`;
           g.appendChild(svgEl("text", {
             x: degPt.x, y: degPt.y,
@@ -561,11 +644,11 @@
 
       emptyOverlay.hidden = true;
       if (transitBodies.length > 0) {
-        renderBodyRing(transitBodies, 304, 276, "transit");
+        renderBodyRing(transitBodies, 304, 274, "transit");
       }
       if (natalBodies.length > 0) {
         const natRingR = state.mode === "bi_wheel" ? 232 : 296;
-        const natLabelR = state.mode === "bi_wheel" ? 206 : 268;
+        const natLabelR = state.mode === "bi_wheel" ? 204 : 266;
         renderBodyRing(natalBodies, natRingR, natLabelR, "natal");
       }
 
@@ -611,7 +694,7 @@
   }
 
   const ZodiacWheel = {
-    version: "1.0.0",
+    version: "1.1.0",
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,
     zodiacSigns: ZODIAC_SIGNS,
