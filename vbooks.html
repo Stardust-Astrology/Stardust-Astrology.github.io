@@ -1,104 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Books &amp; Readers — Stardust Tarot</title>
-  <meta name="description" content="Explore the Stardust Library: The Sovereign Luminary Companion, Stardust: Encyclopedia Arcana, Vox Lumina, and The Workbook.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books — Stardust Astrology</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+<body class="page-vbooks">
   <header class="site-header">
-    <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
-        <span class="brand-text">
-          <span class="brand-title">Stardust Tarot</span>
-          <span class="brand-sub">Sovereign Luminary Edition</span>
-        </span>
-      </a>
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <ul id="nav-links" class="nav-links">
-        <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html" aria-current="page">Books</a></li>
-        <li><a href="./library.html">Card Library</a></li>
-        <li><a href="./draw.html">Card Draw</a></li>
-        <li><a href="./spreads.html">Spreads</a></li>
-        <li><a href="./musings.html">Musings</a></li>
-        <li><a href="./socials.html">Socials</a></li>
-        <li><a href="./downloads.html">Downloads</a></li>
-      </ul>
-    </nav>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Stardust Astrology</a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="draw.html">Draw</a>
+        <a href="spreads.html">Spreads</a>
+        <a href="library.html">Library</a>
+        <a href="vbooks.html" aria-current="page">Books</a>
+        <a href="stellarcartography.html">Stellar Cartography</a>
+        <a href="musings.html">Musings</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="page-hero">
-      <p class="kicker">Stardust Library · Digital Editions &amp; Living Works</p>
-      <h1>Books &amp; Readers</h1>
-      <p class="hero-lead">Read the complete 244-page companion online, look up every card and correspondence in the dictionary compendium, or explore living manuscripts and illustrated spread lessons.</p>
+  <main class="container">
+    <section class="page-head">
+      <span class="eyebrow">Virtual Books &amp; Compendia</span>
+      <h1>Books</h1>
+      <p class="lead">Explore the companion guide, Encyclopedia Arcana, Vox Lumina, and spread workbooks, alongside live transits on <a href="stellarcartography.html">Space Weather</a>.</p>
     </section>
-
-    <section class="container">
-      <div class="grid-2">
-        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
-          <div>
-            <span class="badge">Book I · 244-Page Companion</span>
-            <h2 style="margin-top:0.65rem;font-size:1.35rem;">The Sovereign Luminary Companion</h2>
-            <p style="color:var(--muted);margin-bottom:0;">The full 244-page authored guidebook in searchable web format with chapter navigation, card anchors, upright and reversed meanings, Golden Dawn astrology, and mineral folklore.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
-            <a class="btn btn-primary btn-sm" href="./companion.html">Read Online</a>
-            <a class="btn btn-secondary btn-sm" href="./downloads.html">Download PDF / EPUB</a>
-          </div>
-        </article>
-
-        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
-          <div>
-            <span class="badge">Reference Dictionary</span>
-            <h2 style="margin-top:0.65rem;font-size:1.35rem;">Stardust: Encyclopedia Arcana</h2>
-            <p style="color:var(--muted);margin-bottom:0;">A page-turnable, searchable visual dictionary of the full 78-card deck—card plate on the left, complete meanings, correspondences, and spread guides on the right.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
-            <a class="btn btn-primary btn-sm" href="./stardustEA.html">Open Encyclopedia</a>
-          </div>
-        </article>
-
-        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
-          <div>
-            <span class="badge">Book II · Living Manuscript</span>
-            <h2 style="margin-top:0.65rem;font-size:1.35rem;">Vox Lumina</h2>
-            <p style="color:var(--muted);margin-bottom:0;">An evolving self-authored manuscript on Tarot, Astrology, energy work, space-holding, and personal card reflections—updated chapter by chapter.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
-            <a class="btn btn-primary btn-sm" href="./voxlumina.html">Read Vox Lumina</a>
-          </div>
-        </article>
-
-        <article class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
-          <div>
-            <span class="badge">Book III · Visual Study &amp; Lessons</span>
-            <h2 style="margin-top:0.65rem;font-size:1.35rem;">The Workbook</h2>
-            <p style="color:var(--muted);margin-bottom:0;">Interactive spread breakdowns, guided lessons in Tarot, Astrology, and energy work, and visual walkthroughs built directly from the site draw feature.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
-            <a class="btn btn-primary btn-sm" href="./workbook.html">Open The Workbook</a>
-          </div>
-        </article>
-      </div>
-    </section>
+    <div id="vbooksApp"></div>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
-      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
-      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    <div class="container">
+      <p>Stardust Astrology • Books &amp; Study.</p>
     </div>
   </footer>
 
-  <script src="./assets/js/site-config.js"></script>
-  <script src="./assets/js/common.js"></script>
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/data-bundle.js"></script>
+  <script src="assets/js/common.js"></script>
 </body>
 </html>

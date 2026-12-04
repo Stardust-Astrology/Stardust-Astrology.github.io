@@ -1,290 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Musings — Stardust Astrology</title>
-  <meta name="description" content="Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations from Stardust Astrology.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
-  <style>
-    .musings-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .musings-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .musings-search {
-      max-width: 300px;
-      width: 100%;
-    }
-    .musings-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .musing-article {
-      background: linear-gradient(180deg, rgba(22, 26, 36, 0.96), rgba(15, 18, 26, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 22px 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-    @media (min-width: 720px) {
-      .musing-article {
-        padding: 28px 34px;
-      }
-    }
-    .musing-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .musing-section-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: rgba(214, 179, 106, 0.14);
-      border: 1px solid rgba(214, 179, 106, 0.32);
-      color: var(--gold, #d6b36a);
-      font-weight: 600;
-    }
-    .musing-date {
-      font-size: 0.84rem;
-      color: var(--muted, #9aa4b2);
-    }
-    .musing-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      line-height: 1.28;
-    }
-    .musing-body {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.05rem;
-      line-height: 1.78;
-      color: var(--text, #eef2f7);
-    }
-    .musing-body p {
-      margin: 0 0 14px;
-    }
-    .musing-body p:last-child {
-      margin-bottom: 0;
-    }
-    .musing-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 0.82rem;
-      color: var(--muted, #9aa4b2);
-    }
-    .musing-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .musing-tag {
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(214, 179, 106, 0.28);
-      background: rgba(214, 179, 106, 0.08);
-      color: var(--gold, #d6b36a);
-      font-size: 0.76rem;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+<body class="page-musings">
   <header class="site-header">
-    <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
-        <span class="brand-text">
-          <span class="brand-title">Stardust Tarot</span>
-          <span class="brand-sub">Sovereign Luminary Edition</span>
-        </span>
-      </a>
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <ul id="nav-links" class="nav-links">
-        <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html">Books</a></li>
-        <li><a href="./library.html">Card Library</a></li>
-        <li><a href="./draw.html">Card Draw</a></li>
-        <li><a href="./spreads.html">Spreads</a></li>
-        <li><a href="./musings.html" aria-current="page">Musings</a></li>
-        <li><a href="./socials.html">Socials</a></li>
-        <li><a href="./downloads.html">Downloads</a></li>
-      </ul>
-    </nav>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Stardust Astrology</a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="draw.html">Draw</a>
+        <a href="spreads.html">Spreads</a>
+        <a href="library.html">Library</a>
+        <a href="vbooks.html">Books</a>
+        <a href="stellarcartography.html">Stellar Cartography</a>
+        <a href="musings.html" aria-current="page">Musings</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="page-hero">
-      <p class="kicker">Living Field Notes &amp; Sanctuary</p>
+  <main class="container">
+    <section class="page-head">
+      <span class="eyebrow">Reflections &amp; Notes</span>
       <h1>Musings</h1>
-      <p class="hero-lead">Reflections on tarot, intuitive practice, seasonal currents, and daily affirmations from Stardust Astrology.</p>
+      <p class="lead">Essays and notes on tarot symbolism, celestial cycles, and contemplative craft, paired with live sky transits on <a href="stellarcartography.html">Space Weather</a>.</p>
     </section>
-
-    <section class="container">
-      <div class="musings-toolbar" style="margin-top:0;margin-bottom:1.25rem;">
-        <div class="musings-pills" id="musingsFilterPills" role="group" aria-label="Filter musings by section">
-          <button type="button" class="chip active" data-section="All">All Posts</button>
-          <button type="button" class="chip" data-section="Reflections">Reflections</button>
-          <button type="button" class="chip" data-section="Public Journal">Public Journal</button>
-          <button type="button" class="chip" data-section="Affirmations">Affirmations</button>
-        </div>
-        <input id="musingsSearch" class="input musings-search" type="search" placeholder="Search reflections, tags, or mood..." />
-      </div>
-
-      <section id="musingsFeed" class="musings-feed" aria-live="polite">
-        <div class="musing-article">
-          <div style="font-size:0.9rem;color:var(--muted);">Loading published Musings…</div>
-        </div>
-      </section>
-    </section>
+    <div id="musingsApp"></div>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
-      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
-      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    <div class="container">
+      <p>Stardust Astrology • Musings.</p>
     </div>
   </footer>
 
-  <script src="./assets/js/site-config.js"></script>
-  <script src="./assets/js/common.js"></script>
-  <script>
-    (function () {
-      let entries = [];
-      let activeSection = "All";
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatParagraphs(text) {
-        return String(text || "")
-          .split(/\n\s*\n/)
-          .map(p => p.trim())
-          .filter(Boolean)
-          .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-          .join("");
-      }
-
-      function renderFeed() {
-        const feed = document.getElementById("musingsFeed");
-        const query = (document.getElementById("musingsSearch").value || "").trim().toLowerCase();
-
-        const filtered = entries.filter(item => {
-          if (!item || item.section === "Private Entry" || item.visibility === "private" || item.published === false) {
-            return false;
-          }
-          if (activeSection !== "All" && item.section !== activeSection) return false;
-          if (!query) return true;
-          const hay = [
-            item.title || "",
-            item.body || "",
-            item.section || "",
-            item.inspiration || "",
-            ...(Array.isArray(item.keywords) ? item.keywords : [])
-          ]
-            .join(" ")
-            .toLowerCase();
-          return hay.includes(query);
-        });
-
-        if (!filtered.length) {
-          feed.innerHTML = `
-            <div class="musing-article">
-              <div style="font-size:0.9rem;color:var(--muted);">
-                ${entries.length ? "No posts match your current filter." : "No public Musings published yet—check back soon."}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        feed.innerHTML = filtered
-          .map(item => {
-            const dateStr = new Date(item.createdAt || item.updatedAt || Date.now()).toLocaleDateString([], {
-              month: "long",
-              day: "numeric",
-              year: "numeric"
-            });
-            const tags = Array.isArray(item.keywords) ? item.keywords : [];
-            return `
-              <article class="musing-article">
-                <div class="musing-top">
-                  <span class="musing-section-pill">${escapeHtml(item.section || "Reflections")}</span>
-                  <time class="musing-date">${escapeHtml(dateStr)}</time>
-                </div>
-                ${item.title ? `<h2 class="musing-title">${escapeHtml(item.title)}</h2>` : ""}
-                <div class="musing-body">${formatParagraphs(item.body)}</div>
-                ${
-                  tags.length || item.inspiration
-                    ? `<div class="musing-footer">
-                        <div class="musing-tags">
-                          ${tags.map(t => `<span class="musing-tag">${escapeHtml(t)}</span>`).join("")}
-                        </div>
-                        ${item.inspiration ? `<div>✧ ${escapeHtml(item.inspiration)}</div>` : ""}
-                      </div>`
-                    : ""
-                }
-              </article>
-            `;
-          })
-          .join("");
-      }
-
-      document.querySelectorAll("#musingsFilterPills .chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeSection = btn.dataset.section;
-          document.querySelectorAll("#musingsFilterPills .chip").forEach(b => b.classList.toggle("active", b === btn));
-          renderFeed();
-        });
-      });
-
-      document.getElementById("musingsSearch").addEventListener("input", renderFeed);
-
-      async function init() {
-        try {
-          const res = await fetch("/api/public/musings", { cache: "no-store" });
-          if (res.ok) {
-            const payload = await res.json();
-            entries = Array.isArray(payload.entries) ? payload.entries : [];
-          }
-        } catch (err) {
-          console.warn("Could not load Musings:", err);
-        }
-        renderFeed();
-      }
-
-      init();
-    })();
-  </script>
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/data-bundle.js"></script>
+  <script src="assets/js/common.js"></script>
 </body>
 </html>

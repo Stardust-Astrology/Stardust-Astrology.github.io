@@ -1,322 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Card Library — Stardust Tarot</title>
-  <meta name="description" content="Browse all 78 cards of Stardust Tarot — Sovereign Luminary Edition with astrology and mineral correspondence lookup.">
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
-  <link rel="stylesheet" href="./assets/css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Library — Stardust Astrology</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+<body class="page-library">
   <header class="site-header">
-    <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
-        <span class="brand-text">
-          <span class="brand-title">Stardust Tarot</span>
-          <span class="brand-sub">Sovereign Luminary Edition</span>
-        </span>
-      </a>
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <ul id="nav-links" class="nav-links">
-        <li><a href="./index.html">Home</a></li>
-        <li><a href="./book.html">Books</a></li>
-        <li><a href="./library.html" aria-current="page">Card Library</a></li>
-        <li><a href="./draw.html">Card Draw</a></li>
-        <li><a href="./spreads.html">Spreads</a></li>
-        <li><a href="./musings.html">Musings</a></li>
-        <li><a href="./socials.html">Socials</a></li>
-        <li><a href="./downloads.html">Downloads</a></li>
-      </ul>
-    </nav>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Stardust Astrology</a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="draw.html">Draw</a>
+        <a href="spreads.html">Spreads</a>
+        <a href="library.html" aria-current="page">Library</a>
+        <a href="vbooks.html">Books</a>
+        <a href="stellarcartography.html">Stellar Cartography</a>
+        <a href="musings.html">Musings</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="page-hero">
-      <p class="kicker">78-Card Archive &amp; Correspondence Lookup</p>
+  <main class="container">
+    <section class="page-head">
+      <span class="eyebrow">78-Card Compendium</span>
       <h1>Card Library</h1>
-      <p class="hero-lead">Explore all 22 Major Arcana and 56 Minor Arcana plates. Search by card, keyword, symbolism, Golden Dawn astrology, or mineral folklore.</p>
+      <p class="lead">Search and filter Major Arcana and suit cards by keyword or suit, or view current planetary transits in <a href="stellarcartography.html">Space Weather</a>.</p>
     </section>
-
-    <section class="container">
-      <div class="filter-bar" role="search" aria-label="Filter tarot cards">
-        <div class="filter-row">
-          <div class="chip-group" id="suit-filters" role="group" aria-label="Filter by Arcana or Suit">
-            <button class="chip active" type="button" data-suit="All" aria-pressed="true">All (78)</button>
-            <button class="chip" type="button" data-suit="Major" aria-pressed="false">Major Arcana (22)</button>
-            <button class="chip" type="button" data-suit="Wands" aria-pressed="false">Wands (14)</button>
-            <button class="chip" type="button" data-suit="Cups" aria-pressed="false">Cups (14)</button>
-            <button class="chip" type="button" data-suit="Swords" aria-pressed="false">Swords (14)</button>
-            <button class="chip" type="button" data-suit="Pentacles" aria-pressed="false">Pentacles (14)</button>
-          </div>
-          <button id="orient-toggle" class="btn btn-secondary btn-sm" type="button" aria-pressed="false">Orientation: Upright</button>
-        </div>
-        <div class="filter-row">
-          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;flex:1 1 auto;">
-            <label for="lib-search" class="skip-link">Search cards</label>
-            <input id="lib-search" class="input" type="search" placeholder="Search title, meaning, symbolism, astrology, or stone..." style="min-width:240px;flex:1 1 240px;">
-            <label for="astro-filter" class="skip-link">Filter by astrological correspondence</label>
-            <select id="astro-filter" class="select">
-              <option value="All">All Astrology</option>
-            </select>
-            <label for="mineral-filter" class="skip-link">Filter by mineral basis</label>
-            <select id="mineral-filter" class="select">
-              <option value="All">All Mineral Categories</option>
-              <option value="Traditional Folklore">Traditional Folklore (13)</option>
-              <option value="Creative Choice">Creative Choice (58)</option>
-              <option value="None">Composition-First N/A (7)</option>
-            </select>
-          </div>
-          <button id="reset-filters" class="btn btn-secondary btn-sm" type="button">Reset</button>
-        </div>
-      </div>
-
-      <div id="lib-status" aria-live="polite" style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Showing 78 of 78 cards</div>
-      <div id="gallery-grid" class="library-suit-sections"></div>
-    </section>
-
-    <div id="card-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-dialog">
-        <button id="modal-close" class="modal-close" type="button" aria-label="Close card details">&times;</button>
-        <div class="modal-grid">
-          <div>
-            <div class="modal-art">
-              <img id="modal-img" src="./assets/img/card-back.webp" alt="">
-            </div>
-            <div style="display:flex;gap:0.5rem;justify-content:space-between;margin-top:0.75rem;">
-              <button id="modal-prev" class="btn btn-secondary btn-sm" type="button">&larr; Prev</button>
-              <button id="modal-flip" class="btn btn-secondary btn-sm" type="button">Toggle Reversed</button>
-              <button id="modal-next" class="btn btn-secondary btn-sm" type="button">Next &rarr;</button>
-            </div>
-          </div>
-          <div>
-            <span id="modal-badge" class="badge">Major</span>
-            <h2 id="modal-title" style="margin:0.4rem 0 0.75rem;font-size:1.65rem;"></h2>
-            <p><strong>Upright:</strong> <span id="modal-upright"></span></p>
-            <p><strong>Reversed:</strong> <span id="modal-reversed"></span></p>
-            <p><strong>Astrological Correspondence:</strong> <span id="modal-astro"></span></p>
-            <p><strong>Mineral Symbolism:</strong> <span id="modal-mineral"></span></p>
-            <p><strong>Core Symbolism:</strong> <span id="modal-symbolism"></span></p>
-            <p><strong>Guidance:</strong> <span id="modal-guidance"></span></p>
-            <p><strong>Reflection Prompt:</strong> <em id="modal-reflection"></em></p>
-            <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem;">
-              <a id="modal-companion-link" class="btn btn-primary btn-sm" href="./companion.html">Read Full Chapter Entry</a>
-              <button id="modal-copy-link" class="btn btn-secondary btn-sm" type="button">Copy Deep Link</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div id="libraryApp"></div>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
-      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
-      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    <div class="container">
+      <p>Stardust Astrology • 78-Card Library.</p>
     </div>
   </footer>
 
-  <script src="./assets/js/data-bundle.js"></script>
-  <script src="./assets/js/site-config.js"></script>
-  <script src="./assets/js/common.js"></script>
-  <script>
-  (function () {
-    'use strict';
-    const C = window.StardustCommon;
-    let allCards = [];
-    let filtered = [];
-    let activeSuit = 'All';
-    let isReversed = false;
-    let modalIndex = -1;
-    let modalReversed = false;
-
-    const SUIT_SECTIONS = [
-      { key: 'Major', title: 'Major Arcana', subtitle: '22 · Archetypal Thresholds', symbol: '✦' },
-      { key: 'Wands', title: 'Wands', subtitle: 'Fire · Will & Creative Action', symbol: '🜂' },
-      { key: 'Cups', title: 'Cups', subtitle: 'Water · Heart & Intuition', symbol: '🜄' },
-      { key: 'Swords', title: 'Swords', subtitle: 'Air · Mind & Discernment', symbol: '🜁' },
-      { key: 'Pentacles', title: 'Pentacles', subtitle: 'Earth · Craft & Livelihood', symbol: '🜃' }
-    ];
-
-    const grid = document.getElementById('gallery-grid');
-    const status = document.getElementById('lib-status');
-    const searchEl = document.getElementById('lib-search');
-    const astroEl = document.getElementById('astro-filter');
-    const mineralEl = document.getElementById('mineral-filter');
-    const orientBtn = document.getElementById('orient-toggle');
-    const modal = document.getElementById('card-modal');
-
-    function populateAstroOptions() {
-      const set = new Set();
-      allCards.forEach(c => { if (c.astrological_correspondence) set.add(c.astrological_correspondence); });
-      Array.from(set).sort().forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val; opt.textContent = val;
-        astroEl.appendChild(opt);
-      });
-    }
-
-    function applyFilters() {
-      const q = searchEl.value.trim().toLowerCase();
-      const astro = astroEl.value;
-      const minBasis = mineralEl.value;
-      filtered = allCards.filter(c => {
-        if (activeSuit !== 'All' && c.suit !== activeSuit) return false;
-        if (astro !== 'All' && c.astrological_correspondence !== astro) return false;
-        if (minBasis !== 'All') {
-          if (minBasis === 'None' && c.mineral_name !== 'None (composition-first)') return false;
-          if (minBasis !== 'None' && c.mineral_basis !== minBasis) return false;
-        }
-        if (q) {
-          const hay = [c.title, c.suit, c.upright_meaning, c.reversed_meaning, c.astrological_correspondence, c.mineral_name, c.mineral_symbolism, c.core_symbolism, c.basic_guidance].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      renderGrid();
-    }
-
-    function renderGrid() {
-      status.textContent = `Showing ${filtered.length} of ${allCards.length} cards`;
-      const indexed = filtered.map((card, idx) => ({ card, idx }));
-      grid.innerHTML = SUIT_SECTIONS.map(sec => {
-        const items = indexed.filter(entry => entry.card.suit === sec.key);
-        if (!items.length) return '';
-        const cardsHtml = items.map(({ card: c, idx }) => `
-          <button class="card-tile" type="button" data-idx="${idx}" aria-label="Inspect ${C.esc(c.title)}">
-            <div class="card-img-wrap">
-              <img src="./${C.esc(c.thumb_image)}" alt="${C.esc(c.title)}" loading="lazy" class="${isReversed ? 'reversed' : ''}">
-            </div>
-            <div class="card-meta">
-              <div class="card-title">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</div>
-              <div class="card-sub">${C.esc(c.astrological_correspondence)}</div>
-            </div>
-          </button>
-        `).join('');
-        return `
-          <section class="library-suit-section" aria-labelledby="suit-heading-${sec.key.toLowerCase()}">
-            <header class="library-suit-header">
-              <div class="library-suit-heading-inner">
-                <span class="library-suit-symbol" aria-hidden="true">${sec.symbol}</span>
-                <h2 id="suit-heading-${sec.key.toLowerCase()}" class="library-suit-title">${C.esc(sec.title)}</h2>
-                <span class="library-suit-subtitle">${C.esc(sec.subtitle)}</span>
-                <span class="library-suit-count">${items.length}</span>
-              </div>
-            </header>
-            <div class="gallery-grid">${cardsHtml}</div>
-          </section>
-        `;
-      }).join('');
-    }
-
-    function openModal(idx) {
-      if (idx < 0 || idx >= filtered.length) return;
-      modalIndex = idx;
-      modalReversed = isReversed;
-      const c = filtered[idx];
-      document.getElementById('modal-badge').className = C.suitBadgeClass(c.suit);
-      document.getElementById('modal-badge').textContent = c.suit;
-      document.getElementById('modal-title').textContent = (c.roman_numeral ? c.roman_numeral + '. ' : '') + c.title;
-      const img = document.getElementById('modal-img');
-      img.src = './' + c.full_image;
-      img.alt = c.title + ' — Stardust Tarot';
-      img.className = modalReversed ? 'reversed' : '';
-      document.getElementById('modal-upright').textContent = c.upright_meaning;
-      document.getElementById('modal-reversed').textContent = c.reversed_meaning;
-      document.getElementById('modal-astro').textContent = `${c.astrological_correspondence} (${c.astrological_tradition})`;
-      document.getElementById('modal-mineral').textContent = c.mineral_name === 'None (composition-first)'
-        ? 'None (composition-first)'
-        : `${c.mineral_name} (${c.mineral_basis}) — ${c.mineral_symbolism}`;
-      document.getElementById('modal-symbolism').textContent = c.core_symbolism;
-      document.getElementById('modal-guidance').textContent = c.basic_guidance;
-      document.getElementById('modal-reflection').textContent = c.reflection_prompt;
-      document.getElementById('modal-companion-link').href = './companion.html#' + encodeURIComponent(c.card_id);
-      if (history.replaceState) history.replaceState(null, '', '#' + c.card_id);
-      modal.classList.add('open');
-      document.getElementById('modal-close').focus();
-    }
-
-    function closeModal() {
-      modal.classList.remove('open');
-      if (history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-
-    grid.addEventListener('click', e => {
-      const btn = e.target.closest('.card-tile');
-      if (btn) openModal(parseInt(btn.dataset.idx, 10));
-    });
-
-    document.getElementById('suit-filters').addEventListener('click', e => {
-      const btn = e.target.closest('.chip');
-      if (!btn) return;
-      activeSuit = btn.dataset.suit;
-      document.querySelectorAll('#suit-filters .chip').forEach(b => {
-        const act = b === btn;
-        b.classList.toggle('active', act);
-        b.setAttribute('aria-pressed', act ? 'true' : 'false');
-      });
-      applyFilters();
-    });
-
-    orientBtn.addEventListener('click', () => {
-      isReversed = !isReversed;
-      orientBtn.setAttribute('aria-pressed', isReversed ? 'true' : 'false');
-      orientBtn.textContent = isReversed ? 'Orientation: Reversed' : 'Orientation: Upright';
-      renderGrid();
-    });
-
-    searchEl.addEventListener('input', applyFilters);
-    astroEl.addEventListener('change', applyFilters);
-    mineralEl.addEventListener('change', applyFilters);
-    document.getElementById('reset-filters').addEventListener('click', () => {
-      activeSuit = 'All'; searchEl.value = ''; astroEl.value = 'All'; mineralEl.value = 'All';
-      isReversed = false; orientBtn.setAttribute('aria-pressed', 'false'); orientBtn.textContent = 'Orientation: Upright';
-      document.querySelectorAll('#suit-filters .chip').forEach((b, i) => {
-        b.classList.toggle('active', i === 0);
-        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      });
-      applyFilters();
-    });
-
-    document.getElementById('modal-close').addEventListener('click', closeModal);
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-    document.getElementById('modal-prev').addEventListener('click', () => openModal((modalIndex - 1 + filtered.length) % filtered.length));
-    document.getElementById('modal-next').addEventListener('click', () => openModal((modalIndex + 1) % filtered.length));
-    document.getElementById('modal-flip').addEventListener('click', () => {
-      modalReversed = !modalReversed;
-      document.getElementById('modal-img').className = modalReversed ? 'reversed' : '';
-    });
-    document.getElementById('modal-copy-link').addEventListener('click', () => {
-      const url = window.location.href;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).catch(() => {});
-      }
-      const b = document.getElementById('modal-copy-link');
-      b.textContent = 'Link Copied';
-      setTimeout(() => { b.textContent = 'Copy Deep Link'; }, 1500);
-    });
-    document.addEventListener('keydown', e => {
-      if (!modal.classList.contains('open')) return;
-      if (e.key === 'Escape') closeModal();
-      if (e.key === 'ArrowLeft') openModal((modalIndex - 1 + filtered.length) % filtered.length);
-      if (e.key === 'ArrowRight') openModal((modalIndex + 1) % filtered.length);
-    });
-
-    C.loadStardustData().then(data => {
-      allCards = data.cards;
-      filtered = allCards.slice();
-      populateAstroOptions();
-      renderGrid();
-      const hash = window.location.hash.replace(/^#/, '');
-      if (hash) {
-        const idx = filtered.findIndex(c => c.card_id === hash);
-        if (idx >= 0) openModal(idx);
-      }
-    });
-  })();
-  </script>
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/data-bundle.js"></script>
+  <script src="assets/js/common.js"></script>
 </body>
 </html>
