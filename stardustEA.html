@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stardust: Encyclopedia Arcana — Reference Compendium</title>
+  <title>Stardust: Encyclopedia Arcana — Reference Dictionary</title>
   <meta name="description" content="Complete card-by-card reference dictionary, astrological correspondences, and spread guides for Stardust Tarot.">
   <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
   <link rel="stylesheet" href="./assets/css/styles.css">
@@ -117,35 +117,41 @@
     .reader-card-layout {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 24px;
       align-items: start;
     }
-    @media (min-width: 720px) {
+    @media (min-width: 680px) {
       .reader-card-layout.has-art {
-        grid-template-columns: 148px 1fr;
+        grid-template-columns: minmax(190px, 240px) 1fr;
       }
     }
     .reader-card-thumb-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+    }
+    @media (min-width: 680px) {
+      .reader-card-thumb-wrap {
+        position: sticky;
+        top: 84px;
+      }
     }
     .reader-card-thumb-btn {
       display: block;
-      width: 120px;
+      width: 190px;
       padding: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(214, 179, 106, 0.34);
+      border: 1px solid rgba(214, 179, 106, 0.36);
       background: #0d1017;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
       cursor: zoom-in;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    @media (min-width: 720px) {
+    @media (min-width: 680px) {
       .reader-card-thumb-btn {
-        width: 148px;
+        width: 100%;
       }
     }
     .reader-card-thumb-btn:hover,
@@ -319,7 +325,7 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./book.html" aria-current="page">Books</a></li>
+        <li><a href="./vbooks.html" aria-current="page">Books</a></li>
         <li><a href="./library.html">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
@@ -332,11 +338,11 @@
 
   <main id="main">
     <section class="page-hero">
-      <p class="kicker">Digital Compendium · Reference Edition</p>
+      <p class="kicker">Digital Compendium · Visual Dictionary</p>
       <h1>Stardust: Encyclopedia Arcana</h1>
-      <p class="hero-lead">The complete card-by-card reference dictionary, astrological correspondences, and spread guides for the Stardust Tarot deck.</p>
+      <p class="hero-lead">The complete card-by-card visual dictionary, astrological correspondences, and spread guides for the Stardust Tarot deck.</p>
       <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
-        <a class="btn btn-secondary btn-sm" href="./book.html">&larr; All Books</a>
+        <a class="btn btn-secondary btn-sm" href="./vbooks.html">&larr; All Books</a>
         <a class="btn btn-secondary btn-sm" href="./companion.html">Companion</a>
         <a class="btn btn-secondary btn-sm" href="./voxlumina.html">Vox Lumina</a>
         <a class="btn btn-secondary btn-sm" href="./workbook.html">The Workbook</a>
@@ -437,7 +443,7 @@
           chapterKey: "Title Page",
           title: "Stardust: Encyclopedia Arcana",
           isCover: true,
-          searchText: "stardust encyclopedia arcana reference compendium cards spreads"
+          searchText: "stardust encyclopedia arcana reference dictionary cards spreads"
         });
 
         SUIT_ORDER.forEach(group => {
@@ -610,23 +616,23 @@
             <div class="book-cover-spread">
               <div class="book-cover-ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
               <h2 class="book-cover-title">Stardust:<br>Encyclopedia Arcana</h2>
-              <div class="book-cover-subtitle">Complete Reference Compendium of the Seventy-Eight Cards &amp; Spreads</div>
+              <div class="book-cover-subtitle">Complete Visual Dictionary of the Seventy-Eight Cards &amp; Spreads</div>
               <div class="book-cover-rule"></div>
-              <div class="book-cover-edition">Digital Reference Edition</div>
+              <div class="book-cover-edition">Digital Reference Dictionary</div>
               <p class="book-cover-note">
                 Use the section chips above to explore the Major Arcana, Minor Arcana suits, and Spread Guides, or search any card name, crystal, or astrological correspondence.
               </p>
             </div>
           `;
         } else {
-          const hasArt = Boolean(page.thumb);
+          const hasArt = Boolean(page.fullImage || page.thumb);
           const artHtml = hasArt
             ? `
               <div class="reader-card-thumb-wrap">
                 <button type="button" class="reader-card-thumb-btn" id="cardThumbBtn" aria-label="Expand ${escapeHtml(page.title)} artwork">
-                  <img src="${escapeHtml(page.thumb)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.closest('.reader-card-thumb-wrap').style.display='none'" />
+                  <img src="${escapeHtml(page.fullImage || page.thumb)}" alt="${escapeHtml(page.title)}" loading="lazy" onerror="this.closest('.reader-card-thumb-wrap').style.display='none'" />
                 </button>
-                <span class="reader-thumb-hint">Tap to enlarge</span>
+                <span class="reader-thumb-hint">Tap plate for full-screen view</span>
               </div>
             `
             : "";
