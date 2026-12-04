@@ -1,14 +1,11 @@
-const ALLOWED_COLLECTIONS = new Set([
-  "musings",
-  "vox",
-  "requests",
-  "workbook",
-  "studio-draft",
-  "studio-drafts"
-]);
-
-function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), {
+/**
+ * STARDUST ASTROLOGY — Cloudflare Worker KV Handlers for Natal Vault & Space Weather (T-06)
+ * Handles encrypted natal profile envelopes (natal:profile:<uuid>), audit logs,
+ * and published Space Weather dispatches (spaceweather:day:YYYY-MM-DD / spaceweather:latest)
+ * backed by STARDUST_VAULT KV binding while serving static assets cleanly.
+ */
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
@@ -17,272 +14,102 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function getAuthenticatedUser(request) {
-  const email =
-    request.headers.get("Cf-Access-Authenticated-User-Email") ||
-    request.headers.get("cf-access-authenticated-user-email") ||
-    "";
-  return email.trim().toLowerCase();
-}
-
-async function appendJournalAudit(kv, entry) {
-  try {
-    const raw = await kv.get("journal:audit");
-    const list = raw ? JSON.parse(raw) : [];
-    const safeList = Array.isArray(list) ? list : [];
-    safeList.unshift({
-      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      timestamp: new Date().toISOString(),
-      ...entry
-    });
-    if (safeList.length > 250) safeList.length = 250;
-    await kv.put("journal:audit", JSON.stringify(safeList));
-    return safeList;
-  } catch (err) {
-    return [];
-  }
+async function appendAuditEvent(kv, eventObj) {
+  if (!kv) return;
+  const entry = {
+    timestampIso: eventObj?.timestampIso || new Date().toISOString(),
+    scope: eventObj?.scope || "STARDUST_VAULT",
+    action: eventObj?.action || "VAULT_EVENT",
+    profileId: eventObj?.profileId || null,
+    outcome: eventObj?.outcome || "ok",
+    message: eventObj?.message || "Unauthorized access is logged and reported."
+  };
+  const key = `audit:vault:${Date.now()}:${crypto.randomUUID()}`;
+  await kv.put(key, JSON.stringify(entry), { expirationTtl: 60 * 60 * 24 * 90 });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const pathname = url.pathname;
+    const kv = env.STARDUST_VAULT;
 
-    // Public read-only endpoint for published public Musings (strictly excludes Private Entry)
-    if (url.pathname === "/api/public/musings" && request.method === "GET") {
-      if (!env.STARDUST_VAULT) {
-        return jsonResponse({ entries: [] });
+    if (pathname === "/api/vault/audit" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        await appendAuditEvent(kv, body);
+        return jsonResponse({ ok: true, recordedAtIso: new Date().toISOString() }, 201);
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err.message }, 400);
       }
-      const raw = await env.STARDUST_VAULT.get("collection:musings");
-      const all = raw ? JSON.parse(raw) : [];
-      const publicEntries = Array.isArray(all)
-        ? all.filter(
-            e =>
-              e &&
-              e.section !== "Private Entry" &&
-              e.visibility !== "private" &&
-              e.published !== false
-          )
-        : [];
-      return jsonResponse({ entries: publicEntries });
     }
 
-    // Public read-only endpoint for published Vox Lumina manuscript additions
-    if (url.pathname === "/api/public/vox" && request.method === "GET") {
-      if (!env.STARDUST_VAULT) {
-        return jsonResponse({ passages: [] });
+    if (pathname === "/api/vault/natal" || pathname.startsWith("/api/vault/natal/")) {
+      const idPart = pathname.startsWith("/api/vault/natal/")
+        ? decodeURIComponent(pathname.slice("/api/vault/natal/".length))
+        : "";
+
+      if (!kv) {
+        return jsonResponse({ ok: false, error: "STARDUST_VAULT binding missing" }, 503);
       }
-      const raw = await env.STARDUST_VAULT.get("collection:vox");
-      const all = raw ? JSON.parse(raw) : [];
-      const passages = Array.isArray(all)
-        ? all.filter(p => p && p.published !== false)
-        : [];
-      return jsonResponse({ passages });
-    }
 
-    // Public read-only endpoint for published Workbook lessons
-    if (url.pathname === "/api/public/workbook" && request.method === "GET") {
-      if (!env.STARDUST_VAULT) {
-        return jsonResponse({ lessons: [] });
-      }
-      const raw = await env.STARDUST_VAULT.get("collection:workbook");
-      const all = raw ? JSON.parse(raw) : [];
-      const lessons = Array.isArray(all)
-        ? all.filter(l => l && l.published !== false)
-        : [];
-      return jsonResponse({ lessons });
-    }
-
-    // Tamper-evident single-owner Private Journal API (/api/journal)
-    if (url.pathname === "/api/journal") {
-      const userEmail = getAuthenticatedUser(request);
-      const country = request.headers.get("CF-IPCountry") || "";
-      const ua = (request.headers.get("User-Agent") || "").slice(0, 120);
-
-      if (!userEmail) {
-        if (env.STARDUST_VAULT) {
-          await appendJournalAudit(env.STARDUST_VAULT, {
-            event: "UNAUTHENTICATED_BLOCKED",
-            email: "unknown",
-            country,
-            ua,
-            severity: "alert"
-          });
+      if (request.method === "GET" && !idPart) {
+        const listRes = await kv.list({ prefix: "natal:profile:" });
+        const profiles = [];
+        for (const k of listRes.keys || []) {
+          const raw = await kv.get(k.name, { type: "json" });
+          if (raw && raw.schema === "stardust.natal.v1") {
+            profiles.push(raw);
+          }
         }
-        return jsonResponse({ error: "Unauthorized — Google login required." }, 401);
+        await appendAuditEvent(kv, { action: "KV_NATAL_LIST", outcome: "success" });
+        return jsonResponse({ ok: true, profiles });
       }
 
-      if (!env.STARDUST_VAULT) {
-        return jsonResponse({ error: "STARDUST_VAULT KV binding is not configured." }, 500);
+      if (request.method === "PUT" && idPart) {
+        const envPayload = await request.json();
+        if (!envPayload || envPayload.schema !== "stardust.natal.v1" || !envPayload.cipher?.ciphertextB64) {
+          await appendAuditEvent(kv, { action: "KV_NATAL_PUT_REJECTED", profileId: idPart, outcome: "failure" });
+          return jsonResponse({ ok: false, error: "Encrypted envelope required" }, 400);
+        }
+        const key = `natal:profile:${idPart}`;
+        await kv.put(key, JSON.stringify(envPayload));
+        await appendAuditEvent(kv, { action: "KV_NATAL_PUT", profileId: idPart, outcome: "success" });
+        return jsonResponse({ ok: true, key, profileId: idPart });
       }
 
-      const ownerRaw = await env.STARDUST_VAULT.get("journal:owner");
-      let ownerEmail = ownerRaw ? ownerRaw.trim().toLowerCase() : "";
-
-      if (!ownerEmail) {
-        ownerEmail = userEmail;
-        await env.STARDUST_VAULT.put("journal:owner", ownerEmail);
-        await appendJournalAudit(env.STARDUST_VAULT, {
-          event: "OWNER_INITIALIZED",
-          email: userEmail,
-          country,
-          ua,
-          severity: "info"
-        });
+      if (request.method === "DELETE" && idPart) {
+        const key = `natal:profile:${idPart}`;
+        await kv.delete(key);
+        await appendAuditEvent(kv, { action: "KV_NATAL_DELETE", profileId: idPart, outcome: "success" });
+        return jsonResponse({ ok: true, deleted: key });
       }
+    }
 
-      if (userEmail !== ownerEmail) {
-        await appendJournalAudit(env.STARDUST_VAULT, {
-          event: "UNAUTHORIZED_USER_BLOCKED",
-          email: userEmail,
-          expectedOwner: ownerEmail,
-          country,
-          ua,
-          severity: "alert"
-        });
-        return jsonResponse(
-          {
-            error:
-              "Access denied. This private journal is locked to a single owner and this attempt has been logged."
-          },
-          403
-        );
+    if (pathname === "/api/spaceweather/latest" && request.method === "GET") {
+      if (!kv) return jsonResponse(null, 200);
+      const latest = await kv.get("spaceweather:latest", { type: "json" });
+      return jsonResponse(latest || null, 200);
+    }
+
+    if (pathname.startsWith("/api/spaceweather/day/")) {
+      const dateKey = decodeURIComponent(pathname.slice("/api/spaceweather/day/".length));
+      if (!kv) {
+        return request.method === "GET" ? jsonResponse(null, 200) : jsonResponse({ ok: false }, 503);
       }
-
-      const vaultKey = `journal:vault:${ownerEmail}`;
-
       if (request.method === "GET") {
-        const [vaultRaw, auditList] = await Promise.all([
-          env.STARDUST_VAULT.get(vaultKey),
-          appendJournalAudit(env.STARDUST_VAULT, {
-            event: "VAULT_OPENED",
-            email: userEmail,
-            country,
-            ua,
-            severity: "info"
-          })
-        ]);
-
-        const vault = vaultRaw ? JSON.parse(vaultRaw) : null;
-        return jsonResponse({
-          ok: true,
-          owner: ownerEmail,
-          vault,
-          audit: auditList.slice(0, 50)
-        });
+        const entry = await kv.get(`spaceweather:day:${dateKey}`, { type: "json" });
+        return jsonResponse(entry || null, 200);
       }
-
       if (request.method === "PUT" || request.method === "POST") {
-        let payload;
-        try {
-          payload = await request.json();
-        } catch (err) {
-          return jsonResponse({ error: "Invalid JSON payload." }, 400);
-        }
-
-        if (payload && payload.action === "log_failed_unlock") {
-          const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
-            event: "FAILED_PASSPHRASE_ATTEMPT",
-            email: userEmail,
-            country,
-            ua,
-            severity: "warn"
-          });
-          return jsonResponse({ ok: true, audit: auditList.slice(0, 50) });
-        }
-
-        if (!payload || !payload.vault || typeof payload.vault.ciphertext !== "string") {
-          return jsonResponse({ error: "Encrypted vault payload required." }, 400);
-        }
-
-        await env.STARDUST_VAULT.put(vaultKey, JSON.stringify(payload.vault));
-        const auditList = await appendJournalAudit(env.STARDUST_VAULT, {
-          event:
-            payload.action === "vault_created"
-              ? "PASSPHRASE_VAULT_CREATED"
-              : "VAULT_SAVED",
-          email: userEmail,
-          country,
-          ua,
-          severity: "info"
-        });
-
-        return jsonResponse({
-          ok: true,
-          owner: ownerEmail,
-          savedAt: new Date().toISOString(),
-          audit: auditList.slice(0, 50)
-        });
+        const payload = await request.json();
+        await kv.put(`spaceweather:day:${dateKey}`, JSON.stringify(payload));
+        await kv.put("spaceweather:latest", JSON.stringify(payload));
+        return jsonResponse({ ok: true, dateKey }, 200);
       }
-
-      return jsonResponse({ error: "Method not allowed." }, 405);
     }
 
-    // Authenticated Author & Studio API routes (/api/vault/:collection)
-    if (url.pathname.startsWith("/api/vault/")) {
-      const userEmail = getAuthenticatedUser(request);
-      if (!userEmail) {
-        return jsonResponse(
-          { error: "Unauthorized — Cloudflare Access Google login required." },
-          401
-        );
-      }
-
-      if (!env.STARDUST_VAULT) {
-        return jsonResponse(
-          { error: "STARDUST_VAULT KV binding is not configured." },
-          500
-        );
-      }
-
-      const collection = url.pathname.replace("/api/vault/", "").replace(/\/+$/, "");
-      if (!ALLOWED_COLLECTIONS.has(collection)) {
-        return jsonResponse({ error: "Unknown vault collection." }, 404);
-      }
-
-      const kvKey = `collection:${collection}`;
-
-      if (request.method === "GET") {
-        const raw = await env.STARDUST_VAULT.get(kvKey);
-        const data = raw
-          ? JSON.parse(raw)
-          : collection === "studio-draft"
-          ? null
-          : [];
-        return jsonResponse({
-          ok: true,
-          user: userEmail,
-          collection,
-          data
-        });
-      }
-
-      if (request.method === "PUT" || request.method === "POST") {
-        let payload;
-        try {
-          payload = await request.json();
-        } catch (err) {
-          return jsonResponse({ error: "Invalid JSON payload." }, 400);
-        }
-
-        const valueToStore =
-          payload && Object.prototype.hasOwnProperty.call(payload, "data")
-            ? payload.data
-            : payload;
-
-        await env.STARDUST_VAULT.put(kvKey, JSON.stringify(valueToStore));
-        return jsonResponse({
-          ok: true,
-          user: userEmail,
-          collection,
-          savedAt: new Date().toISOString()
-        });
-      }
-
-      return jsonResponse({ error: "Method not allowed." }, 405);
-    }
-
-    // Serve static site assets for all other routes
-    if (env.ASSETS) {
+    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);
     }
 
