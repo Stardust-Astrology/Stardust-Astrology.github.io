@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natal Intake — Stardust Astrology</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/zodiac-wheel.css" />
+  <style>
+    .ni-shell {
+      max-width: 1120px;
+      margin: 24px auto 64px;
+      padding: 0 18px;
+      color: #f4f1ea;
+    }
+    .ni-form-panel,
+    .ni-preview-panel {
+      background: rgba(13, 9, 28, 0.9);
+      border: 1px solid rgba(230, 184, 76, 0.32);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .ni-section-head h2 {
+      margin: 0 0 6px;
+      color: #f5d27a;
+    }
+    .ni-muted {
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      margin: 0 0 14px;
+    }
+    .ni-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .ni-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .ni-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ni-field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f5d27a;
+    }
+    .ni-field input,
+    .ni-field select,
+    .ni-field textarea {
+      background: #080514;
+      color: #f4f1ea;
+      border: 1px solid rgba(158, 123, 255, 0.4);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .ni-checkbox-field {
+      justify-content: flex-end;
+    }
+    .ni-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .ni-vault-box {
+      background: rgba(230, 184, 76, 0.06);
+      border: 1px solid rgba(230, 184, 76, 0.25);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .ni-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .ni-status {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #58d6c8;
+    }
+    .ni-status.is-error {
+      color: #ff6b7a;
+    }
+    .ni-preview-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ni-preview-head h3 {
+      margin: 0;
+      color: #f5d27a;
+    }
+    @media (max-width: 820px) {
+      .ni-grid-2,
+      .ni-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Client-Side Ephemeris &amp; Encrypted Vault</p>
+      <h1>Natal Chart Intake</h1>
+      <p class="hero-lead">Enter birth details to compute a natal chart locally in your browser, with optional PBKDF2/AES-GCM vault encryption.</p>
+    </section>
+
+    <div id="natalIntakeHost"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/astro-engine.js"></script>
+  <script src="./assets/js/zodiac-wheel.js"></script>
+  <script src="./assets/js/chart-state.js"></script>
+  <script src="./assets/js/natal-vault.js"></script>
+  <script src="./assets/js/natal-intake.js"></script>
+  <script>
+    if (window.StardustNatalIntake) {
+      window.StardustNatalIntake.mount(document.getElementById("natalIntakeHost"));
+    }
+  </script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+</body>
+</html>
