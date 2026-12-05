@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultation — Stardust Astrology</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/zodiac-wheel.css" />
+  <style>
+    .cs-shell {
+      max-width: 1360px;
+      margin: 24px auto 64px;
+      padding: 0 18px;
+      color: #f4f1ea;
+    }
+    .cs-client-bar {
+      background: rgba(13, 9, 28, 0.92);
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .cs-client-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cs-client-row:last-of-type {
+      margin-bottom: 8px;
+    }
+    .cs-field-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cs-field-inline label,
+    .cs-field-block label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f5d27a;
+    }
+    .cs-client-bar input,
+    .cs-client-bar select,
+    .cs-pane input,
+    .cs-pane textarea {
+      background: #080514;
+      color: #f4f1ea;
+      border: 1px solid rgba(158, 123, 255, 0.4);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .cs-email-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cs-client-banner {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(158, 123, 255, 0.22);
+    }
+    .cs-status {
+      font-size: 0.84rem;
+      color: #58d6c8;
+      margin-top: 6px;
+    }
+    .cs-intake-drawer {
+      background: rgba(13, 9, 28, 0.94);
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .cs-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .cs-pane {
+      background: rgba(13, 9, 28, 0.88);
+      border: 1px solid rgba(158, 123, 255, 0.28);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .cs-groups-wrap {
+      margin-top: 16px;
+    }
+    .cs-groups-head,
+    .cs-export-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .cs-groups-head h3,
+    .cs-table-wrap h3,
+    .cs-checkpoints-box h3,
+    .cs-export-head h3 {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #f5d27a;
+    }
+    .cs-group-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 184, 76, 0.2);
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 10px;
+    }
+    .cs-group-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #c792ff;
+      margin-bottom: 6px;
+    }
+    .cs-table-wrap,
+    .cs-checkpoints-box,
+    .cs-export-box {
+      margin-top: 16px;
+    }
+    .cs-field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cs-field-block input,
+    .cs-field-block textarea,
+    .cs-export-box textarea {
+      width: 100%;
+    }
+    .cs-cp-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(158, 123, 255, 0.24);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .cs-muted {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+    @media (max-width: 920px) {
+      .cs-split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <p class="kicker">Client &amp; Transit Workspace</p>
+      <h1>Consultation</h1>
+      <p class="hero-lead">Select a client from intake, explore placements grouped by category across natal and Space Weather transits, save checkpoints, and export a ready-to-send summary.</p>
+    </section>
+
+    <div id="consultationHost"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/astro-engine.js"></script>
+  <script src="./assets/js/zodiac-wheel.js"></script>
+  <script src="./assets/js/chart-state.js"></script>
+  <script src="./assets/js/natal-vault.js"></script>
+  <script src="./assets/js/natal-intake.js"></script>
+  <script src="./assets/js/consultation-workspace.js"></script>
+  <script>
+    if (window.StardustConsultationWorkspace) {
+      window.StardustConsultationWorkspace.mount(document.getElementById("consultationHost"));
+    }
+  </script>
+  <script src="./assets/js/site-config.js"></script>
+  <script src="./assets/js/common.js"></script>
+</body>
+</html>
