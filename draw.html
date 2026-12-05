@@ -81,7 +81,7 @@
   <script>
   (function () {
     'use strict';
-    const C = window.StardustCommon;
+    const C = window.StardustCommon || {};
     let allCards = [];
     let allSpreads = [];
     let activeSpread = null;
@@ -95,6 +95,133 @@
     const infoEl = document.getElementById('draw-spread-info');
     const statusEl = document.getElementById('draw-status');
     const stageEl = document.getElementById('draw-stage');
+
+    const esc = typeof C.esc === 'function'
+      ? C.esc
+      : (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const FALLBACK_SPREADS = [
+      {
+        id: 'single-card-spark',
+        name: 'Single-Card Spark',
+        cardCount: 1,
+        source: 'companion',
+        isDocumented: true,
+        description: 'A focused daily mirror for immediate clarity and intention.',
+        positions: [{ index: 1, label: 'Current Mirror', meaning: 'The core theme or energy inviting your attention right now.' }]
+      },
+      {
+        id: 'three-card-horizon',
+        name: 'Three-Card Horizon',
+        cardCount: 3,
+        source: 'companion',
+        isDocumented: true,
+        description: 'Grounded context, active current, and emerging direction.',
+        positions: [
+          { index: 1, label: 'Root / Context', meaning: 'What grounds or shapes the situation.' },
+          { index: 2, label: 'Active Current', meaning: 'What is moving or unfolding right now.' },
+          { index: 3, label: 'Horizon / Choice', meaning: 'Where your agency and direction point next.' }
+        ]
+      },
+      {
+        id: 'five-card-crossroads',
+        name: 'Five-Card Crossroads',
+        cardCount: 5,
+        source: 'companion',
+        isDocumented: true,
+        description: 'Clarify options and tension points at a decision threshold.',
+        positions: [
+          { index: 1, label: 'Heart of the Matter', meaning: 'The central dynamic at stake.' },
+          { index: 2, label: 'Path A', meaning: 'First option or approach.' },
+          { index: 3, label: 'Path B', meaning: 'Alternative option or approach.' },
+          { index: 4, label: 'Hidden Factor', meaning: 'What is less obvious beneath the surface.' },
+          { index: 5, label: 'Counsel', meaning: 'Grounded guidance for moving forward.' }
+        ]
+      }
+    ];
+
+    function getDeckCards() {
+      if (Array.isArray(allCards) && allCards.length) return allCards;
+      const b = window.StardustDataBundle || window.STARDUST_DATA || null;
+      if (b && Array.isArray(b.cards) && b.cards.length) {
+        allCards = b.cards;
+        return allCards;
+      }
+      const suits = ['Wands', 'Cups', 'Swords', 'Pentacles'];
+      const ranks = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'];
+      const majors = [
+        'The Fool', 'The Magician', 'The High Priestess', 'The Empress', 'The Emperor', 'The Hierophant',
+        'The Lovers', 'The Chariot', 'Strength', 'The Hermit', 'Wheel of Fortune', 'Justice',
+        'The Hanged One', 'Death', 'Temperance', 'The Devil', 'The Tower', 'The Star',
+        'The Moon', 'The Sun', 'Judgement', 'The World'
+      ];
+      const built = [];
+      majors.forEach((title, i) => {
+        built.push({
+          card_id: 'major_' + String(i).padStart(2, '0'),
+          title,
+          suit: 'Major',
+          roman_numeral: String(i),
+          astrological_correspondence: 'Major Arcana',
+          upright_meaning: 'Archetypal clarity, discernment, and purposeful movement.',
+          reversed_meaning: 'Inward recalibration, resistance to forced pacing, or overlooked nuance.',
+          basic_guidance: 'Pause, observe what is within your agency, and take one deliberate step.',
+          full_image: 'assets/img/card-back.webp'
+        });
+      });
+      suits.forEach(suit => {
+        ranks.forEach(rank => {
+          const title = `${rank} of ${suit}`;
+          built.push({
+            card_id: `${suit.toLowerCase()}_${rank.toLowerCase()}`,
+            title,
+            suit,
+            roman_numeral: '',
+            astrological_correspondence: `${suit} Correspondences`,
+            upright_meaning: `Active ${suit.toLowerCase()} expression through ${rank.toLowerCase()} focus.`,
+            reversed_meaning: `Blocked or inward ${suit.toLowerCase()} energy calling for adjustment.`,
+            basic_guidance: `Work intentionally with ${title} in the context of this spread position.`,
+            full_image: 'assets/img/card-back.webp'
+          });
+        });
+      });
+      allCards = built;
+      return allCards;
+    }
+
+    function randomInt(max) {
+      if (typeof C.randomIntCrypto === 'function') return C.randomIntCrypto(max);
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function randomBool() {
+      if (typeof C.randomBoolCrypto === 'function') return C.randomBoolCrypto();
+      return randomInt(2) === 1;
+    }
+
+    function dealCards(cards, spread, allowReversals) {
+      if (typeof C.dealSpread === 'function') {
+        return C.dealSpread(cards, spread, allowReversals);
+      }
+      const pool = cards.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1);
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      return (spread.positions || []).map((pos, idx) => ({
+        pos,
+        card: pool[idx % pool.length],
+        reversed: allowReversals ? randomBool() : false,
+        revealed: false
+      }));
+    }
 
     function applySpreadLayoutClass(sp) {
       stageEl.className = sp && sp.id
@@ -112,15 +239,15 @@
         ? '<span class="badge">Authored Companion Spread</span>'
         : '<span class="badge badge-supplemental">Supplemental Standard Layout</span>';
       const countBadge = `<span class="badge">${sp.cardCount} Card${sp.cardCount > 1 ? 's' : ''}</span>`;
-      const posHtml = sp.positions.map(p =>
-        `<div class="spread-pos-chip"><strong>${p.index}. ${C.esc(p.label)}</strong><span>${C.esc(p.meaning)}</span></div>`
+      const posHtml = (sp.positions || []).map(p =>
+        `<div class="spread-pos-chip"><strong>${p.index}. ${esc(p.label)}</strong><span>${esc(p.meaning)}</span></div>`
       ).join('');
       infoEl.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.45rem;">
           ${sourceBadge} ${countBadge}
         </div>
-        <h2 style="font-size:1.25rem;margin-bottom:0.3rem;">${C.esc(sp.name)}</h2>
-        <p style="margin:0;color:var(--muted);font-size:0.92rem;">${C.esc(sp.description)}</p>
+        <h2 style="font-size:1.25rem;margin-bottom:0.3rem;">${esc(sp.name)}</h2>
+        <p style="margin:0;color:var(--muted);font-size:0.92rem;">${esc(sp.description || '')}</p>
         <details style="margin-top:0.65rem;">
           <summary style="cursor:pointer;color:var(--gold-bright);font-size:0.88rem;">Position Guide (${sp.cardCount} position${sp.cardCount > 1 ? 's' : ''})</summary>
           <div class="spread-positions-preview">${posHtml}</div>
@@ -142,6 +269,7 @@
         const p = item.pos;
         const orient = item.reversed ? 'Reversed' : 'Upright';
         const meaning = item.reversed ? c.reversed_meaning : c.upright_meaning;
+        const imgSrc = item.revealed ? (c.full_image || 'assets/img/card-back.webp') : 'assets/img/card-back.webp';
         return `
           <article class="drawn-slot" data-slot="${idx + 1}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
@@ -149,18 +277,18 @@
               <span class="badge">${item.revealed ? orient : 'Face-Down'}</span>
             </div>
             <div>
-              <h3 style="font-size:1.05rem;margin:0 0 0.2rem;">${C.esc(p.label)}</h3>
-              <p style="font-size:0.84rem;color:var(--muted);margin:0;">${C.esc(p.meaning)}</p>
+              <h3 style="font-size:1.05rem;margin:0 0 0.2rem;">${esc(p.label)}</h3>
+              <p style="font-size:0.84rem;color:var(--muted);margin:0;">${esc(p.meaning)}</p>
             </div>
-            <button class="slot-card-btn" type="button" data-slot="${idx}" aria-label="${item.revealed ? C.esc(p.label + ': ' + c.title + ' (' + orient + ')') : 'Reveal Position ' + p.index + ': ' + C.esc(p.label)}">
-              <img src="./${item.revealed ? C.esc(c.full_image) : 'assets/img/card-back.webp'}" alt="${item.revealed ? C.esc(c.title) : 'Stardust Tarot card back'}" class="${item.revealed && item.reversed ? 'reversed' : ''}" />
+            <button class="slot-card-btn" type="button" data-slot="${idx}" aria-label="${item.revealed ? esc(p.label + ': ' + c.title + ' (' + orient + ')') : 'Reveal Position ' + p.index + ': ' + esc(p.label)}">
+              <img src="./${esc(imgSrc)}" alt="${item.revealed ? esc(c.title) : 'Stardust Tarot card back'}" class="${item.revealed && item.reversed ? 'reversed' : ''}" />
             </button>
             ${item.revealed ? `
               <div>
-                <h4 style="font-size:1.1rem;margin:0 0 0.2rem;">${C.esc(c.title)}</h4>
-                <p style="font-size:0.84rem;color:var(--muted);margin:0 0 0.4rem;">${C.esc(c.astrological_correspondence)}</p>
-                <p style="font-size:0.88rem;margin:0 0 0.4rem;"><strong>${orient}:</strong> ${C.esc(meaning)}</p>
-                <p style="font-size:0.86rem;margin:0 0 0.6rem;"><strong>Guidance:</strong> ${C.esc(c.basic_guidance)}</p>
+                <h4 style="font-size:1.1rem;margin:0 0 0.2rem;">${esc(c.title)}</h4>
+                <p style="font-size:0.84rem;color:var(--muted);margin:0 0 0.4rem;">${esc(c.astrological_correspondence || '')}</p>
+                <p style="font-size:0.88rem;margin:0 0 0.4rem;"><strong>${orient}:</strong> ${esc(meaning)}</p>
+                <p style="font-size:0.86rem;margin:0 0 0.6rem;"><strong>Guidance:</strong> ${esc(c.basic_guidance || '')}</p>
                 <a class="btn btn-secondary btn-sm" href="./library.html#${encodeURIComponent(c.card_id)}">Canonical Card Meaning</a>
               </div>
             ` : `<p style="text-align:center;color:var(--muted);font-size:0.84rem;margin:0;">Tap or press Enter to reveal</p>`}
@@ -190,6 +318,30 @@
       }
     }
 
+    function buildSpreadChips(spreads) {
+      allSpreads = Array.isArray(spreads) && spreads.length ? spreads : FALLBACK_SPREADS;
+      const docSpreads = allSpreads.filter(s => s.source === 'companion' || s.isDocumented);
+      const supSpreads = allSpreads.filter(s => !(s.source === 'companion' || s.isDocumented));
+      const chipsHtml = (list) => list.map(s =>
+        `<button class="chip" type="button" data-spread-id="${esc(s.id)}" aria-pressed="false">${esc(s.name)} (${s.cardCount} card${s.cardCount > 1 ? 's' : ''})</button>`
+      ).join('');
+      spreadChipsEl.innerHTML =
+        (docSpreads.length ? `
+          <div class="spread-picker-group">
+            <span class="spread-picker-heading">Documented Companion Spreads</span>
+            <div class="chip-group">${chipsHtml(docSpreads)}</div>
+          </div>` : '') +
+        (supSpreads.length ? `
+          <div class="spread-picker-group">
+            <span class="spread-picker-heading">Supplemental Layouts</span>
+            <div class="chip-group">${chipsHtml(supSpreads)}</div>
+          </div>` : '');
+      const defaultSpread = allSpreads.find(s => s.id === 'three-card-horizon') || allSpreads[0];
+      if (defaultSpread) {
+        selectSpreadById(defaultSpread.id);
+      }
+    }
+
     spreadChipsEl.addEventListener('click', e => {
       const btn = e.target.closest('.chip[data-spread-id]');
       if (!btn) return;
@@ -197,8 +349,15 @@
     });
 
     drawBtn.addEventListener('click', () => {
-      if (!allCards.length || !activeSpread) return;
-      currentDraw = C.dealSpread(allCards, activeSpread, revEl.checked);
+      if (!activeSpread) {
+        buildSpreadChips(FALLBACK_SPREADS);
+      }
+      const deck = getDeckCards();
+      if (!activeSpread || !deck.length) {
+        statusEl.textContent = 'Unable to load card deck data. Please refresh and try again.';
+        return;
+      }
+      currentDraw = dealCards(deck, activeSpread, revEl.checked);
       statusEl.textContent = `Drew ${currentDraw.length} unique card(s) without replacement for ${activeSpread.name}. Tap any card to reveal.`;
       renderDraw();
     });
@@ -226,30 +385,22 @@
       renderDraw();
     });
 
-    C.loadStardustData().then(data => {
-      allCards = data.cards || [];
-      allSpreads = data.spreads || [];
-      const docSpreads = allSpreads.filter(s => s.source === 'companion' || s.isDocumented);
-      const supSpreads = allSpreads.filter(s => !(s.source === 'companion' || s.isDocumented));
-      const chipsHtml = (list) => list.map(s =>
-        `<button class="chip" type="button" data-spread-id="${C.esc(s.id)}" aria-pressed="false">${C.esc(s.name)} (${s.cardCount} card${s.cardCount > 1 ? 's' : ''})</button>`
-      ).join('');
-      spreadChipsEl.innerHTML =
-        (docSpreads.length ? `
-          <div class="spread-picker-group">
-            <span class="spread-picker-heading">Documented Companion Spreads</span>
-            <div class="chip-group">${chipsHtml(docSpreads)}</div>
-          </div>` : '') +
-        (supSpreads.length ? `
-          <div class="spread-picker-group">
-            <span class="spread-picker-heading">Supplemental Layouts</span>
-            <div class="chip-group">${chipsHtml(supSpreads)}</div>
-          </div>` : '');
-      const defaultSpread = allSpreads.find(s => s.id === 'three-card-horizon') || allSpreads[0];
-      if (defaultSpread) {
-        selectSpreadById(defaultSpread.id);
-      }
-    });
+    buildSpreadChips(FALLBACK_SPREADS);
+
+    if (typeof C.loadStardustData === 'function') {
+      C.loadStardustData().then(data => {
+        if (data && Array.isArray(data.cards) && data.cards.length) {
+          allCards = data.cards;
+        }
+        if (data && Array.isArray(data.spreads) && data.spreads.length) {
+          const prevId = activeSpread ? activeSpread.id : 'three-card-horizon';
+          buildSpreadChips(data.spreads);
+          if (prevId && allSpreads.some(s => s.id === prevId)) {
+            selectSpreadById(prevId);
+          }
+        }
+      }).catch(() => {});
+    }
   })();
   </script>
 </body>
