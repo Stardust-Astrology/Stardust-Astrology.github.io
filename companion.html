@@ -93,15 +93,59 @@
     .companion-reader h2 {
       margin-top: 0;
     }
+    .companion-prose p {
+      margin: 0 0 0.85rem;
+      color: var(--muted, #b8c0d4);
+      font-size: 0.96rem;
+      line-height: 1.72;
+    }
+    .companion-prose p:last-child {
+      margin-bottom: 0;
+    }
     .companion-card-entry {
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 1rem;
-      margin-top: 1rem;
+      padding-top: 1.1rem;
+      margin-top: 1.1rem;
     }
     .companion-card-entry:first-of-type {
       border-top: 0;
       padding-top: 0;
       margin-top: 0.5rem;
+    }
+    .companion-card-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 600px) {
+      .companion-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .companion-card-grid img {
+      width: 100%;
+      max-width: 140px;
+      border-radius: 8px;
+      display: block;
+    }
+    .companion-card-meta p {
+      margin: 0 0 0.45rem;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .companion-card-meta p:last-child {
+      margin-bottom: 0;
+    }
+    .companion-spread-item {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 0.9rem;
+      margin-top: 0.9rem;
+    }
+    .companion-spread-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
     }
   </style>
 </head>
@@ -159,29 +203,34 @@
       </aside>
 
       <div id="companionReader" class="companion-reader">
-        <article id="sec-dedication" class="panel">
+        <article id="sec-dedication" class="panel companion-prose">
           <h2>Dedication &amp; How to Use</h2>
-          <p style="color:var(--muted);">For my loving wife, Janie—whose voice and insight ground every page of this work. Use the chapter jump menu to move directly to any section or card anchor.</p>
+          <p>For my loving wife, Janie—whose voice and insight ground every page of this work. Use the chapter jump menu to move directly to any section or card anchor, or download the offline <a href="./downloads/Stardust_Tarot_Digital_Companion_Screen_Rev010.pdf">PDF</a> and <a href="./downloads/Stardust_Tarot_Digital_Companion_Rev010.epub">EPUB</a> editions from <a href="./downloads.html">Downloads</a>.</p>
+          <p>Each arcana chapter below presents every card with its artwork, upright and reversed meanings, Golden Dawn astrological correspondence, mineral/gemstone note, core symbolism, practical guidance, and reflection prompt.</p>
         </article>
 
-        <article id="sec-philosophy" class="panel">
+        <article id="sec-philosophy" class="panel companion-prose">
           <h2>1. Deck Philosophy &amp; Thesis</h2>
-          <p style="color:var(--muted);">Stardust Tarot — Sovereign Luminary Edition was conceived to honor the lived and empowered female experience in all its complexity, centering reflection, grounded agency, and resilience without rigid archetypes.</p>
+          <p>Stardust Tarot — Sovereign Luminary Edition was conceived to honor the lived and empowered female experience in all its complexity. It celebrates not only feminine strength, wisdom, and intuition, but also the experiences through which they are forged: love and loss, vulnerability and resilience, creation and transformation, independence and connection.</p>
+          <p>Importantly, it celebrates the female experience without suggesting that femininity must conform to any particular archetype, appearance, age, or role. Every card invites self-determination, grounded perspective, and honest reflection rather than rigid labels.</p>
         </article>
 
-        <article id="sec-history" class="panel">
+        <article id="sec-history" class="panel companion-prose">
           <h2>2. History &amp; Traditions</h2>
-          <p style="color:var(--muted);">Draws from nocturnal woodcut aesthetics, Art Nouveau linework, and classic tarot structure as an interpretive mirror rather than deterministic fortune-telling.</p>
+          <p>The Sovereign Luminary Edition blends nocturnal celestial woodcut imagery and Art Nouveau linework with the structural bones of classic 78-card tarot—twenty-two Major Arcana thresholds and four Minor Arcana suits (Wands, Cups, Swords, and Pentacles).</p>
+          <p>In this tradition, tarot works as a reflective mirror and conversational lens rather than a fixed or fatalistic script. Reversals are optional so you can read purely upright or include inverted nuance when helpful.</p>
         </article>
 
-        <article id="sec-correspondences" class="panel">
+        <article id="sec-correspondences" class="panel companion-prose">
           <h2>3. Astrology &amp; Mineral Policy</h2>
-          <p style="color:var(--muted);">Astrological correspondences and mineral/gemstone notes describe symbolic, historical-folklore, or visual-composition associations only—never medical or therapeutic claims.</p>
+          <p>Astrological correspondences follow Golden Dawn / traditional seasonal and planetary associations paired with each card's themes, so you can trace symbolic patterns across both tarot and celestial transits on <a href="./stellarcartography.html">Space Weather</a>.</p>
+          <p>Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only—never medical, diagnostic, or therapeutic claims.</p>
         </article>
 
-        <article id="sec-spreads" class="panel">
+        <article id="sec-spreads" class="panel companion-prose">
           <h2>4. Reading Practice &amp; Spreads</h2>
-          <p style="color:var(--muted);">Pair card pulls with intentional framing, upright and reversed nuance, and spread positions that clarify choices and next steps.</p>
+          <p>Before drawing, frame a clear question or intention, shuffle with steady attention, and treat every spread position as a prompt for insight and choice. You can deal spreads interactively on <a href="./draw.html">Card Draw</a> and <a href="./spreads.html">Spreads</a>.</p>
+          <div id="spreadsChapterBody" style="margin-top:0.85rem;">Loading documented spreads…</div>
         </article>
 
         <article id="sec-major" class="panel">
@@ -259,6 +308,29 @@
       });
     }
 
+    function renderSpreadsChapter(spreads) {
+      const el = document.getElementById('spreadsChapterBody');
+      if (!el) return;
+      const list = (spreads || []).filter(s => s.source === 'companion' || s.isDocumented);
+      if (!list.length) {
+        el.innerHTML = '<p style="color:var(--muted);margin:0;">See <a href="./spreads.html">Spreads</a> for interactive layouts.</p>';
+        return;
+      }
+      el.innerHTML = list.map(sp => {
+        const positions = (sp.positions || []).map(p =>
+          `<li><strong>${p.index}. ${C.esc(p.label)}:</strong> ${C.esc(p.meaning)}</li>`
+        ).join('');
+        return `
+          <div class="companion-spread-item">
+            <h3 style="margin:0 0 0.25rem;font-size:1.08rem;">${C.esc(sp.name)} (${sp.cardCount} Card${sp.cardCount > 1 ? 's' : ''})</h3>
+            <p style="margin:0 0 0.5rem;font-size:0.9rem;color:var(--muted);">${C.esc(sp.description)}</p>
+            ${positions ? `<ul style="margin:0 0 0.5rem;padding-left:1.25rem;font-size:0.88rem;color:var(--muted);">${positions}</ul>` : ''}
+            ${sp.example ? `<p style="margin:0;font-size:0.88rem;color:var(--muted);"><strong>Example:</strong> ${C.esc(sp.example)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderSuitCards(cards, suitName, targetId) {
       const el = document.getElementById(targetId);
       if (!el) return;
@@ -267,15 +339,28 @@
         el.innerHTML = '<p style="color:var(--muted);">No entries available.</p>';
         return;
       }
-      el.innerHTML = list.map(c => `
-        <div id="${C.esc(c.card_id)}" class="companion-card-entry">
-          <h3 style="margin:0 0 0.35rem;font-size:1.15rem;">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</h3>
-          <p style="margin:0 0 0.35rem;font-size:0.88rem;color:var(--muted);"><strong>Astrology:</strong> ${C.esc(c.astrological_correspondence)} · <strong>Mineral:</strong> ${C.esc(c.mineral_name)}</p>
-          <p style="margin:0 0 0.35rem;font-size:0.93rem;"><strong>Upright:</strong> ${C.esc(c.upright_meaning)}</p>
-          <p style="margin:0 0 0.35rem;font-size:0.93rem;"><strong>Reversed:</strong> ${C.esc(c.reversed_meaning)}</p>
-          <p style="margin:0;font-size:0.9rem;color:var(--muted);"><strong>Guidance:</strong> ${C.esc(c.basic_guidance)}</p>
-        </div>
-      `).join('');
+      el.innerHTML = list.map(c => {
+        const mineralText = c.mineral_name === 'None (composition-first)'
+          ? 'None (composition-first)'
+          : `${c.mineral_name}${c.mineral_basis ? ` (${c.mineral_basis})` : ''}${c.mineral_symbolism ? ` — ${c.mineral_symbolism}` : ''}`;
+        return `
+          <div id="${C.esc(c.card_id)}" class="companion-card-entry">
+            <h3 style="margin:0 0 0.5rem;font-size:1.15rem;">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</h3>
+            <div class="companion-card-grid">
+              <img src="./${C.esc(c.thumb_image || c.full_image || 'assets/img/card-back.webp')}" alt="${C.esc(c.title)}" loading="lazy" />
+              <div class="companion-card-meta">
+                <p><strong>Upright:</strong> ${C.esc(c.upright_meaning)}</p>
+                <p><strong>Reversed:</strong> ${C.esc(c.reversed_meaning)}</p>
+                <p style="color:var(--muted);"><strong>Astrology:</strong> ${C.esc(c.astrological_correspondence)}${c.astrological_tradition ? ` (${C.esc(c.astrological_tradition)})` : ''}</p>
+                <p style="color:var(--muted);"><strong>Mineral:</strong> ${C.esc(mineralText)}</p>
+                <p style="color:var(--muted);"><strong>Symbolism:</strong> ${C.esc(c.core_symbolism)}</p>
+                <p style="color:var(--muted);"><strong>Guidance:</strong> ${C.esc(c.basic_guidance)}</p>
+                ${c.reflection_prompt ? `<p style="color:var(--muted);"><strong>Reflection:</strong> <em>${C.esc(c.reflection_prompt)}</em></p>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderMasterTable(cards) {
@@ -283,7 +368,7 @@
       if (!el || !Array.isArray(cards) || !cards.length) return;
       const rows = cards.map(c => `
         <tr>
-          <td style="padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.08);"><a href="#${encodeURIComponent(c.card_id)}">${C.esc(c.title)}</a></td>
+          <td style="padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.08);"><a href="#${encodeURIComponent(c.card_id)}">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</a></td>
           <td style="padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.08);">${C.esc(c.suit)}</td>
           <td style="padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.08);">${C.esc(c.astrological_correspondence || '—')}</td>
           <td style="padding:0.45rem 0.6rem;border-bottom:1px solid rgba(255,255,255,0.08);">${C.esc(c.mineral_name || '—')}</td>
@@ -307,6 +392,7 @@
     if (C && typeof C.loadStardustData === 'function') {
       C.loadStardustData().then(data => {
         const cards = data.cards || [];
+        renderSpreadsChapter(data.spreads || []);
         renderSuitCards(cards, 'Major', 'majorEntries');
         renderSuitCards(cards, 'Wands', 'wandsEntries');
         renderSuitCards(cards, 'Cups', 'cupsEntries');
