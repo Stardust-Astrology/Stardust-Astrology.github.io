@@ -12,6 +12,7 @@
     .cd-astro-group, .cd-astro-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .cd-astro-toolbar input, .cd-astro-toolbar select { background: #080514; color: #f4f1ea; border: 1px solid rgba(158, 123, 255, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 0.85rem; }
     .cd-astro-status { font-size: 0.85rem; color: #f5d27a; margin-bottom: 12px; }
+    .cd-intake-drawer { background: rgba(13, 9, 28, 0.94); border: 1px solid rgba(230, 184, 76, 0.35); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
     .cd-astro-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
     .cd-astro-pane { background: rgba(13, 9, 28, 0.88); border: 1px solid rgba(158, 123, 255, 0.28); border-radius: 14px; padding: 16px; }
     .cd-declutter-row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
@@ -48,7 +49,7 @@
     <section class="page-head">
       <span class="eyebrow">Creator Studio • Cloudflare Access Protected</span>
       <h1>Creator Studio</h1>
-      <p class="lead">50/50 astrological reading and publishing desk with encrypted natal profile selection, immutable Save State checkpoints, spellcheck preview, and live site publishing.</p>
+      <p class="lead">50/50 astrological reading and publishing desk with natal intake, encrypted natal profile selection, immutable Save State checkpoints, spellcheck preview, and live site publishing.</p>
     </section>
     <div id="creativeDeskAstroHost"></div>
   </main>
@@ -63,6 +64,7 @@
   <script src="assets/js/zodiac-wheel.js"></script>
   <script src="assets/js/chart-state.js"></script>
   <script src="assets/js/natal-vault.js"></script>
+  <script src="assets/js/natal-intake.js"></script>
   <script src="assets/js/creative-desk-astro.js"></script>
   <script>
     if (window.StardustCreativeDeskAstro) {
