@@ -1,161 +1,65 @@
 (function () {
   'use strict';
 
-  function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const PUBLIC_NAV_ITEMS = [
+    { href: './index.html', label: 'Home' },
+    { href: './vbooks.html', label: 'Books' },
+    { href: './library.html', label: 'Card Library' },
+    { href: './draw.html', label: 'Card Draw' },
+    { href: './spreads.html', label: 'Spreads' },
+    { href: './stellarcartography.html', label: 'Space Weather' },
+    { href: './natal.html', label: 'Natal Intake' },
+    { href: './consultation.html', label: 'Consultation' },
+    { href: './musings.html', label: 'Musings' },
+    { href: './socials.html', label: 'Socials' },
+    { href: './downloads.html', label: 'Downloads' }
+  ];
 
-  function getConfig() {
-    return window.STARDUST_SITE_CONFIG || {
-      brand: {
-        name: 'Stardust Tarot',
-        edition: 'Sovereign Luminary Edition',
-        umbrella: 'Stardust Astrology'
-      },
-      site: {
-        productionUrl: 'https://stardustastrology.net/',
-        qrDestinationUrl: 'https://stardustastrology.net/downloads',
-        basePath: './'
-      },
-      nav: [],
-      socials: [],
-      plannedModules: []
-    };
-  }
-
-  async function loadStardustData() {
-    if (window.STARDUST_DATA && Array.isArray(window.STARDUST_DATA.cards)) {
-      return window.STARDUST_DATA;
+  function normalizeRouteName(pathname) {
+    const clean = (pathname || '').split('?')[0].split('#')[0];
+    const last = clean.split('/').filter(Boolean).pop() || 'index.html';
+    if (!last.includes('.')) {
+      return `${last}.html`;
     }
-    try {
-      const [cardsRes, spreadsRes] = await Promise.all([
-        fetch('./assets/data/cards.json'),
-        fetch('./assets/data/spreads.json')
-      ]);
-      const cardsJson = await cardsRes.json();
-      const spreadsJson = await spreadsRes.json();
-      return {
-        cards: cardsJson.cards || [],
-        spreads: spreadsJson.spreads || []
-      };
-    } catch (e) {
-      console.error('Failed to load Stardust data:', e);
-      return { cards: [], spreads: [] };
-    }
+    return last;
   }
 
-  function shuffleCrypto(arr) {
-    const copy = arr.slice();
-    const buf = new Uint32Array(copy.length);
-    crypto.getRandomValues(buf);
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = buf[i] % (i + 1);
-      const tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
-    }
-    return copy;
-  }
+  function enforceConsistentNav() {
+    const navList = document.getElementById('nav-links');
+    if (!navList) return;
+    const currentFile = normalizeRouteName(window.location.pathname);
 
-  function randomBoolCrypto() {
-    const buf = new Uint8Array(1);
-    crypto.getRandomValues(buf);
-    return (buf[0] & 1) === 1;
-  }
-
-  function dealSpread(cards, count, allowReversals) {
-    const shuffled = shuffleCrypto(cards);
-    return shuffled.slice(0, count).map(card => ({
-      card,
-      reversed: allowReversals ? randomBoolCrypto() : false
-    }));
-  }
-
-  function renderPlannedModules() {
-    const cfg = getConfig();
-    const modules = cfg.plannedModules || [];
-    const containers = document.querySelectorAll('#planned-modules-strip');
-    containers.forEach(el => {
-      if (!modules.length) return;
-      el.innerHTML =
-        '<span class="planned-label">Planned Modules:</span> ' +
-        modules.map(m =>
-          '<span class="planned-pill" title="' + esc(m.description) + '">' +
-          esc(m.title) + ' <small>(' + esc(m.status) + ')</small></span>'
-        ).join(' ');
-    });
-  }
-
-  function highlightMatches(text, query) {
-    const safe = esc(text);
-    if (!query || !query.trim()) return safe;
-    const tokens = Array.from(new Set(query.trim().split(/\s+/).filter(Boolean)))
-      .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    if (!tokens.length) return safe;
-    const re = new RegExp('(' + tokens.join('|') + ')', 'gi');
-    return safe.replace(re, '<mark>$1</mark>');
-  }
-
-  function formatNumberDisplay(card) {
-    if (card.suit === 'Major') {
-      const romans = [
-        '0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
-        'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'
-      ];
-      return romans[card.number] || String(card.number);
-    }
-    return card.title.split(' of ')[0];
-  }
-
-  function syncNavLinks(menu) {
-    const cfg = getConfig();
-    const items = Array.isArray(cfg.nav) ? cfg.nav : [];
-    if (!menu || !items.length) return;
-    const seg = ((typeof window !== 'undefined' && window.location && window.location.pathname) || '')
-      .split('/')
-      .pop()
-      .toLowerCase();
-    menu.innerHTML = items.map(function (item) {
-      const matches = Array.isArray(item.match) ? item.match : [];
-      const isCurrent = matches.indexOf(seg) !== -1;
-      return '<li><a href="' + esc(item.href) + '"' + (isCurrent ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a></li>';
+    navList.innerHTML = PUBLIC_NAV_ITEMS.map((item) => {
+      const targetFile = item.href.replace(/^\.\//, '');
+      const isCurrent = currentFile === targetFile;
+      const ariaAttr = isCurrent ? ' aria-current="page"' : '';
+      return `<li><a href="${item.href}"${ariaAttr}>${item.label}</a></li>`;
     }).join('');
   }
 
-  function initNav() {
-    const btn = document.getElementById('nav-toggle');
-    const menu = document.getElementById('nav-links');
-    if (menu) {
-      syncNavLinks(menu);
-    }
-    if (btn && menu) {
-      btn.addEventListener('click', function () {
-        const open = menu.classList.toggle('open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    }
-    renderPlannedModules();
+  enforceConsistentNav();
+
+  const toggle = document.getElementById('nav-toggle');
+  const links = document.getElementById('nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      links.classList.toggle('open', !expanded);
+    });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNav);
-  } else {
-    initNav();
+  const strip = document.getElementById('planned-modules-strip');
+  const cfg = window.StardustSiteConfig;
+  if (strip && cfg && Array.isArray(cfg.plannedModules)) {
+    strip.innerHTML = cfg.plannedModules
+      .map(m => `<span class="planned-pill">${typeof m === 'string' ? m : (m.label || m.name || '')}</span>`)
+      .filter(Boolean)
+      .join('');
   }
 
-  window.StardustCommon = {
-    esc: esc,
-    getConfig: getConfig,
-    loadStardustData: loadStardustData,
-    shuffleCrypto: shuffleCrypto,
-    randomBoolCrypto: randomBoolCrypto,
-    dealSpread: dealSpread,
-    highlightMatches: highlightMatches,
-    formatNumberDisplay: formatNumberDisplay
-  };
+  window.StardustCommon = Object.assign({}, window.StardustCommon || {}, {
+    PUBLIC_NAV_ITEMS,
+    enforceConsistentNav
+  });
 })();
