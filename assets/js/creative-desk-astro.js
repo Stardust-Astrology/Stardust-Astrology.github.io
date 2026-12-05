@@ -1,9 +1,10 @@
 /**
  * STARDUST ASTROLOGY — Creative Desk 50/50 Split Workbench, Popout Preview & Publish (T-07)
  * Provides a 50/50 split reading and authoring desk with zoom/pan/declutter/presets/hidden-controls,
- * encrypted Natal Profile Vault integration (STARDUST_VAULT), live Exposed Bodies Table,
- * immutable Save State checkpoint capture, side-by-side popout preview with spellcheck="true",
- * and Publish to Site workflow pushing to spaceweather:day:YYYY-MM-DD and spaceweather:latest.
+ * encrypted Natal Profile Vault integration (STARDUST_VAULT), Natal Intake tab/drawer for targeted
+ * private Space Weather bi-wheel readings, live Exposed Bodies Table, immutable Save State checkpoint
+ * capture, side-by-side popout preview with spellcheck="true", and Publish to Site workflow pushing
+ * to spaceweather:day:YYYY-MM-DD and spaceweather:latest.
  */
 (function (global) {
   "use strict";
@@ -62,6 +63,7 @@
             <select id="cdNatalProfileSelect" aria-label="Encrypted Natal Profile">
               <option value="">No Natal Profile</option>
             </select>
+            <button type="button" class="wheel-ctrl-btn" id="cdToggleIntakeBtn">Natal Intake</button>
           </div>
           <div class="cd-astro-actions">
             <button type="button" class="wheel-ctrl-btn" id="cdSaveCheckpointBtn">Save State</button>
@@ -71,6 +73,10 @@
         </div>
 
         <div class="cd-astro-status" id="cdAstroStatus">Stardust Astrology workbench ready.</div>
+
+        <div id="cdNatalIntakeDrawer" class="cd-intake-drawer" hidden>
+          <div id="cdNatalIntakeMount"></div>
+        </div>
 
         <div class="cd-astro-split">
           <section class="cd-astro-pane cd-pane-left" aria-label="Chart & Exposed Bodies">
@@ -124,6 +130,9 @@
     const passphraseInput = hostElement.querySelector("#cdVaultPassphrase");
     const unlockBtn = hostElement.querySelector("#cdUnlockVaultBtn");
     const profileSelect = hostElement.querySelector("#cdNatalProfileSelect");
+    const toggleIntakeBtn = hostElement.querySelector("#cdToggleIntakeBtn");
+    const intakeDrawer = hostElement.querySelector("#cdNatalIntakeDrawer");
+    const intakeMountEl = hostElement.querySelector("#cdNatalIntakeMount");
     const saveCheckpointBtn = hostElement.querySelector("#cdSaveCheckpointBtn");
     const previewPopoutBtn = hostElement.querySelector("#cdPreviewPopoutBtn");
     const publishSiteBtn = hostElement.querySelector("#cdPublishSiteBtn");
@@ -151,6 +160,52 @@
 
     function setStatus(msg) {
       if (statusEl) statusEl.textContent = msg;
+    }
+
+    function applyTargetedNatalReading(profile) {
+      if (!profile) return;
+      activeNatalProfile = profile;
+      modeSelect.value = "bi_wheel";
+      controller.setState({
+        mode: "bi_wheel",
+        timestampIso: new Date().toISOString(),
+        houseSystem: profile.preferredHouseSystem || "whole_sign",
+        unknownBirthTime: Boolean(profile.unknownBirthTime),
+        layers: {
+          innerNatalRing: true,
+          outerTransitRing: true,
+          houseCusps: !profile.unknownBirthTime,
+          aspectLines: true,
+          crossRingAspects: true
+        }
+      });
+      if (!titleInput.value || titleInput.value === "Daily Space Weather Dispatch") {
+        titleInput.value = `Targeted Space Weather Reading • ${profile.displayName}`;
+      }
+      const focusLine = profile.privateNotes
+        ? `Target: ${profile.displayName} (${profile.birthDate}${profile.unknownBirthTime ? ", time unknown" : ` ${profile.birthTime}`}) — Focus: ${profile.privateNotes}`
+        : `Target: ${profile.displayName} (${profile.birthDate}${profile.unknownBirthTime ? ", time unknown" : ` ${profile.birthTime}`})`;
+      if (!noteEditor.value.includes(focusLine)) {
+        noteEditor.value = noteEditor.value ? `${focusLine}\n\n${noteEditor.value}` : `${focusLine}\n`;
+      }
+      intakeDrawer.hidden = true;
+      setStatus(`Targeted bi-wheel Space Weather reading active for ${profile.displayName}.`);
+    }
+
+    if (global.StardustNatalIntake?.mount && intakeMountEl) {
+      global.StardustNatalIntake.mount(intakeMountEl, {
+        vaultClient,
+        onSubmitProfile: (profile) => {
+          setStatus(`Computed natal profile for ${profile.displayName}. Click "Use in Private Space Weather Reading" to switch to targeted bi-wheel mode.`);
+        },
+        onApplyToPrivateSpaceWeather: applyTargetedNatalReading
+      });
+    }
+
+    if (toggleIntakeBtn && intakeDrawer) {
+      toggleIntakeBtn.addEventListener("click", () => {
+        intakeDrawer.hidden = !intakeDrawer.hidden;
+      });
     }
 
     function renderCheckpointList() {
@@ -352,12 +407,13 @@
       controller,
       wheel,
       vaultClient,
+      applyTargetedNatalReading,
       publishNow: () => publishSiteBtn.click()
     };
   }
 
   global.StardustCreativeDeskAstro = {
-    version: "1.0.0",
+    version: "1.1.0",
     mount: mountCreativeDeskAstro
   };
   if (typeof module !== "undefined" && module.exports) {
