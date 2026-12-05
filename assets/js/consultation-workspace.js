@@ -2,8 +2,9 @@
  * STARDUST ASTROLOGY — Consultation Workspace & Client Handoff Controller
  * Dedicated creator/consultation workspace for Janie to:
  *   1. Unlock STARDUST_VAULT and pick a saved client/subject profile (or jump straight to Natal Intake).
- *   2. Browse and toggle placements grouped logically (Luminaries & Personal, Social & Outer,
- *      Nodes & Chiron, Asteroids & Centaurs) across space_weather, natal, and bi_wheel modes.
+ *   2. Browse and toggle placements grouped logically across Luminaries & Personal, Social & Outer,
+ *      Lunar Nodes & Chiron, Major Asteroids & Goddesses, Centaurs & Minor Bodies, and
+ *      Angles, Lots & Reference Points across space_weather, natal, and bi_wheel modes.
  *   3. Capture checkpoints, write notes, and export a clean consultation summary / mailto draft
  *      in a couple of clicks without mixing into public navigation.
  */
@@ -35,7 +36,7 @@
     },
     {
       id: "nodes_chiron",
-      label: "Nodes & Chiron",
+      label: "Lunar Nodes & Chiron",
       bodies: [
         ["northNode", "North Node ☊"],
         ["southNode", "South Node ☋"],
@@ -43,15 +44,39 @@
       ]
     },
     {
-      id: "asteroids_centaurs",
-      label: "Asteroids & Centaurs",
+      id: "asteroids_goddesses",
+      label: "Major Asteroids & Goddesses",
       bodies: [
         ["ceres", "Ceres ⚳"],
         ["pallas", "Pallas ⚴"],
         ["juno", "Juno ⚵"],
         ["vesta", "Vesta ⚶"],
+        ["hygiea", "Hygiea"],
+        ["astraea", "Astraea"],
+        ["juno_lilith", "Lilith (Mean/True) ⚸"]
+      ]
+    },
+    {
+      id: "centaurs_minor",
+      label: "Centaurs & Minor Bodies",
+      bodies: [
         ["pholus", "Pholus"],
-        ["nessus", "Nessus"]
+        ["nessus", "Nessus"],
+        ["chariklo", "Chariklo"],
+        ["asbolus", "Asbolus"],
+        ["erida", "Eris"]
+      ]
+    },
+    {
+      id: "angles_lots_points",
+      label: "Angles, Lots & Reference Points",
+      bodies: [
+        ["ascendant", "Ascendant (ASC)"],
+        ["midheaven", "Midheaven (MC)"],
+        ["descendant", "Descendant (DSC)"],
+        ["imumCoeli", "Imum Coeli (IC)"],
+        ["partOfFortune", "Part of Fortune ⊗"],
+        ["vertex", "Vertex"]
       ]
     }
   ];
@@ -476,7 +501,7 @@
   }
 
   global.StardustConsultationWorkspace = {
-    version: "1.0.0",
+    version: "1.1.0",
     placementGroups: PLACEMENT_GROUPS,
     mount: mountConsultationWorkspace
   };
