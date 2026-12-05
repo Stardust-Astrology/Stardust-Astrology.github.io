@@ -5,7 +5,8 @@
  *      cusps cleanly without NaN or errors).
  *   2. Optionally encrypts and saves the profile into STARDUST_VAULT via StardustNatalVault (PBKDF2 + AES-GCM).
  *   3. Computes a client-side natal or bi-wheel chart via StardustAstroEngine & StardustChartState
- *      and renders it on a StardustZodiacWheel + Exposed Bodies Table.
+ *      and renders it on a StardustZodiacWheel + Exposed Bodies Table, plus supports injecting
+ *      targeted natal/bi-wheel reading context into a private Space Weather reading session.
  */
 (function (global) {
   "use strict";
@@ -27,6 +28,8 @@
     const vaultClient = opts.vaultClient || (global.StardustNatalVault?.createClient
       ? global.StardustNatalVault.createClient()
       : null);
+
+    let lastComputedProfile = null;
 
     hostElement.innerHTML = `
       <div class="ni-shell">
@@ -112,6 +115,7 @@
 
           <div class="ni-actions">
             <button type="submit" class="btn btn-primary" id="niSubmitBtn">Compute Natal Chart</button>
+            <button type="button" class="btn btn-secondary" id="niUseInPrivateSpaceWeatherBtn" disabled>Use in Private Space Weather Reading</button>
             <button type="button" class="btn btn-secondary" id="niClearBtn">Clear Form</button>
           </div>
 
@@ -142,6 +146,7 @@
     const notesInput = hostElement.querySelector("#niNotes");
     const passphraseInput = hostElement.querySelector("#niPassphrase");
     const saveVaultCb = hostElement.querySelector("#niSaveVault");
+    const useInPrivateBtn = hostElement.querySelector("#niUseInPrivateSpaceWeatherBtn");
     const clearBtn = hostElement.querySelector("#niClearBtn");
     const statusEl = hostElement.querySelector("#niStatus");
     const previewPanel = hostElement.querySelector("#niPreviewPanel");
@@ -200,6 +205,23 @@
       };
     }
 
+    function activateTargetedSpaceWeather(profile) {
+      if (!profile) return;
+      if (typeof opts.onApplyToPrivateSpaceWeather === "function") {
+        opts.onApplyToPrivateSpaceWeather(profile);
+      }
+      setStatus(`Applied ${profile.displayName}'s natal chart to Private Space Weather (targeted bi-wheel reading active).`);
+    }
+
+    useInPrivateBtn.addEventListener("click", () => {
+      const targetProfile = lastComputedProfile || (dateInput.value ? readFormProfile() : null);
+      if (!targetProfile || !targetProfile.birthDate) {
+        setStatus("Enter a birth date and compute the natal chart first.", true);
+        return;
+      }
+      activateTargetedSpaceWeather(targetProfile);
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!dateInput.value) {
@@ -209,6 +231,8 @@
       }
 
       const profile = readFormProfile();
+      lastComputedProfile = profile;
+      useInPrivateBtn.disabled = false;
       const birthIso = buildBirthIso();
 
       if (!wheel) {
@@ -274,6 +298,8 @@
 
     clearBtn.addEventListener("click", () => {
       form.reset();
+      lastComputedProfile = null;
+      useInPrivateBtn.disabled = true;
       syncTimeFieldState();
       previewPanel.hidden = true;
       setStatus("Intake form cleared.");
@@ -286,7 +312,7 @@
   }
 
   global.StardustNatalIntake = {
-    version: "1.0.0",
+    version: "1.1.0",
     mount: mountNatalIntakeForm
   };
   if (typeof module !== "undefined" && module.exports) {
