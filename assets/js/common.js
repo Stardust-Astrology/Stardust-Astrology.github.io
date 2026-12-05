@@ -8,8 +8,6 @@
     { href: './draw.html', label: 'Card Draw' },
     { href: './spreads.html', label: 'Spreads' },
     { href: './stellarcartography.html', label: 'Space Weather' },
-    { href: './natal.html', label: 'Natal Intake' },
-    { href: './consultation.html', label: 'Consultation' },
     { href: './musings.html', label: 'Musings' },
     { href: './socials.html', label: 'Socials' },
     { href: './downloads.html', label: 'Downloads' }
