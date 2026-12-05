@@ -20,7 +20,7 @@
   }
 
   function mountNatalIntakeForm(hostElement, options = {}) {
-    if (!hostElement || !global.StardustAstroEngine || !global.StardustZodiacWheel || !global.StardustChartState) {
+    if (!hostElement) {
       return null;
     }
 
@@ -155,6 +155,7 @@
     const wheelHost = hostElement.querySelector("#niWheelHost");
     const tableHost = hostElement.querySelector("#niTableHost");
 
+    const hasChartEngine = Boolean(global.StardustAstroEngine && global.StardustZodiacWheel && global.StardustChartState);
     let wheel = null;
     let controller = null;
 
@@ -235,41 +236,51 @@
       useInPrivateBtn.disabled = false;
       const birthIso = buildBirthIso();
 
-      if (!wheel) {
-        wheel = global.StardustZodiacWheel.create(wheelHost, { mode: "natal" });
-      }
-      if (!controller) {
-        controller = global.StardustChartState.createController({
-          timestampIso: birthIso,
-          wheel,
-          tableContainer: tableHost,
-          natalProfile: profile
-        });
-      }
-
-      controller.setState({
-        mode: "natal",
-        timestampIso: birthIso,
-        houseSystem: profile.preferredHouseSystem,
-        unknownBirthTime: profile.unknownBirthTime,
-        layers: {
-          innerNatalRing: true,
-          outerTransitRing: false,
-          houseCusps: !profile.unknownBirthTime,
-          crossRingAspects: false
+      if (hasChartEngine) {
+        if (!wheel) {
+          wheel = global.StardustZodiacWheel.create(wheelHost, { mode: "natal" });
         }
-      });
+        if (!controller) {
+          controller = global.StardustChartState.createController({
+            timestampIso: birthIso,
+            wheel,
+            tableContainer: tableHost,
+            natalProfile: profile
+          });
+        }
 
-      previewPanel.hidden = false;
-      previewTitle.textContent = `Natal Chart • ${profile.displayName}`;
-      previewMeta.textContent = profile.unknownBirthTime
-        ? `${profile.birthDate} • Time Unknown (Houses Suppressed: "—")`
-        : `${profile.birthDate} at ${profile.birthTime} • ${profile.birthPlace.label} (${profile.preferredHouseSystem})`;
+        controller.setState({
+          mode: "natal",
+          timestampIso: birthIso,
+          houseSystem: profile.preferredHouseSystem,
+          unknownBirthTime: profile.unknownBirthTime,
+          layers: {
+            innerNatalRing: true,
+            outerTransitRing: false,
+            houseCusps: !profile.unknownBirthTime,
+            crossRingAspects: false
+          }
+        });
+
+        previewPanel.hidden = false;
+        previewTitle.textContent = `Natal Chart • ${profile.displayName}`;
+        previewMeta.textContent = profile.unknownBirthTime
+          ? `${profile.birthDate} • Time Unknown (Houses Suppressed: "—")`
+          : `${profile.birthDate} at ${profile.birthTime} • ${profile.birthPlace.label} (${profile.preferredHouseSystem})`;
+      } else {
+        previewPanel.hidden = false;
+        previewTitle.textContent = `Natal Intake Captured • ${profile.displayName}`;
+        previewMeta.textContent = profile.unknownBirthTime
+          ? `${profile.birthDate} • Time Unknown (Houses Suppressed: "—")`
+          : `${profile.birthDate} at ${profile.birthTime} • ${profile.birthPlace.label}`;
+        wheelHost.innerHTML = "";
+        tableHost.innerHTML = `<p class="ni-muted">Profile staged for consultation session (${escapeHtml(profile.birthDate)}).</p>`;
+      }
 
       let vaultSavedMsg = "";
       if (saveVaultCb.checked) {
         if (!vaultClient) {
-          setStatus("Natal chart computed, but Vault client is unavailable.", true);
+          setStatus("Natal profile captured, but Vault client is unavailable.", true);
           return;
         }
         const secret = passphraseInput.value;
@@ -285,12 +296,14 @@
           const created = await vaultClient.createProfile(profile, secret);
           vaultSavedMsg = ` Encrypted & saved to Vault (ID: ${created.profile.profileId}).`;
         } catch (err) {
-          setStatus(`Chart computed, but Vault save failed: ${err.message}`, true);
+          setStatus(`Profile captured, but Vault save failed: ${err.message}`, true);
           return;
         }
       }
 
-      setStatus(`Natal chart computed for ${profile.displayName}.${vaultSavedMsg}`);
+      setStatus(hasChartEngine
+        ? `Natal chart computed for ${profile.displayName}.${vaultSavedMsg}`
+        : `Intake profile ready for ${profile.displayName}.${vaultSavedMsg}`);
       if (typeof opts.onSubmitProfile === "function") {
         opts.onSubmitProfile(profile);
       }
@@ -312,7 +325,7 @@
   }
 
   global.StardustNatalIntake = {
-    version: "1.1.0",
+    version: "1.2.0",
     mount: mountNatalIntakeForm
   };
   if (typeof module !== "undefined" && module.exports) {
