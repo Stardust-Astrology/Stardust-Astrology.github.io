@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardust Astrology — Ephemeris Adapter Verification Harness</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6e8ef; padding: 1.5rem; line-height: 1.5; }
+    h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .meta { color: #9aa4b2; font-size: 0.9rem; margin-bottom: 1rem; }
+    button { background: #2d5bff; color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.88rem; }
+    th, td { border: 1px solid #262b38; padding: 0.45rem 0.6rem; text-align: left; }
+    th { background: #181c26; }
+    .pass { color: #4ade80; font-weight: 600; }
+    .fail { color: #f87171; font-weight: 600; }
+    .warn { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <h1>Stardust Ephemeris Adapter — Isolated Browser Harness</h1>
+  <div class="meta">
+    Isolated verification sandbox (no PII, no vault access). Load your Swiss Ephemeris WASM adapter and validate against independent Swiss Ephemeris reference longitudes (tolerance: &plusmn;0.05&deg;).
+  </div>
+
+  <button id="run-btn">Run Sun Reference Check</button>
+  <span id="summary" style="margin-left: 1rem;"></span>
+
+  <table>
+    <thead>
+      <tr>
+        <th>UTC Timestamp</th>
+        <th>Expected Sun (&deg;)</th>
+        <th>Computed Sun (&deg;)</th>
+        <th>Wrapped Delta (&deg;)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="results-body"></tbody>
+  </table>
+
+  <script type="module">
+    const REFERENCE_CASES = [
+      { utc: '2000-01-01T00:00:00Z', expectedDeg: 279.8594 },
+      { utc: '2026-03-20T12:00:00Z', expectedDeg: 359.8854 },
+      { utc: '2026-06-21T00:00:00Z', expectedDeg: 89.6260 },
+      { utc: '2026-09-22T00:00:00Z', expectedDeg: 178.9380 },
+      { utc: '2026-12-21T00:00:00Z', expectedDeg: 269.1460 }
+    ];
+
+    const TOLERANCE_DEG = 0.05;
+
+    function wrapDelta(actual, expected) {
+      let d = (actual - expected) % 360;
+      if (d >= 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    }
+
+    async function computeSunLongitudeStub(utcIsoString) {
+      throw new Error('Wire Swiss Ephemeris WASM adapter into computeSunLongitudeStub() before running.');
+    }
+
+    document.getElementById('run-btn').addEventListener('click', async () => {
+      const tbody = document.getElementById('results-body');
+      const summary = document.getElementById('summary');
+      tbody.innerHTML = '';
+      let passed = 0;
+
+      for (const row of REFERENCE_CASES) {
+        const tr = document.createElement('tr');
+        try {
+          const actual = await computeSunLongitudeStub(row.utc);
+          const delta = wrapDelta(actual, row.expectedDeg);
+          const ok = Math.abs(delta) <= TOLERANCE_DEG;
+          if (ok) passed++;
+
+          tr.innerHTML = `
+            <td>${row.utc}</td>
+            <td>${row.expectedDeg.toFixed(4)}&deg;</td>
+            <td>${actual.toFixed(4)}&deg;</td>
+            <td>${delta >= 0 ? '+' : ''}${delta.toFixed(4)}&deg;</td>
+            <td class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</td>
+          `;
+        } catch (err) {
+          tr.innerHTML = `
+            <td>${row.utc}</td>
+            <td>${row.expectedDeg.toFixed(4)}&deg;</td>
+            <td colspan="2" class="warn">${err.message}</td>
+            <td class="warn">PENDING WIRING</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      }
+
+      summary.textContent = `Passed: ${passed} / ${REFERENCE_CASES.length}`;
+    });
+  </script>
+</body>
+</html>
