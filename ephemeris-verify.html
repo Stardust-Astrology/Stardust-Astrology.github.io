@@ -35,8 +35,8 @@
   </style>
 </head>
 <body>
-  <h1>Stardust Heliocentric Ephemeris v2.1.19 Verification Harness</h1>
-  <p>Tests heliocentric ecliptic longitudes (`EclipticLongitude`), DMS boundary formatting, motion states, and fail-closed gates without external network calls.</p>
+  <h1>Stardust Heliocentric v2.1.19 Verification Harness</h1>
+  <p>Tests Sun-centered heliocentric ecliptic longitudes (`EclipticLongitude`), DMS boundary formatting, motion states, and fail-closed gates on `stardustastrology.net`.</p>
   <div>
     <button id="run-checks-btn" type="button">Run Verification Checks</button>
     <button id="run-bench-btn" type="button">Run 1,200-Chart Determinism Check</button>
@@ -47,12 +47,11 @@
     import {
       ENGINE_METADATA,
       formatEclipticLongitude,
-      evaluateVerifiedPositions
-    } from './assets/js/astro-engine.js';
-    import {
+      evaluateVerifiedPositions,
       sanitizeBridgeRequest,
-      getVerifiedChartPositions
-    } from './assets/js/astro-engine-containment.js';
+      getVerifiedChartPositions,
+      getHeliocentricBridgeSnapshot
+    } from './assets/js/astro-bridge-entry.js';
 
     const out = document.getElementById('verify-output');
 
@@ -61,6 +60,8 @@
       const assert = (name, cond, detail = '') => {
         checks.push({ name, pass: Boolean(cond), detail });
       };
+
+      assert('Reference frame is heliocentric', ENGINE_METADATA.referenceFrame === 'heliocentric', ENGINE_METADATA.referenceFrame);
 
       const dmsOneArcmin = formatEclipticLongitude(1 / 60);
       assert(
@@ -133,17 +134,26 @@
       });
       assert('Asteroids/Chiron gated fail-closed', gateAsteroids.ok === false && gateAsteroids.status === 'GATED_UNVERIFIED_ASTEROIDS');
 
+      const invalidList = sanitizeBridgeRequest({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        bodies: null
+      });
+      assert(
+        'Non-array bodies rejected instead of expanding to all bodies',
+        invalidList.ok === false && invalidList.status === 'INVALID_BODY_LIST'
+      );
+
       const emptyPreset = sanitizeBridgeRequest({
         timestampUtc: '2026-12-06T12:00:00Z',
         bodies: ['northNode', 'chiron']
       });
       assert(
-        'Preset with only rejected bodies stays empty instead of expanding to all bodies',
-        emptyPreset.hadExplicitBodyList === true && emptyPreset.bodies.length === 0 && emptyPreset.rejectedBodies.length === 2
+        'Preset with only rejected bodies stays empty',
+        emptyPreset.ok === true && emptyPreset.hadExplicitBodyList === true && emptyPreset.bodies.length === 0
       );
 
       if (globalThis.Astronomy) {
-        const evalRes = getVerifiedChartPositions(
+        const evalRes = getHeliocentricBridgeSnapshot(
           { timestampUtc: '2026-12-06T12:00:00Z', astroLib: globalThis.Astronomy },
           { allowBridge: true }
         );
@@ -155,7 +165,7 @@
           });
         assert('Heliocentric body evaluation finite & in-range', allSupportedPresent);
       } else {
-        assert('Astronomy global presence (load pinned astronomy.browser.min.js)', false, 'globalThis.Astronomy not loaded');
+        assert('Astronomy global presence (bundled via astro-bridge-entry.js)', false, 'globalThis.Astronomy not loaded');
       }
 
       const passedCount = checks.filter((c) => c.pass).length;
@@ -167,7 +177,7 @@
 
     function runDeterminismCheck() {
       if (!globalThis.Astronomy) {
-        out.textContent = 'globalThis.Astronomy is not loaded; load pinned astronomy.browser.min.js first.';
+        out.textContent = 'globalThis.Astronomy is not loaded.';
         return;
       }
       const startMs = performance.now();
