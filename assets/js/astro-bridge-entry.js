@@ -3,6 +3,8 @@
  * Loads pinned same-origin Astronomy Engine v2.1.19 (MIT) and connects
  * `astro-engine.js` and `astro-engine-containment.js` cleanly for ES-module
  * consumers without classic-script `export` syntax errors or unverified fallbacks.
+ * Also bridges a clean heliocentric adapter API onto `globalThis.StardustHelioBridge`
+ * so `space-weather-page.js` and `space-weather-archive.js` can consume it cleanly.
  */
 
 import './astronomy.browser.min.js';
@@ -72,6 +74,23 @@ export function getHeliocentricBridgeSnapshot(
     { allowBridge }
   );
 }
+
+const bridgeApi = Object.freeze({
+  referenceFrame: 'heliocentric',
+  ENGINE_METADATA,
+  BRIDGE_DATE_WINDOW,
+  ASTRO_ENGINE_STATE,
+  SUPPORTED_CAPABILITIES,
+  getHeliocentricBridgeSnapshot,
+  getVerifiedChartPositions,
+  evaluateVerifiedPositions,
+  sanitizeBridgeRequest,
+  isTimestampWithinBridgeWindow,
+  formatEclipticLongitude,
+  computeMotionState
+});
+
+globalThis.StardustHelioBridge = bridgeApi;
 
 export {
   ENGINE_METADATA,
