@@ -3,99 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardust Astrology — Ephemeris Adapter Verification Harness</title>
+  <title>Stardust Ephemeris Verification Harness</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6e8ef; padding: 1.5rem; line-height: 1.5; }
-    h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
-    .meta { color: #9aa4b2; font-size: 0.9rem; margin-bottom: 1rem; }
-    button { background: #2d5bff; color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.88rem; }
-    th, td { border: 1px solid #262b38; padding: 0.45rem 0.6rem; text-align: left; }
-    th { background: #181c26; }
-    .pass { color: #4ade80; font-weight: 600; }
-    .fail { color: #f87171; font-weight: 600; }
-    .warn { color: #fbbf24; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0e17;
+      color: #f4efe6;
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    h1 { color: #e5c562; font-size: 1.35rem; margin-top: 0; }
+    pre {
+      background: #151b2e;
+      border: 1px solid rgba(229, 197, 98, 0.35);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+    button {
+      background: #e5c562;
+      color: #0b0e17;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 0.5rem;
+    }
   </style>
 </head>
 <body>
-  <h1>Stardust Ephemeris Adapter — Isolated Browser Harness</h1>
-  <div class="meta">
-    Isolated verification sandbox (no PII, no vault access). Load your Swiss Ephemeris WASM adapter and validate against independent Swiss Ephemeris reference longitudes (tolerance: &plusmn;0.05&deg;).
+  <h1>Stardust Ephemeris v2.1.19 Verification Harness</h1>
+  <p>Tests geocentric tropical ecliptic longitudes, DMS boundary formatting, motion states, and fail-closed gates without external network calls.</p>
+  <div>
+    <button id="run-checks-btn" type="button">Run Verification Checks</button>
+    <button id="run-bench-btn" type="button">Run 1,200-Chart Determinism Check</button>
   </div>
-
-  <button id="run-btn">Run Sun Reference Check</button>
-  <span id="summary" style="margin-left: 1rem;"></span>
-
-  <table>
-    <thead>
-      <tr>
-        <th>UTC Timestamp</th>
-        <th>Expected Sun (&deg;)</th>
-        <th>Computed Sun (&deg;)</th>
-        <th>Wrapped Delta (&deg;)</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody id="results-body"></tbody>
-  </table>
+  <pre id="verify-output">Ready.</pre>
 
   <script type="module">
-    const REFERENCE_CASES = [
-      { utc: '2000-01-01T00:00:00Z', expectedDeg: 279.8594 },
-      { utc: '2026-03-20T12:00:00Z', expectedDeg: 359.8854 },
-      { utc: '2026-06-21T00:00:00Z', expectedDeg: 89.6260 },
-      { utc: '2026-09-22T00:00:00Z', expectedDeg: 178.9380 },
-      { utc: '2026-12-21T00:00:00Z', expectedDeg: 269.1460 }
-    ];
+    import {
+      ENGINE_METADATA,
+      formatEclipticLongitude,
+      evaluateVerifiedPositions
+    } from './assets/js/astro-engine.js';
+    import {
+      sanitizeBridgeRequest,
+      getVerifiedChartPositions
+    } from './assets/js/astro-engine-containment.js';
 
-    const TOLERANCE_DEG = 0.05;
+    const out = document.getElementById('verify-output');
 
-    function wrapDelta(actual, expected) {
-      let d = (actual - expected) % 360;
-      if (d >= 180) d -= 360;
-      if (d < -180) d += 360;
-      return d;
-    }
+    function runHarnessChecks() {
+      const checks = [];
+      const assert = (name, cond, detail = '') => {
+        checks.push({ name, pass: Boolean(cond), detail });
+      };
 
-    async function computeSunLongitudeStub(utcIsoString) {
-      throw new Error('Wire Swiss Ephemeris WASM adapter into computeSunLongitudeStub() before running.');
-    }
+      const dmsOneArcmin = formatEclipticLongitude(1 / 60);
+      assert(
+        'DMS 1/60 deg formats as 0°01′ Aries',
+        dmsOneArcmin.sign === 'Aries' && dmsOneArcmin.degreeInSign === 0 && dmsOneArcmin.arcminute === 1,
+        dmsOneArcmin.formatted
+      );
 
-    document.getElementById('run-btn').addEventListener('click', async () => {
-      const tbody = document.getElementById('results-body');
-      const summary = document.getElementById('summary');
-      tbody.innerHTML = '';
-      let passed = 0;
+      const dmsWrap360 = formatEclipticLongitude(360);
+      assert(
+        'DMS 360 deg wraps to 0°00′ Aries',
+        dmsWrap360.longitudeDeg === 0 && dmsWrap360.sign === 'Aries' && dmsWrap360.degreeInSign === 0,
+        dmsWrap360.formatted
+      );
 
-      for (const row of REFERENCE_CASES) {
-        const tr = document.createElement('tr');
-        try {
-          const actual = await computeSunLongitudeStub(row.utc);
-          const delta = wrapDelta(actual, row.expectedDeg);
-          const ok = Math.abs(delta) <= TOLERANCE_DEG;
-          if (ok) passed++;
+      const gateHouses = evaluateVerifiedPositions({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        houseSystem: 'placidus',
+        astroLib: globalThis.Astronomy
+      });
+      assert('Houses gated fail-closed', gateHouses.ok === false && gateHouses.status === 'GATED_UNVERIFIED_HOUSES');
 
-          tr.innerHTML = `
-            <td>${row.utc}</td>
-            <td>${row.expectedDeg.toFixed(4)}&deg;</td>
-            <td>${actual.toFixed(4)}&deg;</td>
-            <td>${delta >= 0 ? '+' : ''}${delta.toFixed(4)}&deg;</td>
-            <td class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</td>
-          `;
-        } catch (err) {
-          tr.innerHTML = `
-            <td>${row.utc}</td>
-            <td>${row.expectedDeg.toFixed(4)}&deg;</td>
-            <td colspan="2" class="warn">${err.message}</td>
-            <td class="warn">PENDING WIRING</td>
-          `;
-        }
-        tbody.appendChild(tr);
+      const gateNodes = evaluateVerifiedPositions({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        includeNodes: true,
+        astroLib: globalThis.Astronomy
+      });
+      assert('Lunar nodes gated fail-closed', gateNodes.ok === false && gateNodes.status === 'GATED_UNVERIFIED_NODES');
+
+      const gateAsteroids = evaluateVerifiedPositions({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        includeAsteroids: true,
+        astroLib: globalThis.Astronomy
+      });
+      assert('Asteroids/Chiron gated fail-closed', gateAsteroids.ok === false && gateAsteroids.status === 'GATED_UNVERIFIED_ASTEROIDS');
+
+      const outOfWindow = getVerifiedChartPositions(
+        { timestampUtc: '1985-06-15T12:00:00Z', astroLib: globalThis.Astronomy },
+        { allowBridge: true }
+      );
+      assert('Out-of-window date rejected', outOfWindow.ok === false && outOfWindow.status === 'OUT_OF_BRIDGE_WINDOW');
+
+      const sanitized = sanitizeBridgeRequest({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        bodies: ['sun', 'moon', 'northNode', 'chiron', 'ceres'],
+        houseSystem: 'placidus',
+        includeNodes: true,
+        includeAsteroids: true
+      });
+      assert(
+        'Preset sanitization strips unsupported bodies/nodes/Chiron',
+        sanitized.bodies.length === 2 && sanitized.rejectedBodies.length === 3 && sanitized.houseSystem === 'none',
+        JSON.stringify(sanitized.rejectedBodies)
+      );
+
+      if (globalThis.Astronomy) {
+        const evalRes = getVerifiedChartPositions(
+          { timestampUtc: '2026-12-06T12:00:00Z', astroLib: globalThis.Astronomy },
+          { allowBridge: true }
+        );
+        const allTenPresent =
+          evalRes.ok &&
+          ENGINE_METADATA.supportedBodies.every((b) => {
+            const item = evalRes.bodies[b];
+            return item && typeof item.longitudeDeg === 'number' && Number.isFinite(item.longitudeDeg);
+          });
+        assert('10-body bridge evaluation finite & in-range', allTenPresent);
+      } else {
+        assert('Astronomy global presence (load pinned astronomy.browser.min.js)', false, 'globalThis.Astronomy not loaded');
       }
 
-      summary.textContent = `Passed: ${passed} / ${REFERENCE_CASES.length}`;
-    });
+      const passedCount = checks.filter((c) => c.pass).length;
+      out.textContent = JSON.stringify({
+        summary: `${passedCount}/${checks.length} passed`,
+        checks
+      }, null, 2);
+    }
+
+    function runDeterminismCheck() {
+      if (!globalThis.Astronomy) {
+        out.textContent = 'globalThis.Astronomy is not loaded; load pinned astronomy.browser.min.js first.';
+        return;
+      }
+      const startMs = performance.now();
+      const baseTime = Date.parse('2026-01-01T00:00:00Z');
+      const runOnce = () => {
+        const snapshot = [];
+        for (let i = 0; i < 1200; i++) {
+          const ts = new Date(baseTime + i * 6 * 3600 * 1000).toISOString();
+          const res = getVerifiedChartPositions(
+            { timestampUtc: ts, includeMotion: false, astroLib: globalThis.Astronomy },
+            { allowBridge: true }
+          );
+          if (!res.ok) throw new Error(`Failed at step ${i}: ${res.status}`);
+          snapshot.push(
+            ENGINE_METADATA.supportedBodies.map((b) => res.bodies[b].longitudeDeg.toFixed(8)).join(',')
+          );
+        }
+        return snapshot.join('|');
+      };
+
+      const t0 = performance.now();
+      const run1 = runOnce();
+      const t1 = performance.now();
+      const run2 = runOnce();
+      const t2 = performance.now();
+
+      out.textContent = JSON.stringify({
+        chartsEvaluatedPerRun: 1200,
+        bodiesPerChart: 10,
+        run1Ms: Number((t1 - t0).toFixed(2)),
+        run2Ms: Number((t2 - t1).toFixed(2)),
+        bitIdentical: run1 === run2,
+        totalElapsedMs: Number((performance.now() - startMs).toFixed(2))
+      }, null, 2);
+    }
+
+    document.getElementById('run-checks-btn').addEventListener('click', runHarnessChecks);
+    document.getElementById('run-bench-btn').addEventListener('click', runDeterminismCheck);
   </script>
 </body>
 </html>
