@@ -134,7 +134,18 @@
     }
 
     function renderArchive(dateStr) {
-      selectedArchiveDate = dateStr;
+      const parsedMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+      if (parsedMatch) {
+        archiveYear = Number(parsedMatch[1]);
+        archiveMonth = Number(parsedMatch[2]) - 1;
+      }
+
+      const maxDay = new Date(Date.UTC(archiveYear, archiveMonth + 1, 0)).getUTCDate();
+      const rawDay = parsedMatch ? Number(parsedMatch[3]) : 1;
+      const safeDay = Math.min(Math.max(rawDay || 1, 1), maxDay);
+      const clampedDate = `${archiveYear}-${String(archiveMonth + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+      selectedArchiveDate = clampedDate;
+
       if (window.StardustSpaceWeatherArchive && archiveCalEl) {
         window.StardustSpaceWeatherArchive.renderMonthCalendar({
           container: archiveCalEl,
@@ -146,20 +157,17 @@
             renderArchive(pickedDate);
           },
           onChangeMonth: (nextYear, nextMonthIndex) => {
-            archiveYear = nextYear;
-            archiveMonth = nextMonthIndex;
-            const dayPart = selectedArchiveDate.slice(8, 10) || '01';
-            const maxDay = new Date(Date.UTC(archiveYear, archiveMonth + 1, 0)).getUTCDate();
-            const safeDay = String(Math.min(Number(dayPart) || 1, maxDay)).padStart(2, '0');
-            selectedArchiveDate = `${archiveYear}-${String(archiveMonth + 1).padStart(2, '0')}-${safeDay}`;
-            renderArchive(selectedArchiveDate);
+            const targetMaxDay = new Date(Date.UTC(nextYear, nextMonthIndex + 1, 0)).getUTCDate();
+            const targetDay = Math.min(safeDay, targetMaxDay);
+            const nextDate = `${nextYear}-${String(nextMonthIndex + 1).padStart(2, '0')}-${String(targetDay).padStart(2, '0')}`;
+            renderArchive(nextDate);
           }
         });
       }
 
       if (!archiveDetailEl) return;
       const authoredReport = window.StardustSpaceWeatherReports
-        ? window.StardustSpaceWeatherReports.getReportForDate(dateStr)
+        ? window.StardustSpaceWeatherReports.getReportForDate(clampedDate)
         : null;
 
       if (authoredReport) {
@@ -167,7 +175,7 @@
         return;
       }
 
-      const noonUtc = `${dateStr}T12:00:00Z`;
+      const noonUtc = `${clampedDate}T12:00:00Z`;
       const snap = window.StardustChartState.computeChartData(state, noonUtc);
       if (!snap.ok) {
         archiveDetailEl.innerHTML = `<p class="sw-unavailable">Heliocentric archive calculation unavailable for ${noonUtc} (${snap.status}).</p>`;
