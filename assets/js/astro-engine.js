@@ -95,10 +95,13 @@ export function wrappedAngleDiffDeg(sourceDeg, targetDeg) {
  * Avoids heliocentric EclipticLongitude calls.
  */
 export function getRawGeocentricTropicalLongitude(bodyId, date, astroLib = globalThis.Astronomy) {
-  if (!astroLib) {
+  if (!astroLib || typeof astroLib !== 'object') {
     throw new Error('Astronomy Engine library instance not available.');
   }
-  const key = String(bodyId || '').toLowerCase();
+  if (typeof bodyId !== 'string') {
+    throw new TypeError(`Invalid body identifier: ${String(bodyId)}`);
+  }
+  const key = bodyId.toLowerCase();
   const dt = date instanceof Date ? date : new Date(date);
   if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
     throw new TypeError(`Invalid date provided for body "${bodyId}".`);
@@ -182,6 +185,9 @@ export function formatEclipticLongitude(longitudeDeg, { includeSeconds = false }
  */
 export function computeMotionState(bodyId, date, astroLib = globalThis.Astronomy, windowMinutes = 10) {
   const dt = date instanceof Date ? date : new Date(date);
+  if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
+    throw new TypeError(`Invalid date provided for motion check on body "${String(bodyId)}".`);
+  }
   const halfWindowMs = Math.max(1, Number(windowMinutes) || 10) * 60 * 1000;
   const lonPrev = getRawGeocentricTropicalLongitude(bodyId, new Date(dt.getTime() - halfWindowMs), astroLib);
   const lonNext = getRawGeocentricTropicalLongitude(bodyId, new Date(dt.getTime() + halfWindowMs), astroLib);
@@ -220,68 +226,83 @@ export function evaluateVerifiedPositions({
   includeAsteroids = false,
   astroLib = globalThis.Astronomy
 } = {}) {
-  if (houseSystem && houseSystem !== 'none') {
-    return {
-      ok: false,
-      status: 'GATED_UNVERIFIED_HOUSES',
-      error: 'House cusps and natal angles are disabled while unverified.'
-    };
-  }
-  if (includeNodes) {
-    return {
-      ok: false,
-      status: 'GATED_UNVERIFIED_NODES',
-      error: 'Lunar nodes are disabled while unverified.'
-    };
-  }
-  if (includeAsteroids) {
-    return {
-      ok: false,
-      status: 'GATED_UNVERIFIED_ASTEROIDS',
-      error: 'Catalog asteroids and Chiron are disabled while unverified.'
-    };
-  }
-
-  const dt = timestampUtc instanceof Date ? timestampUtc : new Date(timestampUtc);
-  if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
-    return {
-      ok: false,
-      status: 'INVALID_TIMESTAMP',
-      error: 'A valid UTC timestamp is required.'
-    };
-  }
-
-  const requested = Array.isArray(bodies) && bodies.length ? bodies : ENGINE_METADATA.supportedBodies;
-  const results = {};
-
-  for (const rawBody of requested) {
-    const key = String(rawBody || '').toLowerCase();
-    if (!ENGINE_METADATA.supportedBodies.includes(key)) {
+  try {
+    if (houseSystem && houseSystem !== 'none') {
       return {
         ok: false,
-        status: 'UNSUPPORTED_BODY',
-        error: `Body "${rawBody}" is not in the verified Astronomy Engine v2.1.19 set.`
+        status: 'GATED_UNVERIFIED_HOUSES',
+        error: 'House cusps and natal angles are disabled while unverified.'
+      };
+    }
+    if (includeNodes) {
+      return {
+        ok: false,
+        status: 'GATED_UNVERIFIED_NODES',
+        error: 'Lunar nodes are disabled while unverified.'
+      };
+    }
+    if (includeAsteroids) {
+      return {
+        ok: false,
+        status: 'GATED_UNVERIFIED_ASTEROIDS',
+        error: 'Catalog asteroids and Chiron are disabled while unverified.'
       };
     }
 
-    const longitudeDeg = getRawGeocentricTropicalLongitude(key, dt, astroLib);
-    const formatted = formatEclipticLongitude(longitudeDeg);
-    const motion = includeMotion ? computeMotionState(key, dt, astroLib) : null;
+    const dt = timestampUtc instanceof Date ? timestampUtc : new Date(timestampUtc);
+    if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
+      return {
+        ok: false,
+        status: 'INVALID_TIMESTAMP',
+        error: 'A valid UTC timestamp is required.'
+      };
+    }
 
-    results[key] = {
-      body: key,
-      longitudeDeg,
-      ...formatted,
-      motion
+    const requested = Array.isArray(bodies) && bodies.length ? bodies : ENGINE_METADATA.supportedBodies;
+    const results = {};
+
+    for (const rawBody of requested) {
+      if (typeof rawBody !== 'string') {
+        return {
+          ok: false,
+          status: 'UNSUPPORTED_BODY',
+          error: `Unsupported body identifier: ${String(rawBody)}`
+        };
+      }
+      const key = rawBody.toLowerCase();
+      if (!ENGINE_METADATA.supportedBodies.includes(key)) {
+        return {
+          ok: false,
+          status: 'UNSUPPORTED_BODY',
+          error: `Body "${rawBody}" is not in the verified Astronomy Engine v2.1.19 set.`
+        };
+      }
+
+      const longitudeDeg = getRawGeocentricTropicalLongitude(key, dt, astroLib);
+      const formatted = formatEclipticLongitude(longitudeDeg);
+      const motion = includeMotion ? computeMotionState(key, dt, astroLib) : null;
+
+      results[key] = {
+        body: key,
+        longitudeDeg,
+        ...formatted,
+        motion
+      };
+    }
+
+    return {
+      ok: true,
+      status: 'VERIFIED_BRIDGE',
+      timestampUtc: dt.toISOString(),
+      engine: ENGINE_METADATA,
+      bodies: results,
+      houses: null
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 'ENGINE_EVALUATION_FAILED',
+      error: err instanceof Error ? err.message : String(err)
     };
   }
-
-  return {
-    ok: true,
-    status: 'VERIFIED_BRIDGE',
-    timestampUtc: dt.toISOString(),
-    engine: ENGINE_METADATA,
-    bodies: results,
-    houses: null
-  };
 }
