@@ -3,8 +3,8 @@
  * Loads pinned same-origin Astronomy Engine v2.1.19 (MIT) and connects
  * `astro-engine.js` and `astro-engine-containment.js` cleanly for ES-module
  * consumers without classic-script `export` syntax errors or unverified fallbacks.
- * Also bridges a clean heliocentric adapter API onto `globalThis.StardustHelioBridge`
- * so `space-weather-page.js` and `space-weather-archive.js` can consume it cleanly.
+ * Preserves whether `bodies` was actually supplied vs. omitted so default requests
+ * stay valid while explicit non-array body lists fail with INVALID_BODY_LIST.
  */
 
 import './astronomy.browser.min.js';
@@ -28,20 +28,21 @@ import {
 } from './astro-engine-containment.js';
 
 export function getHeliocentricBridgeSnapshot(
-  {
-    timestampUtc = new Date().toISOString(),
-    bodies,
-    includeMotion = true,
-    houseSystem = null,
-    includeNodes = false,
-    includeAsteroids = false,
-    astroLib = globalThis.Astronomy
-  } = {},
+  request = {},
   { allowBridge = true } = {}
 ) {
+  const safeReq = request && typeof request === 'object' ? request : {};
+  const hasBodiesProp = Object.prototype.hasOwnProperty.call(safeReq, 'bodies') && safeReq.bodies !== undefined;
+  const timestampUtc = safeReq.timestampUtc || new Date().toISOString();
+  const includeMotion = safeReq.includeMotion !== false;
+  const houseSystem = safeReq.houseSystem ?? null;
+  const includeNodes = Boolean(safeReq.includeNodes);
+  const includeAsteroids = Boolean(safeReq.includeAsteroids);
+  const astroLib = safeReq.astroLib !== undefined ? safeReq.astroLib : globalThis.Astronomy;
+
   const sanitized = sanitizeBridgeRequest({
     timestampUtc,
-    bodies,
+    ...(hasBodiesProp ? { bodies: safeReq.bodies } : {}),
     includeMotion,
     houseSystem,
     includeNodes,

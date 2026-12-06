@@ -37,6 +37,7 @@
     }
     .sw-status-banner.is-unavailable, .sw-unavailable { color: #ff9e80; }
     .sw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .sw-grid[hidden], .sw-card[hidden], section[hidden] { display: none !important; }
     .sw-card {
       background: #151b2e;
       border: 1px solid rgba(229, 197, 98, 0.25);
@@ -45,6 +46,15 @@
     }
     table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
     th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(244, 239, 230, 0.12); }
+    .sw-cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .sw-cal-nav button {
+      background: #0b0e17;
+      color: #f4efe6;
+      border: 1px solid rgba(229, 197, 98, 0.35);
+      border-radius: 4px;
+      padding: 0.25rem 0.6rem;
+      cursor: pointer;
+    }
     .sw-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; margin-top: 0.5rem; }
     .sw-cal-day {
       background: #0b0e17;
@@ -57,6 +67,8 @@
     .sw-cal-day.is-selected { background: #e5c562; color: #0b0e17; font-weight: 700; }
     .sw-toggle-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
     .sw-toggle-pill { background: #151b2e; padding: 0.3rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+    .sw-badge { display: inline-block; background: rgba(229, 197, 98, 0.18); color: #e5c562; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+    .sw-meta { color: #c5c9d6; font-size: 0.88rem; }
   </style>
 </head>
 <body>
@@ -97,7 +109,7 @@
   </section>
 
   <section id="sw-panel-archive" class="sw-card" aria-label="Heliocentric Archive Calendar" hidden>
-    <h2>Archive Calendar (UTC)</h2>
+    <h2>Archive Calendar (UTC, 2025–2028)</h2>
     <div id="sw-archive-calendar"></div>
     <div id="sw-archive-detail" style="margin-top: 0.75rem;"></div>
   </section>

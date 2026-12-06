@@ -47,6 +47,49 @@
     }
   }
 
+  function renderHeliocentricWheelFallback(mount, chartData) {
+    const rows = Object.values(chartData.bodies || {});
+    if (!rows.length) {
+      mount.innerHTML = '<p class="sw-unavailable">Heliocentric chart unavailable (fail-closed).</p>';
+      return;
+    }
+
+    const cx = 140;
+    const cy = 140;
+    const rOuter = 116;
+    const rInner = 84;
+    const rPlot = 64;
+
+    let svg = `<svg viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Heliocentric Zodiac Wheel">`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0b0e17" stroke="#e5c562" stroke-width="2"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(229, 197, 98, 0.45)" stroke-width="1"/>`;
+
+    for (let i = 0; i < 12; i++) {
+      const rad = ((i * 30 - 180) * Math.PI) / 180;
+      const x1 = cx + rInner * Math.cos(rad);
+      const y1 = cy + rInner * Math.sin(rad);
+      const x2 = cx + rOuter * Math.cos(rad);
+      const y2 = cy + rOuter * Math.sin(rad);
+      svg += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="rgba(244, 239, 230, 0.25)" stroke-width="1"/>`;
+    }
+
+    rows.forEach((item, idx) => {
+      const lon = Number(item.longitudeDeg);
+      if (!Number.isFinite(lon)) return;
+      const rad = ((lon - 180) * Math.PI) / 180;
+      const ringRadius = rPlot - ((idx % 2) * 12);
+      const px = cx + ringRadius * Math.cos(rad);
+      const py = cy + ringRadius * Math.sin(rad);
+      const label = item.body || `Body ${idx + 1}`;
+      svg += `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="4.5" fill="#e5c562"><title>${label}: ${lon.toFixed(2)}°</title></circle>`;
+      svg += `<text x="${(px + 6).toFixed(2)}" y="${(py + 3).toFixed(2)}" fill="#f4efe6" font-size="9">${label.slice(0, 3)}</text>`;
+    });
+
+    svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#e5c562" font-size="10">SUN (HELIO)</text>`;
+    svg += `</svg>`;
+    mount.innerHTML = svg;
+  }
+
   function initSpaceWeatherPage() {
     if (!window.StardustChartState) return;
 
@@ -63,9 +106,7 @@
     const reportContainerEl = document.getElementById('sw-report-container');
 
     let currentTab = 'live';
-    let selectedArchiveDate = window.StardustSpaceWeatherArchive
-      ? window.StardustSpaceWeatherArchive.toUtcDateKey(new Date())
-      : '2026-12-06';
+    let selectedArchiveDate = '2026-12-06';
     let archiveYear = 2026;
     let archiveMonth = 11;
 
@@ -88,8 +129,7 @@
 
     function renderReportTab(dateStr) {
       if (!reportContainerEl || !window.StardustSpaceWeatherReports) return;
-      const report = window.StardustSpaceWeatherReports.getReportForDate(dateStr)
-        || window.StardustSpaceWeatherReports.loadReports()[0];
+      const report = window.StardustSpaceWeatherReports.getReportForDate(dateStr);
       window.StardustSpaceWeatherReports.renderReportView(reportContainerEl, dateStr, report);
     }
 
@@ -104,6 +144,15 @@
           onSelectDate: (pickedDate) => {
             selectedArchiveDate = pickedDate;
             renderArchive(pickedDate);
+          },
+          onChangeMonth: (nextYear, nextMonthIndex) => {
+            archiveYear = nextYear;
+            archiveMonth = nextMonthIndex;
+            const dayPart = selectedArchiveDate.slice(8, 10) || '01';
+            const maxDay = new Date(Date.UTC(archiveYear, archiveMonth + 1, 0)).getUTCDate();
+            const safeDay = String(Math.min(Number(dayPart) || 1, maxDay)).padStart(2, '0');
+            selectedArchiveDate = `${archiveYear}-${String(archiveMonth + 1).padStart(2, '0')}-${safeDay}`;
+            renderArchive(selectedArchiveDate);
           }
         });
       }
@@ -152,14 +201,7 @@
 
       const wheelMount = document.getElementById('sw-wheel-mount');
       if (wheelMount) {
-        if (window.StardustZodiacWheel && typeof window.StardustZodiacWheel.renderWheel === 'function') {
-          window.StardustZodiacWheel.renderWheel(wheelMount, chartData, state);
-        } else {
-          const rows = Object.values(chartData.bodies || {});
-          wheelMount.innerHTML = rows.length
-            ? `<svg viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Heliocentric Zodiac Wheel"><circle cx="120" cy="120" r="105" fill="none" stroke="#e5c562" stroke-width="2"/><text x="120" y="124" text-anchor="middle" fill="#f4efe6" font-size="11">Heliocentric (${rows.length} bodies)</text></svg>`
-            : '<p class="sw-unavailable">Heliocentric chart unavailable (fail-closed).</p>';
-        }
+        renderHeliocentricWheelFallback(wheelMount, chartData);
       }
 
       buildBodyTable(chartData);
