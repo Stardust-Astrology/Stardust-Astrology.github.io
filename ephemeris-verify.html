@@ -76,6 +76,29 @@
         dmsWrap360.formatted
       );
 
+      const dmsJustUnder30 = formatEclipticLongitude(30 - 1e-7);
+      assert(
+        'DMS 30 deg minus epsilon stays in Aries',
+        dmsJustUnder30.sign === 'Aries' && dmsJustUnder30.signIndex === 0,
+        dmsJustUnder30.formatted
+      );
+
+      const missingProvider = evaluateVerifiedPositions({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        astroLib: null
+      });
+      assert('Missing provider fails closed without throwing', missingProvider === null || missingProvider.ok === false);
+
+      const throwingProvider = evaluateVerifiedPositions({
+        timestampUtc: '2026-12-06T12:00:00Z',
+        astroLib: {
+          SunPosition() {
+            throw new Error('simulated provider failure');
+          }
+        }
+      });
+      assert('Throwing provider fails closed', throwingProvider === null || throwingProvider.ok === false);
+
       const gateHouses = evaluateVerifiedPositions({
         timestampUtc: '2026-12-06T12:00:00Z',
         houseSystem: 'placidus',
@@ -105,14 +128,14 @@
 
       const sanitized = sanitizeBridgeRequest({
         timestampUtc: '2026-12-06T12:00:00Z',
-        bodies: ['sun', 'moon', 'northNode', 'chiron', 'ceres'],
+        bodies: ['sun', 'moon', 'northNode', 'chiron', 'ceres', null],
         houseSystem: 'placidus',
         includeNodes: true,
         includeAsteroids: true
       });
       assert(
         'Preset sanitization strips unsupported bodies/nodes/Chiron',
-        sanitized.bodies.length === 2 && sanitized.rejectedBodies.length === 3 && sanitized.houseSystem === 'none',
+        sanitized.bodies.length === 2 && sanitized.rejectedBodies.length === 4 && sanitized.houseSystem === 'none',
         JSON.stringify(sanitized.rejectedBodies)
       );
 
