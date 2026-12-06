@@ -5,7 +5,7 @@
  * Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto.
  *
  * Boundaries & Containment:
- * - No external APIs or "black box" fallbacks.
+ * - No external APIs or legacy/hash fallbacks.
  * - Unvalidated features (natal houses/angles, lunar nodes, catalog asteroids/Chiron,
  *   exact station alerts, and dates outside the tested window) fail closed with explicit status.
  */
@@ -16,7 +16,7 @@ export const ENGINE_METADATA = Object.freeze({
   libraryVersion: '2.1.19',
   license: 'MIT',
   referenceBenchmark: 'Swiss Ephemeris 2.10.03',
-  maxObservedErrorDeg: 0.005627,
+  maxObservedErrorDeg: 0.005733,
   toleranceDeg: 0.05,
   supportedBodies: Object.freeze([
     'sun',
@@ -68,7 +68,7 @@ const ASTRONOMY_PLANET_MAP = Object.freeze({
 const EPSILON_DEG = 1e-9;
 
 /**
- * Normalize any angle in degrees into [0, 360).
+ * Normalize any finite angle in degrees into [0, 360).
  */
 export function normalizeLongitude(deg) {
   if (typeof deg !== 'number' || !Number.isFinite(deg)) {
@@ -109,6 +109,9 @@ export function getRawGeocentricTropicalLongitude(bodyId, date, astroLib = globa
       throw new Error('Astronomy.SunPosition is unavailable.');
     }
     const pos = astroLib.SunPosition(dt);
+    if (!pos || typeof pos.elon !== 'number' || !Number.isFinite(pos.elon)) {
+      throw new Error('Astronomy.SunPosition returned non-finite elon.');
+    }
     return normalizeLongitude(pos.elon);
   }
 
@@ -117,6 +120,9 @@ export function getRawGeocentricTropicalLongitude(bodyId, date, astroLib = globa
       throw new Error('Astronomy.EclipticGeoMoon is unavailable.');
     }
     const geoMoon = astroLib.EclipticGeoMoon(dt);
+    if (!geoMoon || typeof geoMoon.lon !== 'number' || !Number.isFinite(geoMoon.lon)) {
+      throw new Error('Astronomy.EclipticGeoMoon returned non-finite lon.');
+    }
     return normalizeLongitude(geoMoon.lon);
   }
 
@@ -131,6 +137,9 @@ export function getRawGeocentricTropicalLongitude(bodyId, date, astroLib = globa
 
   const vec = astroLib.GeoVector(astroBody, dt, true);
   const ecl = astroLib.Ecliptic(vec);
+  if (!ecl || typeof ecl.elon !== 'number' || !Number.isFinite(ecl.elon)) {
+    throw new Error(`Astronomy.Ecliptic returned non-finite elon for "${bodyId}".`);
+  }
   return normalizeLongitude(ecl.elon);
 }
 
@@ -145,7 +154,6 @@ export function formatEclipticLongitude(longitudeDeg, { includeSeconds = false }
   const sign = ZODIAC_SIGNS[signIndex];
   const inSignDeg = Math.max(0, lon - signIndex * 30);
 
-  // Convert to total arcseconds with tiny numerical tolerance before integer truncation
   const totalArcsec = Math.max(0, Math.floor(inSignDeg * 3600 + EPSILON_DEG));
   const deg = Math.floor(totalArcsec / 3600);
   const remArcsec = totalArcsec % 3600;
