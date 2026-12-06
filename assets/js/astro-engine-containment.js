@@ -77,12 +77,30 @@ export function isTimestampWithinBridgeWindow(timestampUtc) {
 
 /**
  * Sanitize chart/preset requests so unsupported bodies, nodes, Chiron/asteroids,
- * or houses never slip through via stale presets. Preserves explicit empty arrays.
+ * or houses never slip through via stale presets. Rejects malformed non-array
+ * body lists and preserves explicit empty arrays.
  */
 export function sanitizeBridgeRequest(request = {}) {
   const safeReq = request && typeof request === 'object' ? request : {};
-  const hasExplicitBodyList = Array.isArray(safeReq.bodies);
-  const requestedBodies = hasExplicitBodyList
+  const hasBodiesField = Object.prototype.hasOwnProperty.call(safeReq, 'bodies');
+  const isExplicitArray = Array.isArray(safeReq.bodies);
+
+  if (hasBodiesField && !isExplicitArray) {
+    return {
+      ok: false,
+      status: 'INVALID_BODY_LIST',
+      timestampUtc: safeReq.timestampUtc,
+      bodies: [],
+      hadExplicitBodyList: true,
+      rejectedBodies: [String(safeReq.bodies)],
+      includeMotion: safeReq.includeMotion !== false,
+      houseSystem: 'none',
+      includeNodes: false,
+      includeAsteroids: false
+    };
+  }
+
+  const requestedBodies = isExplicitArray
     ? safeReq.bodies
     : ENGINE_METADATA.supportedBodies;
 
@@ -104,9 +122,11 @@ export function sanitizeBridgeRequest(request = {}) {
   }
 
   return {
+    ok: true,
+    status: 'SANITIZED',
     timestampUtc: safeReq.timestampUtc,
-    bodies: hasExplicitBodyList ? filteredBodies : ENGINE_METADATA.supportedBodies.slice(),
-    hadExplicitBodyList: hasExplicitBodyList,
+    bodies: isExplicitArray ? filteredBodies : ENGINE_METADATA.supportedBodies.slice(),
+    hadExplicitBodyList: isExplicitArray,
     rejectedBodies,
     includeMotion: safeReq.includeMotion !== false,
     houseSystem: 'none',
