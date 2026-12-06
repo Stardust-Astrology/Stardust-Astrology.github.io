@@ -1,6 +1,6 @@
 /**
- * Stardust Astrology - Ephemeris Containment & Bridge Gate
- * License: MIT (when backed by Astronomy Engine v2.1.19 for the 10 staged bodies)
+ * Stardust Astrology - Heliocentric Ephemeris Containment & Bridge Gate
+ * License: MIT (when backed by Astronomy Engine v2.1.19 for heliocentric bodies)
  *
  * Keeps unverified solver outputs, natal houses/angles, lunar nodes, catalog
  * asteroids/Chiron, and out-of-window dates strictly fail-closed until verified.
@@ -16,17 +16,17 @@ export const BRIDGE_DATE_WINDOW = Object.freeze({
 
 export const ASTRO_ENGINE_STATE = Object.freeze({
   verified: false,
+  referenceFrame: 'heliocentric',
   engineName: ENGINE_METADATA.engineName,
   engineVersion: ENGINE_METADATA.libraryVersion,
-  ephemerisBackend: 'astronomy-engine-v2.1.19-bridge',
+  ephemerisBackend: 'astronomy-engine-v2.1.19-heliocentric-bridge',
   allowedBodies: ENGINE_METADATA.supportedBodies,
   dateWindow: BRIDGE_DATE_WINDOW
 });
 
 export const SUPPORTED_CAPABILITIES = Object.freeze({
-  sun: true,
-  moon: true,
-  planets: true,
+  referenceFrame: 'heliocentric',
+  planetsAndEarth: true,
   pluto: true,
   houses: {
     wholeSign: false,
@@ -38,21 +38,51 @@ export const SUPPORTED_CAPABILITIES = Object.freeze({
   chiron: false
 });
 
+function parseStrictUtcMs(timestampUtc) {
+  if (typeof timestampUtc !== 'string') return NaN;
+  const trimmed = timestampUtc.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/.exec(trimmed);
+  if (!match) return NaN;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const ms = Number((match[7] || '0').padEnd(3, '0'));
+
+  const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second, ms));
+  if (
+    dt.getUTCFullYear() !== year ||
+    dt.getUTCMonth() !== month - 1 ||
+    dt.getUTCDate() !== day ||
+    dt.getUTCHours() !== hour ||
+    dt.getUTCMinutes() !== minute ||
+    dt.getUTCSeconds() !== second ||
+    dt.getUTCMilliseconds() !== ms
+  ) {
+    return NaN;
+  }
+  return dt.getTime();
+}
+
 export function isTimestampWithinBridgeWindow(timestampUtc) {
-  const dt = timestampUtc instanceof Date ? timestampUtc : new Date(timestampUtc);
-  if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) return false;
+  const tsMs = parseStrictUtcMs(timestampUtc);
+  if (!Number.isFinite(tsMs)) return false;
   const startMs = Date.parse(BRIDGE_DATE_WINDOW.startUtc);
   const endMs = Date.parse(BRIDGE_DATE_WINDOW.endUtc);
-  return dt.getTime() >= startMs && dt.getTime() <= endMs;
+  return tsMs >= startMs && tsMs <= endMs;
 }
 
 /**
  * Sanitize chart/preset requests so unsupported bodies, nodes, Chiron/asteroids,
- * or houses never slip through via stale presets.
+ * or houses never slip through via stale presets. Preserves explicit empty arrays.
  */
 export function sanitizeBridgeRequest(request = {}) {
   const safeReq = request && typeof request === 'object' ? request : {};
-  const requestedBodies = Array.isArray(safeReq.bodies)
+  const hasExplicitBodyList = Array.isArray(safeReq.bodies);
+  const requestedBodies = hasExplicitBodyList
     ? safeReq.bodies
     : ENGINE_METADATA.supportedBodies;
 
@@ -75,7 +105,8 @@ export function sanitizeBridgeRequest(request = {}) {
 
   return {
     timestampUtc: safeReq.timestampUtc,
-    bodies: filteredBodies,
+    bodies: hasExplicitBodyList ? filteredBodies : ENGINE_METADATA.supportedBodies.slice(),
+    hadExplicitBodyList: hasExplicitBodyList,
     rejectedBodies,
     includeMotion: safeReq.includeMotion !== false,
     houseSystem: 'none',
@@ -87,12 +118,12 @@ export function sanitizeBridgeRequest(request = {}) {
 /**
  * Safe wrapper for UI consumers (Live View, Archive, Natal, Bi-Wheel).
  * Fails closed unless enabled and within the verified 2025-2028 bridge window
- * for the 10 supported bodies.
+ * for the supported heliocentric bodies.
  */
 export function getVerifiedChartPositions(
   {
     timestampUtc,
-    bodies = ENGINE_METADATA.supportedBodies,
+    bodies,
     includeMotion = true,
     houseSystem = null,
     includeNodes = false,
