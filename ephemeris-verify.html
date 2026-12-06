@@ -36,7 +36,7 @@
 </head>
 <body>
   <h1>Stardust Heliocentric v2.1.19 Verification Harness</h1>
-  <p>Tests Sun-centered heliocentric ecliptic longitudes (`EclipticLongitude`), DMS boundary formatting, motion states, and fail-closed gates on `stardustastrology.net`.</p>
+  <p>Tests Sun-centered heliocentric ecliptic longitudes (EclipticLongitude), DMS boundary formatting, motion states, and fail-closed gates on stardustastrology.net.</p>
   <div>
     <button id="run-checks-btn" type="button">Run Verification Checks</button>
     <button id="run-bench-btn" type="button">Run 1,200-Chart Determinism Check</button>
@@ -62,6 +62,7 @@
       };
 
       assert('Reference frame is heliocentric', ENGINE_METADATA.referenceFrame === 'heliocentric', ENGINE_METADATA.referenceFrame);
+      assert('Astronomy global loaded via same-origin module entry', Boolean(globalThis.Astronomy), typeof globalThis.Astronomy);
 
       const dmsOneArcmin = formatEclipticLongitude(1 / 60);
       assert(
@@ -165,7 +166,7 @@
           });
         assert('Heliocentric body evaluation finite & in-range', allSupportedPresent);
       } else {
-        assert('Astronomy global presence (bundled via astro-bridge-entry.js)', false, 'globalThis.Astronomy not loaded');
+        assert('Heliocentric body evaluation finite & in-range', false, 'globalThis.Astronomy unavailable');
       }
 
       const passedCount = checks.filter((c) => c.pass).length;

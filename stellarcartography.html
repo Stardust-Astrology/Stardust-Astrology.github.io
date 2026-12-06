@@ -3,342 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Space Weather | Stardust Astrology</title>
-  <link rel="stylesheet" href="./assets/css/styles.css" />
-  <link rel="stylesheet" href="./assets/css/zodiac-wheel.css" />
+  <title>Stellar Cartography — Heliocentric Space Weather | Stardust Astrology</title>
   <style>
-    .sc-main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 24px 18px 64px;
-      color: #f4f1ea;
-    }
-    .sc-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(230, 184, 76, 0.25);
-    }
-    .sc-title {
-      margin: 4px 0 6px;
-      font-size: clamp(1.6rem, 3vw, 2.3rem);
-      color: #f5d27a;
-    }
-    .sc-subtitle {
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0e17;
+      color: #f4efe6;
       margin: 0;
-      color: #cbd5e1;
-      max-width: 62ch;
+      padding: 1.5rem;
+      line-height: 1.5;
     }
-    .sc-tabs {
-      display: inline-flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    .sc-tab-btn {
-      appearance: none;
-      border: 1px solid rgba(230, 184, 76, 0.35);
-      background: rgba(19, 12, 41, 0.85);
-      color: #e2e8f0;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 700;
+    h1, h2, h3 { color: #e5c562; margin-top: 0; }
+    .sw-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .sw-tabs button {
+      background: #151b2e;
+      color: #f4efe6;
+      border: 1px solid rgba(229, 197, 98, 0.4);
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
       cursor: pointer;
     }
-    .sc-tab-btn.is-active {
-      background: #e6b84c;
-      color: #080514;
-      border-color: #f5d27a;
-    }
-    .sc-live-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .sc-panel {
-      background: rgba(13, 9, 28, 0.88);
-      border: 1px solid rgba(158, 123, 255, 0.28);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .sc-meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-    }
-    .sc-toggles-group {
-      margin-bottom: 16px;
-    }
-    .sc-toggles-group h3 {
-      margin: 0 0 8px;
-      font-size: 0.92rem;
-      color: #f5d27a;
-    }
-    .sc-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .sc-toggle-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(230, 184, 76, 0.25);
-      cursor: pointer;
-    }
-    .sc-patron-note {
-      margin: 0 0 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(230, 184, 76, 0.08);
-      border: 1px solid rgba(230, 184, 76, 0.25);
-      font-size: 0.82rem;
-      color: #e2e8f0;
-      line-height: 1.45;
-    }
-    .sc-patron-note a {
-      color: #f5d27a;
-      font-weight: 700;
-      text-decoration: underline;
-    }
-    .stardust-exposed-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-    .stardust-exposed-table th,
-    .stardust-exposed-table td {
-      text-align: left;
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .stardust-exposed-table th {
-      color: #f5d27a;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-    }
-    .sc-report-empty {
-      text-align: center;
-      padding: 36px 20px;
-      background: rgba(13, 9, 28, 0.88);
-      border: 1px solid rgba(230, 184, 76, 0.28);
-      border-radius: 14px;
-    }
-    .sc-checkpoint-card {
-      background: rgba(13, 9, 28, 0.88);
-      border: 1px solid rgba(158, 123, 255, 0.28);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .sc-cp-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 16px;
-      margin-top: 12px;
-    }
-    .sc-archive-wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .sc-archive-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .sc-archive-month-title {
-      margin: 0;
-      font-size: 1rem;
-      color: #f5d27a;
-      text-align: center;
-    }
-    .sc-archive-weekdays,
-    .sc-archive-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .sc-cal-weekday {
-      text-align: center;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      padding: 4px 0;
-    }
-    .sc-cal-day {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      border-radius: 8px;
-      border: 1px solid rgba(158, 123, 255, 0.25);
-      background: rgba(255, 255, 255, 0.03);
-      color: #f4f1ea;
-      font-size: 0.85rem;
+    .sw-tabs button[aria-selected="true"] {
+      background: #e5c562;
+      color: #0b0e17;
       font-weight: 600;
+    }
+    .sw-status-banner {
+      background: #151b2e;
+      border: 1px solid rgba(229, 197, 98, 0.35);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .sw-status-banner.is-unavailable, .sw-unavailable { color: #ff9e80; }
+    .sw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .sw-card {
+      background: #151b2e;
+      border: 1px solid rgba(229, 197, 98, 0.25);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(244, 239, 230, 0.12); }
+    .sw-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; margin-top: 0.5rem; }
+    .sw-cal-day {
+      background: #0b0e17;
+      color: #f4efe6;
+      border: 1px solid rgba(229, 197, 98, 0.25);
+      border-radius: 4px;
+      padding: 0.4rem 0.2rem;
       cursor: pointer;
     }
-    .sc-cal-day.is-selected {
-      background: rgba(230, 184, 76, 0.22);
-      border-color: #f5d27a;
-      color: #f5d27a;
-    }
-    .sc-cal-day.is-published {
-      border-color: rgba(88, 214, 200, 0.65);
-    }
-    .sc-cal-dot {
-      font-size: 0.55rem;
-      line-height: 1;
-      color: #58d6c8;
-      margin-top: 2px;
-    }
-    .sc-archive-banner {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(158, 123, 255, 0.12);
-      border: 1px solid rgba(158, 123, 255, 0.32);
-      color: #e2e8f0;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-    }
-    .sc-archive-badge.is-pub {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(88, 214, 200, 0.16);
-      border: 1px solid #58d6c8;
-      color: #58d6c8;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .sc-archive-sky-title {
-      margin: 0 0 10px;
-      font-size: 0.95rem;
-      color: #f5d27a;
-      white-space: nowrap;
-    }
-    .sc-archive-sky-box {
-      margin-bottom: 16px;
-    }
-    @media (max-width: 900px) {
-      .sc-live-grid, .sc-cp-grid, .sc-archive-wrap {
-        grid-template-columns: 1fr;
-      }
-    }
+    .sw-cal-day.is-selected { background: #e5c562; color: #0b0e17; font-weight: 700; }
+    .sw-toggle-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .sw-toggle-pill { background: #151b2e; padding: 0.3rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
-        <span class="brand-text">
-          <span class="brand-title">Stardust Tarot</span>
-          <span class="brand-sub">Sovereign Luminary Edition</span>
-        </span>
-      </a>
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <ul id="nav-links" class="nav-links">
-        <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html">Books</a></li>
-        <li><a href="./library.html">Card Library</a></li>
-        <li><a href="./draw.html">Card Draw</a></li>
-        <li><a href="./spreads.html">Spreads</a></li>
-        <li><a href="./stellarcartography.html" aria-current="page">Space Weather</a></li>
-        <li><a href="./musings.html">Musings</a></li>
-        <li><a href="./socials.html">Socials</a></li>
-        <li><a href="./downloads.html">Downloads</a></li>
-      </ul>
-    </nav>
+  <header>
+    <h1>Stellar Cartography — Heliocentric Space Weather</h1>
+    <p>Sun-centered heliocentric longitudes across the 2025–2028 verified bridge window.</p>
   </header>
 
-  <main id="main" class="sc-main">
-    <div class="sc-hero">
-      <div>
-        <span class="eyebrow">Mundane Ephemeris &amp; Space Weather</span>
-        <h1 class="sc-title">Space Weather</h1>
-        <p class="sc-subtitle">Public real-time sky transits and published Space Weather dispatches computed client-side with zero birth data or sign-in required.</p>
-      </div>
+  <nav class="sw-tabs" role="tablist" aria-label="Space Weather Views">
+    <button id="sw-tab-live" type="button" role="tab" aria-selected="true">Live View</button>
+    <button id="sw-tab-archive" type="button" role="tab" aria-selected="false">Archive Calendar</button>
+    <button id="sw-tab-report" type="button" role="tab" aria-selected="false">Authored Report</button>
+    <button id="sw-refresh-live" type="button">Refresh Live UTC</button>
+  </nav>
+
+  <div id="sw-status-banner" class="sw-status-banner">Initializing heliocentric bridge...</div>
+  <div id="sw-body-toggles" class="sw-toggle-pills" aria-label="Heliocentric Bodies"></div>
+
+  <section id="sw-panel-live" class="sw-grid" aria-label="Live Heliocentric View">
+    <div class="sw-card">
+      <h2>Heliocentric Wheel</h2>
+      <div id="sw-wheel-mount"></div>
     </div>
-
-    <div class="sc-tabs" role="tablist" aria-label="Space Weather Views">
-      <button type="button" class="sc-tab-btn is-active" role="tab" aria-selected="true" data-sc-tab="live">Live View</button>
-      <button type="button" class="sc-tab-btn" role="tab" aria-selected="false" data-sc-tab="report">Report View</button>
-      <button type="button" class="sc-tab-btn" role="tab" aria-selected="false" data-sc-tab="archive">Archive</button>
+    <div class="sw-card">
+      <h2>Heliocentric Body Longitudes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Body</th>
+            <th>Deg/Min</th>
+            <th>Sign</th>
+            <th>Motion</th>
+          </tr>
+        </thead>
+        <tbody id="sw-bodies-tbody"></tbody>
+      </table>
     </div>
+  </section>
 
-    <section id="scPanelLive" role="tabpanel">
-      <div class="sc-meta-bar">
-        <span id="scTimestampLabel">Live Sky • Loading...</span>
-        <button type="button" class="wheel-ctrl-btn" id="scRefreshNowBtn">Sync to Now</button>
-      </div>
-      <div class="sc-live-grid">
-        <div class="sc-panel">
-          <div id="scWheelHost"></div>
-        </div>
-        <div class="sc-panel">
-          <div class="sc-toggles-group">
-            <p class="sc-patron-note">Full celestial body catalog available to patrons; email <a href="mailto:patrons@stardustastrology.net">patrons@stardustastrology.net</a> for details.</p>
-            <h3>Celestial Bodies</h3>
-            <div class="sc-chips-wrap" id="scBodyToggles"></div>
-          </div>
-          <div class="sc-toggles-group">
-            <h3>Aspect Filter</h3>
-            <div class="sc-chips-wrap" id="scAspectToggles"></div>
-          </div>
-          <div class="sc-toggles-group">
-            <h3>Exposed Bodies</h3>
-            <div id="scExposedTableHost"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+  <section id="sw-panel-archive" class="sw-card" aria-label="Heliocentric Archive Calendar" hidden>
+    <h2>Archive Calendar (UTC)</h2>
+    <div id="sw-archive-calendar"></div>
+    <div id="sw-archive-detail" style="margin-top: 0.75rem;"></div>
+  </section>
 
-    <section id="scPanelReport" role="tabpanel" hidden>
-      <div id="scReportHost"></div>
-    </section>
+  <section id="sw-panel-report" class="sw-card" aria-label="Authored Report View" hidden>
+    <h2>Authored Report Snapshot</h2>
+    <div id="sw-report-container"></div>
+  </section>
 
-    <section id="scPanelArchive" role="tabpanel" hidden>
-      <div id="scArchiveHost"></div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
-      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
-      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
-    </div>
-  </footer>
-
-  <script src="./assets/js/astro-engine.js"></script>
-  <script src="./assets/js/zodiac-wheel.js"></script>
-  <script src="./assets/js/chart-state.js"></script>
-  <script src="./assets/js/space-weather-archive.js"></script>
-  <script src="./assets/js/space-weather-page.js"></script>
-  <script src="./assets/js/site-config.js"></script>
-  <script src="./assets/js/common.js"></script>
+  <script type="module" src="./assets/js/astro-bridge-entry.js"></script>
+  <script defer src="./assets/js/chart-state.js"></script>
+  <script defer src="./assets/js/space-weather-archive.js"></script>
+  <script defer src="./assets/js/space-weather-archive-cal.js"></script>
+  <script defer src="./assets/js/space-weather-page.js"></script>
 </body>
 </html>

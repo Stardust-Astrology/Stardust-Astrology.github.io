@@ -1,272 +1,196 @@
-/**
- * STARDUST ASTROLOGY — Stellar Cartography Live & Report Views Controller (T-04)
- * Drives stellarcartography.html across three modes:
- *   - Live View: Current timestamp mundane Space Weather chart (zero auth required).
- *   - Report View: Latest published Space Weather report (spaceweather:latest / spaceweather:day:YYYY-MM-DD)
- *     with multi-checkpoint wheel snapshots, exposed bodies tables, and reading notes + clean fallback.
- *   - Archive Tab: Mounts StardustSpaceWeatherArchive when loaded (T-05).
- */
-(function (global) {
-  "use strict";
+(function () {
+  'use strict';
 
-  const BODY_TOGGLES = [
-    ["sun", "Sun ☉"],
-    ["moon", "Moon ☽"],
-    ["mercury", "Mercury ☿"],
-    ["venus", "Venus ♀"],
-    ["mars", "Mars ♂"],
-    ["jupiter", "Jupiter ♃"],
-    ["saturn", "Saturn ♄"],
-    ["uranus", "Uranus ♅"],
-    ["neptune", "Neptune ♆"],
-    ["pluto", "Pluto ♇"],
-    ["northNode", "North Node ☊"],
-    ["southNode", "South Node ☋"],
-    ["chiron", "Chiron ⚷"]
-  ];
+  function buildBodyTable(chartData) {
+    const tbody = document.getElementById('sw-bodies-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
 
-  const ASPECT_TOGGLES = [
-    ["conjunction", "Conjunction ☌"],
-    ["sextile", "Sextile ⚹"],
-    ["square", "Square □"],
-    ["trine", "Trine △"],
-    ["opposition", "Opposition ☍"],
-    ["quincunx", "Quincunx ⚻"]
-  ];
+    const entries = Object.values(chartData.bodies || {});
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="4">No heliocentric bodies active or available for this timestamp.</td></tr>';
+      return;
+    }
 
-  function escapeHtml(s) {
-    return String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    for (const item of entries) {
+      const tr = document.createElement('tr');
+      const degStr = `${item.degreeInSign}°${String(item.arcminute).padStart(2, '0')}′`;
+      const motionText = item.motionLabel || 'Direct (D)';
+      tr.innerHTML = `
+        <td>${item.body}</td>
+        <td>${degStr}</td>
+        <td>${item.sign}</td>
+        <td>${motionText}</td>
+      `;
+      tbody.appendChild(tr);
+    }
   }
 
-  function todayKeyUtc() {
-    return new Date().toISOString().slice(0, 10);
+  function buildBodyToggles(state, onToggleBody) {
+    const wrap = document.getElementById('sw-body-toggles');
+    if (!wrap || !window.StardustChartState) return;
+    wrap.innerHTML = '';
+
+    for (const body of window.StardustChartState.DEFAULT_BODIES) {
+      const checked = state.visibleBodies ? state.visibleBodies[body.id] !== false : true;
+      const label = document.createElement('label');
+      label.className = 'sw-toggle-pill';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = checked;
+      input.addEventListener('change', () => {
+        onToggleBody(body.id, input.checked);
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(` ${body.name}`));
+      wrap.appendChild(label);
+    }
   }
 
-  async function fetchPublishedReport(dateKey) {
-    const endpoints = dateKey
-      ? [`/api/spaceweather/day/${encodeURIComponent(dateKey)}`, `/api/spaceweather/latest`]
-      : [`/api/spaceweather/latest`, `/api/spaceweather/day/${encodeURIComponent(todayKeyUtc())}`];
+  function initSpaceWeatherPage() {
+    if (!window.StardustChartState) return;
 
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && (data.title || Array.isArray(data.checkpoints))) {
-            return data;
+    const state = window.StardustChartState.loadState();
+    const statusBanner = document.getElementById('sw-status-banner');
+    const viewLiveBtn = document.getElementById('sw-tab-live');
+    const viewArchiveBtn = document.getElementById('sw-tab-archive');
+    const viewReportBtn = document.getElementById('sw-tab-report');
+    const panelLive = document.getElementById('sw-panel-live');
+    const panelArchive = document.getElementById('sw-panel-archive');
+    const panelReport = document.getElementById('sw-panel-report');
+    const archiveCalEl = document.getElementById('sw-archive-calendar');
+    const archiveDetailEl = document.getElementById('sw-archive-detail');
+    const reportContainerEl = document.getElementById('sw-report-container');
+
+    let currentTab = 'live';
+    let selectedArchiveDate = window.StardustSpaceWeatherArchive
+      ? window.StardustSpaceWeatherArchive.toUtcDateKey(new Date())
+      : '2026-12-06';
+    let archiveYear = 2026;
+    let archiveMonth = 11;
+
+    function setTab(tabName) {
+      currentTab = tabName;
+      if (panelLive) panelLive.hidden = tabName !== 'live';
+      if (panelArchive) panelArchive.hidden = tabName !== 'archive';
+      if (panelReport) panelReport.hidden = tabName !== 'report';
+
+      if (viewLiveBtn) viewLiveBtn.setAttribute('aria-selected', String(tabName === 'live'));
+      if (viewArchiveBtn) viewArchiveBtn.setAttribute('aria-selected', String(tabName === 'archive'));
+      if (viewReportBtn) viewReportBtn.setAttribute('aria-selected', String(tabName === 'report'));
+
+      if (tabName === 'archive') {
+        renderArchive(selectedArchiveDate);
+      } else if (tabName === 'report') {
+        renderReportTab(selectedArchiveDate);
+      }
+    }
+
+    function renderReportTab(dateStr) {
+      if (!reportContainerEl || !window.StardustSpaceWeatherReports) return;
+      const report = window.StardustSpaceWeatherReports.getReportForDate(dateStr)
+        || window.StardustSpaceWeatherReports.loadReports()[0];
+      window.StardustSpaceWeatherReports.renderReportView(reportContainerEl, dateStr, report);
+    }
+
+    function renderArchive(dateStr) {
+      selectedArchiveDate = dateStr;
+      if (window.StardustSpaceWeatherArchive && archiveCalEl) {
+        window.StardustSpaceWeatherArchive.renderMonthCalendar({
+          container: archiveCalEl,
+          year: archiveYear,
+          monthIndex: archiveMonth,
+          selectedDate: selectedArchiveDate,
+          onSelectDate: (pickedDate) => {
+            selectedArchiveDate = pickedDate;
+            renderArchive(pickedDate);
           }
-        }
-      } catch (_) {
-        // Offline / static / unpopulated KV fallback
+        });
       }
-    }
 
-    // Check local published cache if available
-    try {
-      const cached = global.localStorage?.getItem("stardust_spaceweather_latest_v1");
-      if (cached) {
-        return JSON.parse(cached);
+      if (!archiveDetailEl) return;
+      const authoredReport = window.StardustSpaceWeatherReports
+        ? window.StardustSpaceWeatherReports.getReportForDate(dateStr)
+        : null;
+
+      if (authoredReport) {
+        archiveDetailEl.innerHTML = `<p><strong>${authoredReport.title}</strong> (${authoredReport.publishedAt}) — ${authoredReport.summary}</p>`;
+        return;
       }
-    } catch (_) {}
 
-    return null;
-  }
+      const noonUtc = `${dateStr}T12:00:00Z`;
+      const snap = window.StardustChartState.computeChartData(state, noonUtc);
+      if (!snap.ok) {
+        archiveDetailEl.innerHTML = `<p class="sw-unavailable">Heliocentric archive calculation unavailable for ${noonUtc} (${snap.status}).</p>`;
+        return;
+      }
 
-  function renderReportView(container, report) {
-    if (!container) return;
-    if (!report || !Array.isArray(report.checkpoints) || report.checkpoints.length === 0) {
-      container.innerHTML = `
-        <div class="sc-report-empty">
-          <div class="sc-empty-glyph">✦</div>
-          <h3>No Published Space Weather Report Yet</h3>
-          <p>Live transit ephemeris remains active on the <strong>Live View</strong> tab. Published multi-checkpoint Space Weather dispatches from Stardust Astrology will appear here automatically once issued.</p>
-        </div>
+      const bodySummary = Object.values(snap.bodies)
+        .map((b) => `${b.body}: ${b.degreeInSign}°${String(b.arcminute).padStart(2, '0')}′ ${b.sign}`)
+        .join(' · ');
+
+      archiveDetailEl.innerHTML = `
+        <p><strong>12:00 UTC Heliocentric Fallback Snapshot</strong> (${noonUtc})</p>
+        <p>${bodySummary || 'No active bodies.'}</p>
       `;
-      return;
     }
 
-    const checkpointsHtml = report.checkpoints.map((cp, idx) => {
-      const svgMarkup = cp.wheelSvgSerialized || "";
-      const tableHtml = global.StardustChartState?.renderExposedBodiesTableHtml
-        ? global.StardustChartState.renderExposedBodiesTableHtml(cp.exposedBodiesTable || [])
-        : "";
-      const noteBody = cp.readingNoteHtml
-        ? cp.readingNoteHtml
-        : `<p>${escapeHtml(cp.readingNoteMarkdown || "")}</p>`;
+    function renderLive() {
+      const nowIso = new Date().toISOString();
+      state.timestampUtc = nowIso;
+      const chartData = window.StardustChartState.computeChartData(state, nowIso);
 
-      return `
-        <article class="sc-checkpoint-card">
-          <header class="sc-cp-header">
-            <span class="sc-cp-badge">Checkpoint ${idx + 1}</span>
-            <span class="sc-cp-filter">${escapeHtml(cp.filterSummary || "")}</span>
-          </header>
-          <div class="sc-cp-grid">
-            <div class="sc-cp-wheel">${svgMarkup}</div>
-            <div class="sc-cp-analysis">
-              <div class="sc-cp-note">${noteBody}</div>
-              <div class="sc-cp-table-wrap">${tableHtml}</div>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join("");
-
-    container.innerHTML = `
-      <div class="sc-report-doc">
-        <div class="sc-report-banner">
-          <p class="sc-report-kicker">Published Space Weather Dispatch • ${escapeHtml(report.dateKey || "")}</p>
-          <h2 class="sc-report-title">${escapeHtml(report.title || "Daily Space Weather")}</h2>
-          <p class="sc-report-meta">By <strong>${escapeHtml(report.author || "Janie Kaminski")}</strong> • ${escapeHtml(report.publishedAtIso || "")}</p>
-          ${report.summary ? `<p class="sc-report-summary">${escapeHtml(report.summary)}</p>` : ""}
-        </div>
-        <div class="sc-checkpoint-list">${checkpointsHtml}</div>
-      </div>
-    `;
-  }
-
-  function initStellarCartography() {
-    const wheelHost = document.getElementById("scWheelHost");
-    const tableHost = document.getElementById("scExposedTableHost");
-    const bodyTogglesHost = document.getElementById("scBodyToggles");
-    const aspectTogglesHost = document.getElementById("scAspectToggles");
-    const reportHost = document.getElementById("scReportHost");
-    const archiveHost = document.getElementById("scArchiveHost");
-    const timestampLabel = document.getElementById("scTimestampLabel");
-    const nowBtn = document.getElementById("scRefreshNowBtn");
-
-    if (!wheelHost || !global.StardustAstroEngine || !global.StardustZodiacWheel || !global.StardustChartState) {
-      return;
-    }
-
-    const wheel = global.StardustZodiacWheel.create(wheelHost, {
-      mode: "space_weather",
-      layers: {
-        innerNatalRing: false,
-        outerTransitRing: true,
-        houseCusps: false,
-        degreeLabels: true,
-        aspectLines: true,
-        crossRingAspects: false,
-        patternHighlights: true
-      }
-    });
-
-    const controller = global.StardustChartState.createController({
-      timestampIso: new Date().toISOString(),
-      wheel,
-      tableContainer: tableHost
-    });
-
-    // Enforce mundane space_weather mode with zero birth data requirement
-    controller.setState({
-      mode: "space_weather",
-      natalProfileId: null,
-      layers: { innerNatalRing: false, outerTransitRing: true, houseCusps: false }
-    });
-
-    function updateTimestampReadout() {
-      const ts = controller.getState().timestampIso;
-      if (timestampLabel) {
-        const dt = new Date(ts);
-        timestampLabel.textContent = `Live Sky • ${dt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })} (${ts})`;
-      }
-    }
-    updateTimestampReadout();
-
-    if (nowBtn) {
-      nowBtn.addEventListener("click", () => {
-        controller.setState({ timestampIso: new Date().toISOString() });
-        updateTimestampReadout();
-      });
-    }
-
-    if (bodyTogglesHost) {
-      bodyTogglesHost.innerHTML = BODY_TOGGLES.map(([id, label]) => {
-        const checked = Boolean(controller.getState().visibleBodies[id]);
-        return `<label class="sc-toggle-chip"><input type="checkbox" data-sc-body="${id}" ${checked ? "checked" : ""} /> <span>${escapeHtml(label)}</span></label>`;
-      }).join("");
-
-      bodyTogglesHost.addEventListener("change", (e) => {
-        const input = e.target.closest("[data-sc-body]");
-        if (!input) return;
-        controller.toggleBody(input.dataset.scBody, input.checked);
-      });
-    }
-
-    if (aspectTogglesHost) {
-      aspectTogglesHost.innerHTML = ASPECT_TOGGLES.map(([id, label]) => {
-        const checked = Boolean(controller.getState().visibleAspects[id]?.enabled);
-        return `<label class="sc-toggle-chip"><input type="checkbox" data-sc-aspect="${id}" ${checked ? "checked" : ""} /> <span>${escapeHtml(label)}</span></label>`;
-      }).join("");
-
-      aspectTogglesHost.addEventListener("change", (e) => {
-        const input = e.target.closest("[data-sc-aspect]");
-        if (!input) return;
-        controller.toggleAspect(input.dataset.scAspect, input.checked);
-      });
-    }
-
-    // Tab switching: live | report | archive
-    const tabButtons = [...document.querySelectorAll("[data-sc-tab]")];
-    const panels = {
-      live: document.getElementById("scPanelLive"),
-      report: document.getElementById("scPanelReport"),
-      archive: document.getElementById("scPanelArchive")
-    };
-
-    let reportLoadedOnce = false;
-    let archiveMounted = false;
-
-    async function switchTab(tabName) {
-      const target = panels[tabName] ? tabName : "live";
-      for (const btn of tabButtons) {
-        const active = btn.dataset.scTab === target;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", active ? "true" : "false");
-      }
-      for (const [key, el] of Object.entries(panels)) {
-        if (el) el.hidden = key !== target;
-      }
-
-      if (target === "report" && !reportLoadedOnce) {
-        reportLoadedOnce = true;
-        const latest = await fetchPublishedReport();
-        renderReportView(reportHost, latest);
-      }
-
-      if (target === "archive" && !archiveMounted && archiveHost) {
-        archiveMounted = true;
-        if (global.StardustSpaceWeatherArchive?.mount) {
-          global.StardustSpaceWeatherArchive.mount(archiveHost, {
-            fetchReportByDate: (dateKey) => fetchPublishedReport(dateKey),
-            renderReport: renderReportView
-          });
+      if (statusBanner) {
+        if (chartData.ok) {
+          statusBanner.textContent = `Heliocentric (Sun-Centered) · Active UTC: ${chartData.timestampUtc} · Status: ${chartData.status}`;
+          statusBanner.className = 'sw-status-banner is-ok';
         } else {
-          archiveHost.innerHTML = `<p class="sc-archive-placeholder">Archive calendar module loading (T-05).</p>`;
+          statusBanner.textContent = `Heliocentric Live Calculation Unavailable (${chartData.status}) — ${chartData.error || 'Fail-closed gate active.'}`;
+          statusBanner.className = 'sw-status-banner is-unavailable';
         }
       }
+
+      const wheelMount = document.getElementById('sw-wheel-mount');
+      if (wheelMount) {
+        if (window.StardustZodiacWheel && typeof window.StardustZodiacWheel.renderWheel === 'function') {
+          window.StardustZodiacWheel.renderWheel(wheelMount, chartData, state);
+        } else {
+          const rows = Object.values(chartData.bodies || {});
+          wheelMount.innerHTML = rows.length
+            ? `<svg viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Heliocentric Zodiac Wheel"><circle cx="120" cy="120" r="105" fill="none" stroke="#e5c562" stroke-width="2"/><text x="120" y="124" text-anchor="middle" fill="#f4efe6" font-size="11">Heliocentric (${rows.length} bodies)</text></svg>`
+            : '<p class="sw-unavailable">Heliocentric chart unavailable (fail-closed).</p>';
+        }
+      }
+
+      buildBodyTable(chartData);
     }
 
-    for (const btn of tabButtons) {
-      btn.addEventListener("click", () => switchTab(btn.dataset.scTab));
+    buildBodyToggles(state, (bodyId, isChecked) => {
+      state.visibleBodies[bodyId] = isChecked;
+      window.StardustChartState.saveState(state);
+      renderLive();
+    });
+
+    if (viewLiveBtn) viewLiveBtn.addEventListener('click', () => setTab('live'));
+    if (viewArchiveBtn) viewArchiveBtn.addEventListener('click', () => setTab('archive'));
+    if (viewReportBtn) viewReportBtn.addEventListener('click', () => setTab('report'));
+
+    const refreshBtn = document.getElementById('sw-refresh-live');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        renderLive();
+        if (currentTab === 'archive') renderArchive(selectedArchiveDate);
+      });
     }
+
+    renderLive();
+    renderReportTab(selectedArchiveDate);
+    setTab('live');
   }
 
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initStellarCartography);
-    } else {
-      initStellarCartography();
-    }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSpaceWeatherPage);
+  } else {
+    initSpaceWeatherPage();
   }
-
-  global.StardustSpaceWeatherPage = {
-    init: initStellarCartography,
-    fetchPublishedReport,
-    renderReportView
-  };
-})(typeof window !== "undefined" ? window : globalThis);
+})();
