@@ -1,8 +1,9 @@
 /**
- * Stardust Astrology - Local Ephemeris Engine Adapter (Astronomy Engine v2.1.19, MIT)
+ * Stardust Astrology - Heliocentric Ephemeris Engine Adapter (Astronomy Engine v2.1.19, MIT)
  *
- * Computes geocentric tropical ecliptic longitudes (of date) for the 10 benchmarked bodies:
- * Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto.
+ * Computes heliocentric ecliptic longitudes (of date) for heliocentric bodies
+ * using Astronomy Engine v2.1.19 (`EclipticLongitude(body, dt)`), alongside
+ * tolerance-guarded DMS formatting, motion classification, and fail-closed gates.
  *
  * Boundaries & Containment:
  * - No external APIs or legacy/hash fallbacks.
@@ -11,18 +12,17 @@
  */
 
 export const ENGINE_METADATA = Object.freeze({
-  engineName: 'astronomy-engine-adapter',
+  engineName: 'astronomy-engine-heliocentric-adapter',
   library: 'astronomy-engine',
   libraryVersion: '2.1.19',
   license: 'MIT',
-  referenceBenchmark: 'Swiss Ephemeris 2.10.03',
-  maxObservedErrorDeg: 0.005733,
+  referenceFrame: 'heliocentric',
+  referenceBenchmark: 'astronomy-engine v2.1.19 EclipticLongitude (heliocentric)',
   toleranceDeg: 0.05,
   supportedBodies: Object.freeze([
-    'sun',
-    'moon',
     'mercury',
     'venus',
+    'earth',
     'mars',
     'jupiter',
     'saturn',
@@ -54,9 +54,10 @@ export const ZODIAC_SIGNS = Object.freeze([
   'Pisces'
 ]);
 
-const ASTRONOMY_PLANET_MAP = Object.freeze({
+const ASTRONOMY_HELIOCENTRIC_BODY_MAP = Object.freeze({
   mercury: 'Mercury',
   venus: 'Venus',
+  earth: 'Earth',
   mars: 'Mars',
   jupiter: 'Jupiter',
   saturn: 'Saturn',
@@ -65,6 +66,7 @@ const ASTRONOMY_PLANET_MAP = Object.freeze({
   pluto: 'Pluto'
 });
 
+const ALLOWED_BODY_SET = new Set(ENGINE_METADATA.supportedBodies);
 const EPSILON_DEG = 1e-9;
 
 /**
@@ -89,75 +91,91 @@ export function wrappedAngleDiffDeg(sourceDeg, targetDeg) {
   return diff;
 }
 
-/**
- * Extract raw geocentric tropical ecliptic longitude of date (in degrees)
- * using Astronomy Engine v2.1.19.
- * Avoids heliocentric EclipticLongitude calls.
- */
-export function getRawGeocentricTropicalLongitude(bodyId, date, astroLib = globalThis.Astronomy) {
-  if (!astroLib || typeof astroLib !== 'object') {
-    throw new Error('Astronomy Engine library instance not available.');
+function parseStrictUtcDate(date) {
+  if (date instanceof Date) {
+    return Number.isNaN(date.getTime()) ? null : new Date(date.getTime());
   }
-  if (typeof bodyId !== 'string') {
-    throw new TypeError(`Invalid body identifier: ${String(bodyId)}`);
+  if (typeof date !== 'string') return null;
+  const trimmed = date.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/.exec(trimmed);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const ms = Number((match[7] || '0').padEnd(3, '0'));
+
+  const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second, ms));
+  if (
+    dt.getUTCFullYear() !== year ||
+    dt.getUTCMonth() !== month - 1 ||
+    dt.getUTCDate() !== day ||
+    dt.getUTCHours() !== hour ||
+    dt.getUTCMinutes() !== minute ||
+    dt.getUTCSeconds() !== second ||
+    dt.getUTCMilliseconds() !== ms
+  ) {
+    return null;
   }
+  return dt;
+}
+
+function resolveBodyKey(bodyId) {
+  if (typeof bodyId !== 'string') return null;
   const key = bodyId.toLowerCase();
-  const dt = date instanceof Date ? date : new Date(date);
-  if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
-    throw new TypeError(`Invalid date provided for body "${bodyId}".`);
-  }
-
-  if (key === 'sun') {
-    if (typeof astroLib.SunPosition !== 'function') {
-      throw new Error('Astronomy.SunPosition is unavailable.');
-    }
-    const pos = astroLib.SunPosition(dt);
-    if (!pos || typeof pos.elon !== 'number' || !Number.isFinite(pos.elon)) {
-      throw new Error('Astronomy.SunPosition returned non-finite elon.');
-    }
-    return normalizeLongitude(pos.elon);
-  }
-
-  if (key === 'moon') {
-    if (typeof astroLib.EclipticGeoMoon !== 'function') {
-      throw new Error('Astronomy.EclipticGeoMoon is unavailable.');
-    }
-    const geoMoon = astroLib.EclipticGeoMoon(dt);
-    if (!geoMoon || typeof geoMoon.lon !== 'number' || !Number.isFinite(geoMoon.lon)) {
-      throw new Error('Astronomy.EclipticGeoMoon returned non-finite lon.');
-    }
-    return normalizeLongitude(geoMoon.lon);
-  }
-
-  const astroBody = ASTRONOMY_PLANET_MAP[key];
-  if (!astroBody) {
-    throw new Error(`Unsupported or unverified body "${bodyId}". Allowed: ${ENGINE_METADATA.supportedBodies.join(', ')}`);
-  }
-
-  if (typeof astroLib.GeoVector !== 'function' || typeof astroLib.Ecliptic !== 'function') {
-    throw new Error('Astronomy.GeoVector or Astronomy.Ecliptic is unavailable.');
-  }
-
-  const vec = astroLib.GeoVector(astroBody, dt, true);
-  const ecl = astroLib.Ecliptic(vec);
-  if (!ecl || typeof ecl.elon !== 'number' || !Number.isFinite(ecl.elon)) {
-    throw new Error(`Astronomy.Ecliptic returned non-finite elon for "${bodyId}".`);
-  }
-  return normalizeLongitude(ecl.elon);
+  if (!ALLOWED_BODY_SET.has(key)) return null;
+  return key;
 }
 
 /**
- * Format a longitude in degrees into sign, degree, arcminute, and arcsecond components
- * using tolerance-guarded integer truncation so 0°01' never truncates to 0°00' and
- * boundary values do not drift into the wrong sign.
+ * Extract raw heliocentric ecliptic longitude of date (in degrees)
+ * using Astronomy Engine v2.1.19 (`EclipticLongitude(body, dt)`).
+ */
+export function getRawHeliocentricLongitude(bodyId, date, astroLib = globalThis.Astronomy) {
+  if (!astroLib || typeof astroLib !== 'object') {
+    throw new Error('Astronomy Engine library instance not available.');
+  }
+  const key = resolveBodyKey(bodyId);
+  if (!key) {
+    throw new Error(`Unsupported or unverified heliocentric body "${String(bodyId)}".`);
+  }
+
+  const dt = parseStrictUtcDate(date);
+  if (!dt) {
+    throw new TypeError(`Invalid UTC date provided for body "${bodyId}".`);
+  }
+
+  if (typeof astroLib.EclipticLongitude !== 'function') {
+    throw new Error('Astronomy.EclipticLongitude is unavailable.');
+  }
+
+  const astroBody = ASTRONOMY_HELIOCENTRIC_BODY_MAP[key];
+  const lonDeg = astroLib.EclipticLongitude(astroBody, dt);
+  if (typeof lonDeg !== 'number' || !Number.isFinite(lonDeg)) {
+    throw new Error(`Astronomy.EclipticLongitude returned non-finite value for "${bodyId}".`);
+  }
+  return normalizeLongitude(lonDeg);
+}
+
+/**
+ * Format a longitude in degrees into sign, degree, arcminute, and arcsecond components.
+ * Derives sign from normalized raw longitude first, then applies tiny epsilon only to
+ * within-sign arcseconds with clamping to prevent sign drift or 359°59′59″ artifacts.
  */
 export function formatEclipticLongitude(longitudeDeg, { includeSeconds = false } = {}) {
   const lon = normalizeLongitude(longitudeDeg);
-  const signIndex = Math.min(11, Math.max(0, Math.floor((lon + EPSILON_DEG) / 30) % 12));
+  const signIndex = Math.min(11, Math.max(0, Math.floor(lon / 30) % 12));
   const sign = ZODIAC_SIGNS[signIndex];
-  const inSignDeg = Math.max(0, lon - signIndex * 30);
+  const rawInSignDeg = Math.max(0, Math.min(29.999999999999, lon - signIndex * 30));
 
-  const totalArcsec = Math.max(0, Math.floor(inSignDeg * 3600 + EPSILON_DEG));
+  const maxArcsecInSign = 30 * 3600 - 1;
+  const totalArcsec = Math.min(
+    maxArcsecInSign,
+    Math.max(0, Math.floor(rawInSignDeg * 3600 + EPSILON_DEG))
+  );
   const deg = Math.floor(totalArcsec / 3600);
   const remArcsec = totalArcsec % 3600;
   const min = Math.floor(remArcsec / 60);
@@ -180,17 +198,22 @@ export function formatEclipticLongitude(longitudeDeg, { includeSeconds = false }
 }
 
 /**
- * Compute daily longitudinal speed (deg/day) via centered finite difference
+ * Compute daily heliocentric longitudinal speed (deg/day) via centered finite difference
  * over a +/- 10 minute window, and classify motion using |speed| < 0.015 deg/day.
  */
 export function computeMotionState(bodyId, date, astroLib = globalThis.Astronomy, windowMinutes = 10) {
-  const dt = date instanceof Date ? date : new Date(date);
-  if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
-    throw new TypeError(`Invalid date provided for motion check on body "${String(bodyId)}".`);
+  const key = resolveBodyKey(bodyId);
+  if (!key) {
+    throw new Error(`Unsupported or unverified heliocentric body "${String(bodyId)}".`);
   }
+  const dt = parseStrictUtcDate(date);
+  if (!dt) {
+    throw new TypeError(`Invalid UTC date provided for motion check on body "${bodyId}".`);
+  }
+
   const halfWindowMs = Math.max(1, Number(windowMinutes) || 10) * 60 * 1000;
-  const lonPrev = getRawGeocentricTropicalLongitude(bodyId, new Date(dt.getTime() - halfWindowMs), astroLib);
-  const lonNext = getRawGeocentricTropicalLongitude(bodyId, new Date(dt.getTime() + halfWindowMs), astroLib);
+  const lonPrev = getRawHeliocentricLongitude(key, new Date(dt.getTime() - halfWindowMs).toISOString(), astroLib);
+  const lonNext = getRawHeliocentricLongitude(key, new Date(dt.getTime() + halfWindowMs).toISOString(), astroLib);
   const deltaDeg = wrappedAngleDiffDeg(lonPrev, lonNext);
   const elapsedDays = (2 * halfWindowMs) / (24 * 60 * 60 * 1000);
   const speedDegPerDay = deltaDeg / elapsedDays;
@@ -214,12 +237,13 @@ export function computeMotionState(bodyId, date, astroLib = globalThis.Astronomy
 }
 
 /**
- * Evaluate verified bodies for a given timestamp.
- * Explicitly refuses unverified features (houses, nodes, asteroids, Chiron).
+ * Evaluate verified heliocentric body longitudes for a UTC timestamp.
+ * Validates the full requested body list upfront before calling the library,
+ * and explicitly refuses unverified features (houses, nodes, asteroids, Chiron).
  */
 export function evaluateVerifiedPositions({
   timestampUtc,
-  bodies = ENGINE_METADATA.supportedBodies,
+  bodies,
   includeMotion = true,
   houseSystem = null,
   includeNodes = false,
@@ -249,38 +273,54 @@ export function evaluateVerifiedPositions({
       };
     }
 
-    const dt = timestampUtc instanceof Date ? timestampUtc : new Date(timestampUtc);
-    if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) {
+    const dt = parseStrictUtcDate(timestampUtc);
+    if (!dt) {
       return {
         ok: false,
         status: 'INVALID_TIMESTAMP',
-        error: 'A valid UTC timestamp is required.'
+        error: 'A valid strict ISO UTC timestamp is required.'
       };
     }
 
-    const requested = Array.isArray(bodies) && bodies.length ? bodies : ENGINE_METADATA.supportedBodies;
-    const results = {};
+    const isDefaultRequested = bodies === undefined;
+    if (!isDefaultRequested && !Array.isArray(bodies)) {
+      return {
+        ok: false,
+        status: 'UNSUPPORTED_BODY',
+        error: 'Body list must be an array when specified.'
+      };
+    }
 
+    const requested = isDefaultRequested ? ENGINE_METADATA.supportedBodies : bodies;
+    if (requested.length === 0) {
+      return {
+        ok: true,
+        status: 'EMPTY_BODY_SET',
+        timestampUtc: dt.toISOString(),
+        engine: ENGINE_METADATA,
+        bodies: {},
+        houses: null
+      };
+    }
+
+    const normalizedKeys = [];
     for (const rawBody of requested) {
-      if (typeof rawBody !== 'string') {
+      const key = resolveBodyKey(rawBody);
+      if (!key) {
         return {
           ok: false,
           status: 'UNSUPPORTED_BODY',
-          error: `Unsupported body identifier: ${String(rawBody)}`
+          error: `Body "${String(rawBody)}" is not in the verified heliocentric set.`
         };
       }
-      const key = rawBody.toLowerCase();
-      if (!ENGINE_METADATA.supportedBodies.includes(key)) {
-        return {
-          ok: false,
-          status: 'UNSUPPORTED_BODY',
-          error: `Body "${rawBody}" is not in the verified Astronomy Engine v2.1.19 set.`
-        };
-      }
+      normalizedKeys.push(key);
+    }
 
-      const longitudeDeg = getRawGeocentricTropicalLongitude(key, dt, astroLib);
+    const results = {};
+    for (const key of normalizedKeys) {
+      const longitudeDeg = getRawHeliocentricLongitude(key, dt.toISOString(), astroLib);
       const formatted = formatEclipticLongitude(longitudeDeg);
-      const motion = includeMotion ? computeMotionState(key, dt, astroLib) : null;
+      const motion = includeMotion ? computeMotionState(key, dt.toISOString(), astroLib) : null;
 
       results[key] = {
         body: key,
@@ -292,7 +332,7 @@ export function evaluateVerifiedPositions({
 
     return {
       ok: true,
-      status: 'VERIFIED_BRIDGE',
+      status: 'VERIFIED_HELIOCENTRIC_BRIDGE',
       timestampUtc: dt.toISOString(),
       engine: ENGINE_METADATA,
       bodies: results,
