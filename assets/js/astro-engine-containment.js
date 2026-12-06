@@ -51,8 +51,9 @@ export function isTimestampWithinBridgeWindow(timestampUtc) {
  * or houses never slip through via stale presets.
  */
 export function sanitizeBridgeRequest(request = {}) {
-  const requestedBodies = Array.isArray(request.bodies)
-    ? request.bodies
+  const safeReq = request && typeof request === 'object' ? request : {};
+  const requestedBodies = Array.isArray(safeReq.bodies)
+    ? safeReq.bodies
     : ENGINE_METADATA.supportedBodies;
 
   const allowedSet = new Set(ENGINE_METADATA.supportedBodies);
@@ -73,10 +74,10 @@ export function sanitizeBridgeRequest(request = {}) {
   }
 
   return {
-    timestampUtc: request.timestampUtc,
+    timestampUtc: safeReq.timestampUtc,
     bodies: filteredBodies,
     rejectedBodies,
-    includeMotion: request.includeMotion !== false,
+    includeMotion: safeReq.includeMotion !== false,
     houseSystem: 'none',
     includeNodes: false,
     includeAsteroids: false
