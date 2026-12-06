@@ -56,13 +56,21 @@ export function sanitizeBridgeRequest(request = {}) {
     : ENGINE_METADATA.supportedBodies;
 
   const allowedSet = new Set(ENGINE_METADATA.supportedBodies);
-  const filteredBodies = requestedBodies
-    .map((b) => String(b || '').toLowerCase())
-    .filter((b) => allowedSet.has(b));
+  const filteredBodies = [];
+  const rejectedBodies = [];
 
-  const rejectedBodies = requestedBodies
-    .map((b) => String(b || '').toLowerCase())
-    .filter((b) => !allowedSet.has(b));
+  for (const rawBody of requestedBodies) {
+    if (typeof rawBody !== 'string') {
+      rejectedBodies.push(String(rawBody));
+      continue;
+    }
+    const key = rawBody.toLowerCase();
+    if (allowedSet.has(key)) {
+      filteredBodies.push(key);
+    } else {
+      rejectedBodies.push(key);
+    }
+  }
 
   return {
     timestampUtc: request.timestampUtc,
