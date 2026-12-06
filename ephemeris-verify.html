@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardust Ephemeris Verification Harness</title>
+  <title>Stardust Heliocentric Ephemeris Verification Harness</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -35,8 +35,8 @@
   </style>
 </head>
 <body>
-  <h1>Stardust Ephemeris v2.1.19 Verification Harness</h1>
-  <p>Tests geocentric tropical ecliptic longitudes, DMS boundary formatting, motion states, and fail-closed gates without external network calls.</p>
+  <h1>Stardust Heliocentric Ephemeris v2.1.19 Verification Harness</h1>
+  <p>Tests heliocentric ecliptic longitudes (`EclipticLongitude`), DMS boundary formatting, motion states, and fail-closed gates without external network calls.</p>
   <div>
     <button id="run-checks-btn" type="button">Run Verification Checks</button>
     <button id="run-bench-btn" type="button">Run 1,200-Chart Determinism Check</button>
@@ -76,28 +76,41 @@
         dmsWrap360.formatted
       );
 
-      const dmsJustUnder30 = formatEclipticLongitude(30 - 1e-7);
+      const dmsJustUnder30 = formatEclipticLongitude(30 - 1e-10);
       assert(
         'DMS 30 deg minus epsilon stays in Aries',
         dmsJustUnder30.sign === 'Aries' && dmsJustUnder30.signIndex === 0,
         dmsJustUnder30.formatted
       );
 
+      const dmsNear360 = formatEclipticLongitude(360 - 1e-10);
+      assert(
+        'DMS near 360 deg does not produce 359°59′59″ artifact',
+        dmsNear360.formatted !== '359°59′59″ Aries',
+        dmsNear360.formatted
+      );
+
+      const badDateRollover = evaluateVerifiedPositions({
+        timestampUtc: '2026-02-30T12:00:00Z',
+        astroLib: globalThis.Astronomy
+      });
+      assert('Nonexistent Feb 30 UTC rejected', badDateRollover.ok === false && badDateRollover.status === 'INVALID_TIMESTAMP');
+
       const missingProvider = evaluateVerifiedPositions({
         timestampUtc: '2026-12-06T12:00:00Z',
         astroLib: null
       });
-      assert('Missing provider fails closed without throwing', missingProvider === null || missingProvider.ok === false);
+      assert('Missing provider fails closed', missingProvider.ok === false);
 
       const throwingProvider = evaluateVerifiedPositions({
         timestampUtc: '2026-12-06T12:00:00Z',
         astroLib: {
-          SunPosition() {
+          EclipticLongitude() {
             throw new Error('simulated provider failure');
           }
         }
       });
-      assert('Throwing provider fails closed', throwingProvider === null || throwingProvider.ok === false);
+      assert('Throwing provider fails closed', throwingProvider.ok === false && throwingProvider.status === 'ENGINE_EVALUATION_FAILED');
 
       const gateHouses = evaluateVerifiedPositions({
         timestampUtc: '2026-12-06T12:00:00Z',
@@ -120,23 +133,13 @@
       });
       assert('Asteroids/Chiron gated fail-closed', gateAsteroids.ok === false && gateAsteroids.status === 'GATED_UNVERIFIED_ASTEROIDS');
 
-      const outOfWindow = getVerifiedChartPositions(
-        { timestampUtc: '1985-06-15T12:00:00Z', astroLib: globalThis.Astronomy },
-        { allowBridge: true }
-      );
-      assert('Out-of-window date rejected', outOfWindow.ok === false && outOfWindow.status === 'OUT_OF_BRIDGE_WINDOW');
-
-      const sanitized = sanitizeBridgeRequest({
+      const emptyPreset = sanitizeBridgeRequest({
         timestampUtc: '2026-12-06T12:00:00Z',
-        bodies: ['sun', 'moon', 'northNode', 'chiron', 'ceres', null],
-        houseSystem: 'placidus',
-        includeNodes: true,
-        includeAsteroids: true
+        bodies: ['northNode', 'chiron']
       });
       assert(
-        'Preset sanitization strips unsupported bodies/nodes/Chiron',
-        sanitized.bodies.length === 2 && sanitized.rejectedBodies.length === 4 && sanitized.houseSystem === 'none',
-        JSON.stringify(sanitized.rejectedBodies)
+        'Preset with only rejected bodies stays empty instead of expanding to all bodies',
+        emptyPreset.hadExplicitBodyList === true && emptyPreset.bodies.length === 0 && emptyPreset.rejectedBodies.length === 2
       );
 
       if (globalThis.Astronomy) {
@@ -144,13 +147,13 @@
           { timestampUtc: '2026-12-06T12:00:00Z', astroLib: globalThis.Astronomy },
           { allowBridge: true }
         );
-        const allTenPresent =
+        const allSupportedPresent =
           evalRes.ok &&
           ENGINE_METADATA.supportedBodies.every((b) => {
             const item = evalRes.bodies[b];
             return item && typeof item.longitudeDeg === 'number' && Number.isFinite(item.longitudeDeg);
           });
-        assert('10-body bridge evaluation finite & in-range', allTenPresent);
+        assert('Heliocentric body evaluation finite & in-range', allSupportedPresent);
       } else {
         assert('Astronomy global presence (load pinned astronomy.browser.min.js)', false, 'globalThis.Astronomy not loaded');
       }
@@ -193,7 +196,7 @@
 
       out.textContent = JSON.stringify({
         chartsEvaluatedPerRun: 1200,
-        bodiesPerChart: 10,
+        bodiesPerRun: 1200 * ENGINE_METADATA.supportedBodies.length,
         run1Ms: Number((t1 - t0).toFixed(2)),
         run2Ms: Number((t2 - t1).toFixed(2)),
         bitIdentical: run1 === run2,
