@@ -17,7 +17,7 @@
       const degStr = `${item.degreeInSign}°${String(item.arcminute).padStart(2, '0')}′`;
       const motionText = item.motionLabel || 'Direct (D)';
       tr.innerHTML = `
-        <td>${item.body}</td>
+        <td>${item.name || item.body}</td>
         <td>${degStr}</td>
         <td>${item.sign}</td>
         <td>${motionText}</td>
@@ -45,6 +45,25 @@
       label.appendChild(document.createTextNode(` ${body.name}`));
       wrap.appendChild(label);
     }
+  }
+
+  function toWheelChartData(chartData) {
+    const entries = Object.entries(chartData.bodies || {});
+    const bodies = entries.map(([id, item]) => ({
+      bodyId: id,
+      name: item.name || item.body,
+      glyph: item.symbol || item.glyph || '✦',
+      longitude: Number(item.longitudeDeg),
+      degree: Number.isFinite(Number(item.degreeInSign)) ? Number(item.degreeInSign) : 0,
+      retrograde: Boolean(item.retrograde),
+      formattedPosition: `${item.degreeInSign}°${String(item.arcminute ?? 0).padStart(2, '0')}′ ${item.sign}`
+    }));
+
+    return {
+      ...chartData,
+      transit: { bodies },
+      aspects: { transit: Array.isArray(chartData.aspects) ? chartData.aspects : [] }
+    };
   }
 
   function renderHeliocentricWheelFallback(mount, chartData) {
@@ -80,7 +99,7 @@
       const ringRadius = rPlot - ((idx % 2) * 12);
       const px = cx + ringRadius * Math.cos(rad);
       const py = cy + ringRadius * Math.sin(rad);
-      const label = item.body || `Body ${idx + 1}`;
+      const label = item.name || item.body || `Body ${idx + 1}`;
       svg += `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="4.5" fill="#e5c562"><title>${label}: ${lon.toFixed(2)}°</title></circle>`;
       svg += `<text x="${(px + 6).toFixed(2)}" y="${(py + 3).toFixed(2)}" fill="#f4efe6" font-size="9">${label.slice(0, 3)}</text>`;
     });
@@ -88,26 +107,6 @@
     svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#e5c562" font-size="10">SUN (HELIO)</text>`;
     svg += `</svg>`;
     mount.innerHTML = svg;
-  }
-
-  function normalizeYearMonth(year, monthIndex) {
-    let y = Number(year);
-    let m = Number(monthIndex);
-    if (!Number.isFinite(y)) y = 2026;
-    if (!Number.isFinite(m)) m = 11;
-
-    while (m < 0) {
-      m += 12;
-      y -= 1;
-    }
-    while (m > 11) {
-      m -= 12;
-      y += 1;
-    }
-
-    if (y < 2025) return { year: 2025, monthIndex: 0 };
-    if (y > 2028) return { year: 2028, monthIndex: 11 };
-    return { year: y, monthIndex: m };
   }
 
   function initSpaceWeatherPage() {
@@ -124,6 +123,25 @@
     const archiveCalEl = document.getElementById('sw-archive-calendar');
     const archiveDetailEl = document.getElementById('sw-archive-detail');
     const reportContainerEl = document.getElementById('sw-report-container');
+    const wheelMount = document.getElementById('sw-wheel-mount');
+
+    let wheelInstance = null;
+    const wheelLayers = {
+      innerNatalRing: false,
+      outerTransitRing: true,
+      houseCusps: false,
+      degreeLabels: true,
+      aspectLines: true,
+      crossRingAspects: false,
+      patternHighlights: true
+    };
+
+    if (wheelMount && window.StardustZodiacWheel && typeof window.StardustZodiacWheel.create === 'function') {
+      wheelInstance = window.StardustZodiacWheel.create(wheelMount, {
+        mode: 'space_weather',
+        layers: wheelLayers
+      });
+    }
 
     let currentTab = 'live';
     let selectedArchiveDate = '2026-12-06';
@@ -141,7 +159,7 @@
       if (viewReportBtn) viewReportBtn.setAttribute('aria-selected', String(tabName === 'report'));
 
       if (tabName === 'archive') {
-        renderArchive(selectedArchiveDate, archiveYear, archiveMonth);
+        renderArchive(selectedArchiveDate);
       } else if (tabName === 'report') {
         renderReportTab(selectedArchiveDate);
       }
@@ -153,18 +171,8 @@
       window.StardustSpaceWeatherReports.renderReportView(reportContainerEl, dateStr, report);
     }
 
-    function renderArchive(dateStr, targetYear = archiveYear, targetMonth = archiveMonth) {
-      const normalizedYm = normalizeYearMonth(targetYear, targetMonth);
-      archiveYear = normalizedYm.year;
-      archiveMonth = normalizedYm.monthIndex;
-
-      const parsedMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
-      const rawDay = parsedMatch ? Number(parsedMatch[3]) : 1;
-      const maxDay = new Date(Date.UTC(archiveYear, archiveMonth + 1, 0)).getUTCDate();
-      const safeDay = Math.min(Math.max(rawDay || 1, 1), maxDay);
-      const normalizedDate = `${archiveYear}-${String(archiveMonth + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
-      selectedArchiveDate = normalizedDate;
-
+    function renderArchive(dateStr) {
+      selectedArchiveDate = dateStr;
       if (window.StardustSpaceWeatherArchive && archiveCalEl) {
         window.StardustSpaceWeatherArchive.renderMonthCalendar({
           container: archiveCalEl,
@@ -172,25 +180,24 @@
           monthIndex: archiveMonth,
           selectedDate: selectedArchiveDate,
           onSelectDate: (pickedDate) => {
-            const pMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pickedDate || '');
-            const nextYm = pMatch
-              ? normalizeYearMonth(Number(pMatch[1]), Number(pMatch[2]) - 1)
-              : { year: archiveYear, monthIndex: archiveMonth };
-            renderArchive(pickedDate, nextYm.year, nextYm.monthIndex);
+            selectedArchiveDate = pickedDate;
+            renderArchive(pickedDate);
           },
           onChangeMonth: (nextYear, nextMonthIndex) => {
-            const nextYm = normalizeYearMonth(nextYear, nextMonthIndex);
-            const targetMaxDay = new Date(Date.UTC(nextYm.year, nextYm.monthIndex + 1, 0)).getUTCDate();
-            const targetDay = Math.min(safeDay, targetMaxDay);
-            const nextDate = `${nextYm.year}-${String(nextYm.monthIndex + 1).padStart(2, '0')}-${String(targetDay).padStart(2, '0')}`;
-            renderArchive(nextDate, nextYm.year, nextYm.monthIndex);
+            archiveYear = nextYear;
+            archiveMonth = nextMonthIndex;
+            const dayPart = selectedArchiveDate.slice(8, 10) || '01';
+            const maxDay = new Date(Date.UTC(archiveYear, archiveMonth + 1, 0)).getUTCDate();
+            const safeDay = String(Math.min(Number(dayPart) || 1, maxDay)).padStart(2, '0');
+            selectedArchiveDate = `${archiveYear}-${String(archiveMonth + 1).padStart(2, '0')}-${safeDay}`;
+            renderArchive(selectedArchiveDate);
           }
         });
       }
 
       if (!archiveDetailEl) return;
       const authoredReport = window.StardustSpaceWeatherReports
-        ? window.StardustSpaceWeatherReports.getReportForDate(normalizedDate)
+        ? window.StardustSpaceWeatherReports.getReportForDate(dateStr)
         : null;
 
       if (authoredReport) {
@@ -198,7 +205,7 @@
         return;
       }
 
-      const noonUtc = `${normalizedDate}T12:00:00Z`;
+      const noonUtc = `${dateStr}T12:00:00Z`;
       const snap = window.StardustChartState.computeChartData(state, noonUtc);
       if (!snap.ok) {
         archiveDetailEl.innerHTML = `<p class="sw-unavailable">Heliocentric archive calculation unavailable for ${noonUtc} (${snap.status}).</p>`;
@@ -206,7 +213,7 @@
       }
 
       const bodySummary = Object.values(snap.bodies)
-        .map((b) => `${b.body}: ${b.degreeInSign}°${String(b.arcminute).padStart(2, '0')}′ ${b.sign}`)
+        .map((b) => `${b.name || b.body}: ${b.degreeInSign}°${String(b.arcminute).padStart(2, '0')}′ ${b.sign}`)
         .join(' · ');
 
       archiveDetailEl.innerHTML = `
@@ -222,7 +229,7 @@
 
       if (statusBanner) {
         if (chartData.ok) {
-          statusBanner.textContent = `Heliocentric (Sun-Centered) · Active UTC: ${chartData.timestampUtc} · Status: ${chartData.status}`;
+          statusBanner.textContent = `Heliocentric (Sun-Centered) · Active UTC: ${chartData.timestampUtc} · Status: ${chartData.status} · Major Aspects Locked`;
           statusBanner.className = 'sw-status-banner is-ok';
         } else {
           statusBanner.textContent = `Heliocentric Live Calculation Unavailable (${chartData.status}) — ${chartData.error || 'Fail-closed gate active.'}`;
@@ -230,9 +237,16 @@
         }
       }
 
-      const wheelMount = document.getElementById('sw-wheel-mount');
       if (wheelMount) {
-        renderHeliocentricWheelFallback(wheelMount, chartData);
+        if (wheelInstance && typeof wheelInstance.update === 'function') {
+          wheelInstance.update({
+            mode: 'space_weather',
+            chartData: toWheelChartData(chartData),
+            layers: wheelLayers
+          });
+        } else {
+          renderHeliocentricWheelFallback(wheelMount, chartData);
+        }
       }
 
       buildBodyTable(chartData);
@@ -252,7 +266,7 @@
     if (refreshBtn) {
       refreshBtn.addEventListener('click', () => {
         renderLive();
-        if (currentTab === 'archive') renderArchive(selectedArchiveDate, archiveYear, archiveMonth);
+        if (currentTab === 'archive') renderArchive(selectedArchiveDate);
       });
     }
 

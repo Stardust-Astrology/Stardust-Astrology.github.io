@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stellar Cartography — Heliocentric Space Weather | Stardust Astrology</title>
+  <title>Space Weather | Stardust Astrology</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/zodiac-wheel.css" />
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0b0e17;
       color: #f4efe6;
       margin: 0;
-      padding: 1.5rem;
       line-height: 1.5;
+    }
+    .sw-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
     }
     h1, h2, h3 { color: #e5c562; margin-top: 0; }
     .sw-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
@@ -72,57 +78,95 @@
   </style>
 </head>
 <body>
-  <header>
-    <h1>Stellar Cartography — Heliocentric Space Weather</h1>
-    <p>Sun-centered heliocentric longitudes across the 2025–2028 verified bridge window.</p>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a class="brand-link" href="./index.html">
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <span class="brand-text">
+          <span class="brand-title">Stardust Tarot</span>
+          <span class="brand-sub">Sovereign Luminary Edition</span>
+        </span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./library.html">Card Library</a></li>
+        <li><a href="./draw.html">Card Draw</a></li>
+        <li><a href="./spreads.html">Spreads</a></li>
+        <li><a href="./stellarcartography.html" aria-current="page">Space Weather</a></li>
+        <li><a href="./musings.html">Musings</a></li>
+        <li><a href="./socials.html">Socials</a></li>
+        <li><a href="./downloads.html">Downloads</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <nav class="sw-tabs" role="tablist" aria-label="Space Weather Views">
-    <button id="sw-tab-live" type="button" role="tab" aria-selected="true">Live View</button>
-    <button id="sw-tab-archive" type="button" role="tab" aria-selected="false">Archive Calendar</button>
-    <button id="sw-tab-report" type="button" role="tab" aria-selected="false">Authored Report</button>
-    <button id="sw-refresh-live" type="button">Refresh Live UTC</button>
-  </nav>
+  <main id="main" class="sw-main">
+    <header>
+      <h1>Space Weather</h1>
+      <p>Sun-centered heliocentric longitudes across the 2025–2028 verified bridge window with major aspects locked on.</p>
+    </header>
 
-  <div id="sw-status-banner" class="sw-status-banner">Initializing heliocentric bridge...</div>
-  <div id="sw-body-toggles" class="sw-toggle-pills" aria-label="Heliocentric Bodies"></div>
+    <nav class="sw-tabs" role="tablist" aria-label="Space Weather Views">
+      <button id="sw-tab-live" type="button" role="tab" aria-selected="true">Live View</button>
+      <button id="sw-tab-archive" type="button" role="tab" aria-selected="false">Archive Calendar</button>
+      <button id="sw-tab-report" type="button" role="tab" aria-selected="false">Authored Report</button>
+      <button id="sw-refresh-live" type="button">Refresh Live UTC</button>
+    </nav>
 
-  <section id="sw-panel-live" class="sw-grid" aria-label="Live Heliocentric View">
-    <div class="sw-card">
-      <h2>Heliocentric Wheel</h2>
-      <div id="sw-wheel-mount"></div>
+    <div id="sw-status-banner" class="sw-status-banner">Initializing heliocentric bridge...</div>
+    <div id="sw-body-toggles" class="sw-toggle-pills" aria-label="Heliocentric Bodies"></div>
+
+    <section id="sw-panel-live" class="sw-grid" aria-label="Live Heliocentric View">
+      <div class="sw-card">
+        <h2>Heliocentric Wheel</h2>
+        <div id="sw-wheel-mount"></div>
+      </div>
+      <div class="sw-card">
+        <h2>Heliocentric Body Longitudes</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Body</th>
+              <th>Deg/Min</th>
+              <th>Sign</th>
+              <th>Motion</th>
+            </tr>
+          </thead>
+          <tbody id="sw-bodies-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sw-panel-archive" class="sw-card" aria-label="Heliocentric Archive Calendar (UTC, 2025–2028)" hidden>
+      <h2>Archive Calendar (UTC, 2025–2028)</h2>
+      <div id="sw-archive-calendar"></div>
+      <div id="sw-archive-detail" style="margin-top: 0.75rem;"></div>
+    </section>
+
+    <section id="sw-panel-report" class="sw-card" aria-label="Authored Report View" hidden>
+      <h2>Authored Report Snapshot</h2>
+      <div id="sw-report-container"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Stardust Tarot — Sovereign Luminary Edition</strong> · Complete 78-Card Digital Companion</div>
+      <div>All rights reserved. Mineral and gemstone notes describe symbolic, historical-folklore, or visual-composition associations only (no medical or therapeutic claims).</div>
+      <div id="planned-modules-strip" class="planned-modules-strip" aria-label="Planned Stardust Astrology modules"></div>
     </div>
-    <div class="sw-card">
-      <h2>Heliocentric Body Longitudes</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Body</th>
-            <th>Deg/Min</th>
-            <th>Sign</th>
-            <th>Motion</th>
-          </tr>
-        </thead>
-        <tbody id="sw-bodies-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="sw-panel-archive" class="sw-card" aria-label="Heliocentric Archive Calendar" hidden>
-    <h2>Archive Calendar (UTC, 2025–2028)</h2>
-    <div id="sw-archive-calendar"></div>
-    <div id="sw-archive-detail" style="margin-top: 0.75rem;"></div>
-  </section>
-
-  <section id="sw-panel-report" class="sw-card" aria-label="Authored Report View" hidden>
-    <h2>Authored Report Snapshot</h2>
-    <div id="sw-report-container"></div>
-  </section>
+  </footer>
 
   <script type="module" src="./assets/js/astro-bridge-entry.js"></script>
+  <script defer src="./assets/js/zodiac-wheel.js"></script>
   <script defer src="./assets/js/chart-state.js"></script>
   <script defer src="./assets/js/space-weather-archive.js"></script>
   <script defer src="./assets/js/space-weather-archive-cal.js"></script>
   <script defer src="./assets/js/space-weather-page.js"></script>
+  <script defer src="./assets/js/site-config.js"></script>
+  <script defer src="./assets/js/common.js"></script>
 </body>
 </html>

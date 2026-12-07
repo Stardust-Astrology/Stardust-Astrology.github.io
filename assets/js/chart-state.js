@@ -13,7 +13,23 @@
     { id: 'pluto', name: 'Pluto', symbol: '♇', color: '#C77DFF', group: 'dwarf', defaultOn: true }
   ];
 
+  const LOCKED_MAJOR_ASPECTS = Object.freeze({
+    conjunction: { enabled: true, angle: 0, orb: 6 },
+    sextile:     { enabled: true, angle: 60, orb: 4 },
+    square:      { enabled: true, angle: 90, orb: 5 },
+    trine:       { enabled: true, angle: 120, orb: 6 },
+    opposition:  { enabled: true, angle: 180, orb: 6 }
+  });
+
   const STORAGE_KEY = 'stardust_space_weather_state_v1';
+
+  function createLockedAspects() {
+    const out = {};
+    for (const [id, cfg] of Object.entries(LOCKED_MAJOR_ASPECTS)) {
+      out[id] = { enabled: true, orb: cfg.orb };
+    }
+    return out;
+  }
 
   function createDefaultState() {
     const visibleBodies = {};
@@ -29,12 +45,15 @@
       houseSystem: 'none',
       viewport: { zoom: 1.0, panX: 0, panY: 0 },
       visibleBodies,
-      visibleAspects: {
-        conjunction: { enabled: true, orb: 6 },
-        sextile: { enabled: true, orb: 4 },
-        square: { enabled: true, orb: 5 },
-        trine: { enabled: true, orb: 6 },
-        opposition: { enabled: true, orb: 6 }
+      visibleAspects: createLockedAspects(),
+      layers: {
+        innerNatalRing: false,
+        outerTransitRing: true,
+        houseCusps: false,
+        degreeLabels: true,
+        aspectLines: true,
+        crossRingAspects: false,
+        patternHighlights: true
       },
       ui: {
         showAspectLines: true,
@@ -52,6 +71,36 @@
     if (motion.motion === 'retrograde') return 'Retrograde (R)';
     if (motion.motion === 'stationary') return 'Slow / Near-Stationary';
     return 'Direct (D)';
+  }
+
+  function computeLockedTransitAspects(bodiesMap) {
+    const list = Object.values(bodiesMap || {}).filter(
+      (b) => b && typeof b.longitudeDeg === 'number' && Number.isFinite(b.longitudeDeg)
+    );
+    const aspects = [];
+
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        const rawDiff = Math.abs((((a.longitudeDeg - b.longitudeDeg) % 360) + 360) % 360);
+        const sep = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+
+        for (const [aspectId, cfg] of Object.entries(LOCKED_MAJOR_ASPECTS)) {
+          const orbDeg = Number(Math.abs(sep - cfg.angle).toFixed(2));
+          if (orbDeg <= cfg.orb) {
+            aspects.push({
+              sourceBodyId: a.id || a.body,
+              targetBodyId: b.id || b.body,
+              aspectId,
+              orbDeg
+            });
+            break;
+          }
+        }
+      }
+    }
+    return aspects;
   }
 
   function normalizeHelioSnapshot(raw, timestampUtc, requestedBodyIds) {
@@ -72,11 +121,16 @@
       : DEFAULT_BODIES.map((b) => b.id);
 
     const bodies = {};
-    for (const id of activeIds) {
-      const item = raw.bodies[id];
+    for (const meta of DEFAULT_BODIES) {
+      if (!activeIds.includes(meta.id)) continue;
+      const item = raw.bodies[meta.id];
       if (!item || typeof item.longitudeDeg !== 'number' || !Number.isFinite(item.longitudeDeg)) continue;
-      bodies[id] = {
+      bodies[meta.id] = {
         ...item,
+        id: meta.id,
+        name: meta.name,
+        symbol: meta.symbol,
+        color: meta.color,
         referenceFrame: 'heliocentric',
         motionLabel: formatMotionLabel(item.motion),
         retrograde: item.motion ? item.motion.motion === 'retrograde' : false
@@ -89,7 +143,7 @@
       referenceFrame: 'heliocentric',
       timestampUtc: raw.timestampUtc || timestampUtc,
       bodies,
-      aspects: []
+      aspects: computeLockedTransitAspects(bodies)
     };
   }
 
@@ -134,12 +188,28 @@
   window.StardustChartState = {
     STORAGE_KEY,
     DEFAULT_BODIES,
+    LOCKED_MAJOR_ASPECTS,
     createDefaultState,
     cloneState,
     computeChartData,
     saveState(state) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const sanitized = {
+          ...state,
+          referenceFrame: 'heliocentric',
+          houseSystem: 'none',
+          visibleAspects: createLockedAspects(),
+          layers: {
+            innerNatalRing: false,
+            outerTransitRing: true,
+            houseCusps: false,
+            degreeLabels: true,
+            aspectLines: true,
+            crossRingAspects: false,
+            patternHighlights: true
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
       } catch (_err) {
         // ignore storage quota errors
       }
@@ -160,13 +230,20 @@
             ...base.visibleBodies,
             ...(parsed.visibleBodies || {})
           },
-          visibleAspects: {
-            ...base.visibleAspects,
-            ...(parsed.visibleAspects || {})
+          visibleAspects: createLockedAspects(),
+          layers: {
+            ...base.layers,
+            ...(parsed.layers || {}),
+            innerNatalRing: false,
+            outerTransitRing: true,
+            houseCusps: false,
+            aspectLines: true,
+            crossRingAspects: false
           },
           ui: {
             ...base.ui,
-            ...(parsed.ui || {})
+            ...(parsed.ui || {}),
+            showAspectLines: true
           }
         };
       } catch (_err) {
