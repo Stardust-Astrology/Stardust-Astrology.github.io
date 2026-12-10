@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Edition Galleys — Stardust Astrology</title>
+  <meta name="description" content="Untethered edition proof gallery for comparing Original, Borderless, and Standardized Suit tarot deck press runs." />
+  <link rel="icon" type="image/png" href="assets/img/logo-mark.png" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .galley-toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: end;
+      margin-top: 14px;
+    }
+    .galley-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+    .galley-control label,
+    .galley-control-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted, #b8b2c8);
+    }
+    .galley-multi {
+      position: relative;
+    }
+    .galley-multi-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .galley-multi-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(18, 15, 29, 0.98);
+      border: 1px solid rgba(212, 175, 110, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .galley-multi.is-open .galley-multi-menu {
+      display: flex;
+    }
+    .galley-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+    .galley-check-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .galley-check-row input[type="checkbox"] {
+      accent-color: #d4af6e;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .galley-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .galley-toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .galley-toggle-inline input[type="checkbox"] {
+      accent-color: #d4af6e;
+      width: 16px;
+      height: 16px;
+    }
+    .compare-stage {
+      margin-top: 18px;
+    }
+    .compare-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .compare-nav-title {
+      text-align: center;
+      flex: 1 1 240px;
+    }
+    .compare-nav-title h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .compare-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .compare-pane {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .compare-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compare-pane-head h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+    }
+    .galley-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 110, 0.35);
+      background: rgba(212, 175, 110, 0.1);
+      color: #f3dfb3;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .galley-badge.is-pending {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted, #b8b2c8);
+    }
+    .card-frame {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      aspect-ratio: 897 / 1497;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(12, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-pending-box {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted, #b8b2c8);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-pending-box code {
+      font-size: 0.74rem;
+      opacity: 0.85;
+      word-break: break-all;
+    }
+    /* MakePlayingCards.com 897x1497 (36px bleed + 36px inner safe zone) */
+    .mpc-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .show-mpc-guides .mpc-guides {
+      display: block;
+    }
+    .mpc-trim {
+      position: absolute;
+      top: 2.405%;
+      bottom: 2.405%;
+      left: 4.013%;
+      right: 4.013%;
+      border: 1px dashed rgba(96, 210, 255, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+    }
+    .mpc-safe {
+      position: absolute;
+      top: 4.81%;
+      bottom: 4.81%;
+      left: 8.027%;
+      right: 8.027%;
+      border: 1.5px dotted rgba(255, 92, 92, 0.92);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+    }
+    .compare-jump-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .compare-jump-strip .chip.is-active {
+      border-color: rgba(212, 175, 110, 0.85);
+      background: rgba(212, 175, 110, 0.22);
+      color: #fff;
+    }
+    .single-grid-card {
+      position: relative;
+    }
+    .single-grid-card .card-frame {
+      max-width: none;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body data-page="galleys">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Stardust Astrology Home">
+        <img src="assets/img/logo-mark.png" alt="Stardust Astrology mark" class="brand-mark" />
+        <div class="brand-text">
+          <span class="brand-title">Stardust Astrology</span>
+          <span class="brand-sub">Studio Proof Galleys</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="page-head card">
+      <p class="eyebrow">Untethered Press Proofing</p>
+      <h1>Deck Edition Galleys</h1>
+      <p class="muted">Inspect the Original deck alongside Borderless (V2) and Standardized Suits (V3) editions as batches are uploaded. Select a single edition for a full gallery, or check two or more editions to step card-by-card through a suit.</p>
+
+      <div class="galley-toolbar">
+        <div class="galley-control">
+          <label for="singleDeckSelect">1. Single Deck Gallery</label>
+          <select id="singleDeckSelect" class="select" aria-label="Single Deck Gallery">
+            <option value="original" selected>Original (Baseline)</option>
+            <option value="borderless">Borderless (Version 2)</option>
+            <option value="standardized">Standardized Suits (Version 3)</option>
+            <option value="compare" disabled>— Multi-Deck Compare Active —</option>
+          </select>
+        </div>
+
+        <div class="galley-control">
+          <span class="galley-control-label">2. Compare Decks (Select 2+)</span>
+          <div class="galley-multi" id="compareMulti">
+            <button type="button" class="select galley-multi-trigger" id="compareTrigger" aria-expanded="false" aria-haspopup="true">
+              <span id="compareSummary">Select 2 or more decks…</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="galley-multi-menu" id="compareMenu" role="group" aria-label="Select decks to compare">
+              <label class="galley-check-row">
+                <input type="checkbox" value="original" data-deck-check />
+                <span>Original (Baseline)</span>
+              </label>
+              <label class="galley-check-row">
+                <input type="checkbox" value="borderless" data-deck-check />
+                <span>Borderless (Version 2)</span>
+              </label>
+              <label class="galley-check-row">
+                <input type="checkbox" value="standardized" data-deck-check />
+                <span>Standardized Suits (Version 3)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="galley-control">
+          <label for="suitSelect">3. Suit Filter (Compare Mode)</label>
+          <select id="suitSelect" class="select" aria-label="Suit Filter" disabled>
+            <option value="Major Arcana">Major Arcana (22)</option>
+            <option value="Wands">Suit of Wands (14)</option>
+            <option value="Cups">Suit of Cups (14)</option>
+            <option value="Swords">Suit of Swords (14)</option>
+            <option value="Pentacles">Suit of Pentacles (14)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="galley-status-bar">
+        <label class="galley-toggle-inline">
+          <input type="checkbox" id="mpcGuideToggle" />
+          <span>Show MakePlayingCards.com 36px bleed / trim / safe-zone guides</span>
+        </label>
+        <div class="muted small" id="galleyModeNote">Viewing full Original gallery (78 cards).</div>
+      </div>
+    </section>
+
+    <section id="galleyStage" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Stardust Astrology</strong> · Edition Proof Galleys</div>
+      <div class="muted">Untethered staging view · Not linked in public navigation</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data-bundle.js"></script>
+  <script>
+    (function () {
+      const DECKS = {
+        original: {
+          key: 'original',
+          label: 'Original (Baseline)',
+          shortLabel: 'Original',
+          dir: 'assets/cards/full',
+          badge: 'Baseline'
+        },
+        borderless: {
+          key: 'borderless',
+          label: 'Borderless (Version 2)',
+          shortLabel: 'Borderless',
+          dir: 'assets/cards/v2-borderless',
+          badge: 'V2'
+        },
+        standardized: {
+          key: 'standardized',
+          label: 'Standardized Suits (Version 3)',
+          shortLabel: 'Standardized Suits',
+          dir: 'assets/cards/v3-suits',
+          badge: 'V3'
+        }
+      };
+
+      const SUIT_ORDER = ['Major Arcana', 'Wands', 'Cups', 'Swords', 'Pentacles'];
+
+      const state = {
+        cards: [],
+        mode: 'single', // 'single' | 'compare'
+        singleDeck: 'original',
+        compareDecks: [],
+        suit: 'Major Arcana',
+        cardIndex: 0,
+        showGuides: false
+      };
+
+      const singleSelect = document.getElementById('singleDeckSelect');
+      const compareMulti = document.getElementById('compareMulti');
+      const compareTrigger = document.getElementById('compareTrigger');
+      const compareSummary = document.getElementById('compareSummary');
+      const compareChecks = Array.from(document.querySelectorAll('[data-deck-check]'));
+      const suitSelect = document.getElementById('suitSelect');
+      const mpcGuideToggle = document.getElementById('mpcGuideToggle');
+      const galleyModeNote = document.getElementById('galleyModeNote');
+      const stage = document.getElementById('galleyStage');
+
+      function cardFilename(card) {
+        if (!card || !card.image) return '';
+        const parts = String(card.image).split('/');
+        return parts[parts.length - 1];
+      }
+
+      function cardSrc(card, deckKey) {
+        const deck = DECKS[deckKey] || DECKS.original;
+        const file = cardFilename(card);
+        return `${deck.dir}/${file}`;
+      }
+
+      function cardSuit(card) {
+        return card.suit || 'Major Arcana';
+      }
+
+      function suitCards(suitName) {
+        return state.cards.filter((c) => cardSuit(c) === suitName);
+      }
+
+      function buildGuidesHtml() {
+        return `
+          <div class="mpc-guides" aria-hidden="true">
+            <div class="mpc-trim" title="Trim line (2.75 x 4.75 in)"></div>
+            <div class="mpc-safe" title="Safe zone (36px inner margin)"></div>
+          </div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function attachImageFallbacks(rootEl) {
+        rootEl.querySelectorAll('img[data-galley-img]').forEach((img) => {
+          img.addEventListener('error', function () {
+            const frame = img.closest('.card-frame');
+            const badge = img.closest('.compare-pane, .single-grid-card')?.querySelector('[data-status-badge]');
+            if (badge) {
+              badge.textContent = 'Not uploaded yet';
+              badge.classList.add('is-pending');
+            }
+            if (frame) {
+              const expectedPath = img.getAttribute('src') || '';
+              frame.innerHTML = `
+                <div class="card-pending-box">
+                  <strong>Pending Upload</strong>
+                  <span class="small">This card variant has not been added to the repository yet.</span>
+                  <code>${escapeHtml(expectedPath)}</code>
+                </div>
+                ${buildGuidesHtml()}
+              `;
+            }
+          }, { once: true });
+        });
+      }
+
+      function renderSingleGallery() {
+        const deck = DECKS[state.singleDeck] || DECKS.original;
+        galleyModeNote.textContent = `Viewing full ${deck.label} gallery (${state.cards.length} cards).`;
+
+        const sectionsHtml = SUIT_ORDER.map((suitName) => {
+          const cardsInSuit = suitCards(suitName);
+          if (!cardsInSuit.length) return '';
+
+          const cardsHtml = cardsInSuit.map((card) => {
+            const src = cardSrc(card, deck.key);
+            const numLabel = card.number ? `${escapeHtml(card.number)} · ` : '';
+            return `
+              <article class="library-card single-grid-card">
+                <div class="card-frame">
+                  <img data-galley-img src="${escapeHtml(src)}" alt="${escapeHtml(card.name)} (${escapeHtml(deck.shortLabel)})" loading="lazy" />
+                  ${buildGuidesHtml()}
+                </div>
+                <div class="library-card-meta">
+                  <h3>${numLabel}${escapeHtml(card.name)}</h3>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          return `
+            <section class="library-suit-section card">
+              <div class="library-suit-header">
+                <h2>${escapeHtml(suitName)}</h2>
+                <span class="muted small">${cardsInSuit.length} cards · ${escapeHtml(deck.shortLabel)}</span>
+              </div>
+              <div class="library-grid">${cardsHtml}</div>
+            </section>
+          `;
+        }).join('');
+
+        stage.innerHTML = sectionsHtml;
+        attachImageFallbacks(stage);
+      }
+
+      function renderCompareView() {
+        const cardsInSuit = suitCards(state.suit);
+        if (!cardsInSuit.length) {
+          stage.innerHTML = '<section class="card"><p class="muted">No cards found for this suit.</p></section>';
+          return;
+        }
+
+        if (state.cardIndex < 0) state.cardIndex = 0;
+        if (state.cardIndex >= cardsInSuit.length) state.cardIndex = cardsInSuit.length - 1;
+
+        const current = cardsInSuit[state.cardIndex];
+        const prevCard = state.cardIndex > 0 ? cardsInSuit[state.cardIndex - 1] : null;
+        const nextCard = state.cardIndex < cardsInSuit.length - 1 ? cardsInSuit[state.cardIndex + 1] : null;
+
+        const deckNames = state.compareDecks.map((k) => DECKS[k].shortLabel).join(' vs. ');
+        galleyModeNote.textContent = `Comparing ${deckNames} · ${state.suit} (${state.cardIndex + 1} of ${cardsInSuit.length}).`;
+
+        const panesHtml = state.compareDecks.map((deckKey) => {
+          const deck = DECKS[deckKey];
+          const src = cardSrc(current, deckKey);
+          return `
+            <div class="compare-pane">
+              <div class="compare-pane-head">
+                <h3>${escapeHtml(deck.label)}</h3>
+                <span class="galley-badge" data-status-badge>${escapeHtml(deck.badge)}</span>
+              </div>
+              <div class="card-frame">
+                <img data-galley-img src="${escapeHtml(src)}" alt="${escapeHtml(current.name)} — ${escapeHtml(deck.label)}" />
+                ${buildGuidesHtml()}
+              </div>
+              <div class="muted small"><code>${escapeHtml(src)}</code></div>
+            </div>
+          `;
+        }).join('');
+
+        const jumpChipsHtml = cardsInSuit.map((c, idx) => {
+          const activeClass = idx === state.cardIndex ? ' is-active' : '';
+          const shortTitle = c.number ? `${c.number}` : c.name;
+          return `<button type="button" class="chip${activeClass}" data-jump-idx="${idx}" title="${escapeHtml(c.name)}">${escapeHtml(shortTitle)}</button>`;
+        }).join('');
+
+        const titlePrefix = current.number ? `${escapeHtml(current.number)} · ` : '';
+
+        stage.innerHTML = `
+          <section class="card compare-stage">
+            <div class="compare-nav">
+              <button type="button" class="btn btn-secondary" id="prevCardBtn" ${prevCard ? '' : 'disabled'}>
+                ← Prev${prevCard ? `: ${escapeHtml(prevCard.name)}` : ''}
+              </button>
+              <div class="compare-nav-title">
+                <div class="eyebrow">${escapeHtml(state.suit)} · Card ${state.cardIndex + 1} of ${cardsInSuit.length}</div>
+                <h2>${titlePrefix}${escapeHtml(current.name)}</h2>
+              </div>
+              <button type="button" class="btn btn-secondary" id="nextCardBtn" ${nextCard ? '' : 'disabled'}>
+                Next${nextCard ? `: ${escapeHtml(nextCard.name)}` : ''} →
+              </button>
+            </div>
+
+            <div class="compare-columns">
+              ${panesHtml}
+            </div>
+
+            <div class="compare-jump-strip" aria-label="Jump to card in ${escapeHtml(state.suit)}">
+              ${jumpChipsHtml}
+            </div>
+          </section>
+        `;
+
+        attachImageFallbacks(stage);
+
+        const prevBtn = document.getElementById('prevCardBtn');
+        const nextBtn = document.getElementById('nextCardBtn');
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            if (state.cardIndex > 0) {
+              state.cardIndex -= 1;
+              renderCompareView();
+            }
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (state.cardIndex < cardsInSuit.length - 1) {
+              state.cardIndex += 1;
+              renderCompareView();
+            }
+          });
+        }
+        stage.querySelectorAll('[data-jump-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.cardIndex = Number(btn.getAttribute('data-jump-idx')) || 0;
+            renderCompareView();
+          });
+        });
+      }
+
+      function syncControlsAndRender() {
+        document.body.classList.toggle('show-mpc-guides', state.showGuides);
+
+        const checked = compareChecks.filter((c) => c.checked).map((c) => c.value);
+        state.compareDecks = checked;
+
+        if (checked.length === 0) {
+          compareSummary.textContent = 'Select 2 or more decks…';
+        } else if (checked.length === 1) {
+          compareSummary.textContent = `${DECKS[checked[0]].shortLabel} (pick 1 more…)`;
+        } else {
+          compareSummary.textContent = checked.map((k) => DECKS[k].shortLabel).join(' + ');
+        }
+
+        if (checked.length >= 2) {
+          state.mode = 'compare';
+          singleSelect.value = 'compare';
+          suitSelect.disabled = false;
+          renderCompareView();
+        } else {
+          state.mode = 'single';
+          if (singleSelect.value === 'compare') {
+            singleSelect.value = state.singleDeck;
+          }
+          suitSelect.disabled = true;
+          renderSingleGallery();
+        }
+      }
+
+      singleSelect.addEventListener('change', () => {
+        if (singleSelect.value === 'compare') return;
+        state.singleDeck = singleSelect.value;
+        compareChecks.forEach((cb) => { cb.checked = false; });
+        syncControlsAndRender();
+      });
+
+      compareTrigger.addEventListener('click', () => {
+        const isOpen = compareMulti.classList.toggle('is-open');
+        compareTrigger.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.addEventListener('click', (evt) => {
+        if (!compareMulti.contains(evt.target)) {
+          compareMulti.classList.remove('is-open');
+          compareTrigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      compareChecks.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          syncControlsAndRender();
+        });
+      });
+
+      suitSelect.addEventListener('change', () => {
+        state.suit = suitSelect.value;
+        state.cardIndex = 0;
+        if (state.mode === 'compare') {
+          renderCompareView();
+        }
+      });
+
+      mpcGuideToggle.addEventListener('change', () => {
+        state.showGuides = mpcGuideToggle.checked;
+        document.body.classList.toggle('show-mpc-guides', state.showGuides);
+      });
+
+      document.addEventListener('keydown', (evt) => {
+        if (state.mode !== 'compare') return;
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        const cardsInSuit = suitCards(state.suit);
+        if (evt.key === 'ArrowLeft' && state.cardIndex > 0) {
+          state.cardIndex -= 1;
+          renderCompareView();
+        } else if (evt.key === 'ArrowRight' && state.cardIndex < cardsInSuit.length - 1) {
+          state.cardIndex += 1;
+          renderCompareView();
+        }
+      });
+
+      async function init() {
+        try {
+          if (Array.isArray(window.STARDUST_CARDS) && window.STARDUST_CARDS.length) {
+            state.cards = window.STARDUST_CARDS;
+          } else {
+            const res = await fetch('assets/data/cards.json');
+            state.cards = await res.json();
+          }
+        } catch (err) {
+          stage.innerHTML = '<section class="card"><p class="muted">Unable to load card catalog.</p></section>';
+          return;
+        }
+        syncControlsAndRender();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
