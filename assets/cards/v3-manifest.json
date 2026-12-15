@@ -1,0 +1,470 @@
+[
+  {
+    "id": "001_The_Fool",
+    "num": "001",
+    "title": "The Fool",
+    "v3": "assets/cards/v3/001_The_Fool.png"
+  },
+  {
+    "id": "002_The_Magician",
+    "num": "002",
+    "title": "The Magician",
+    "v3": "assets/cards/v3/002_The_Magician.png"
+  },
+  {
+    "id": "003_The_High_Priestess",
+    "num": "003",
+    "title": "The High Priestess",
+    "v3": "assets/cards/v3/003_The_High_Priestess.png"
+  },
+  {
+    "id": "004_The_Empress",
+    "num": "004",
+    "title": "The Empress",
+    "v3": "assets/cards/v3/004_The_Empress.png"
+  },
+  {
+    "id": "005_The_Emperor",
+    "num": "005",
+    "title": "The Emperor",
+    "v3": "assets/cards/v3/005_The_Emperor.png"
+  },
+  {
+    "id": "006_The_Hierophant",
+    "num": "006",
+    "title": "The Hierophant",
+    "v3": "assets/cards/v3/006_The_Hierophant.png"
+  },
+  {
+    "id": "007_The_Lovers",
+    "num": "007",
+    "title": "The Lovers",
+    "v3": "assets/cards/v3/007_The_Lovers.png"
+  },
+  {
+    "id": "008_The_Chariot",
+    "num": "008",
+    "title": "The Chariot",
+    "v3": "assets/cards/v3/008_The_Chariot.png"
+  },
+  {
+    "id": "009_Strength",
+    "num": "009",
+    "title": "Strength",
+    "v3": "assets/cards/v3/009_Strength.png"
+  },
+  {
+    "id": "010_The_Hermit",
+    "num": "010",
+    "title": "The Hermit",
+    "v3": "assets/cards/v3/010_The_Hermit.png"
+  },
+  {
+    "id": "011_Wheel_of_Fortune",
+    "num": "011",
+    "title": "Wheel of Fortune",
+    "v3": "assets/cards/v3/011_Wheel_of_Fortune.png"
+  },
+  {
+    "id": "012_Justice",
+    "num": "012",
+    "title": "Justice",
+    "v3": "assets/cards/v3/012_Justice.png"
+  },
+  {
+    "id": "013_The_Hanged_Man",
+    "num": "013",
+    "title": "The Hanged Man",
+    "v3": "assets/cards/v3/013_The_Hanged_Man.png"
+  },
+  {
+    "id": "014_Death",
+    "num": "014",
+    "title": "Death",
+    "v3": "assets/cards/v3/014_Death.png"
+  },
+  {
+    "id": "015_Temperance",
+    "num": "015",
+    "title": "Temperance",
+    "v3": "assets/cards/v3/015_Temperance.png"
+  },
+  {
+    "id": "016_The_Devil",
+    "num": "016",
+    "title": "The Devil",
+    "v3": "assets/cards/v3/016_The_Devil.png"
+  },
+  {
+    "id": "017_The_Tower",
+    "num": "017",
+    "title": "The Tower",
+    "v3": "assets/cards/v3/017_The_Tower.png"
+  },
+  {
+    "id": "018_The_Star",
+    "num": "018",
+    "title": "The Star",
+    "v3": "assets/cards/v3/018_The_Star.png"
+  },
+  {
+    "id": "019_The_Moon",
+    "num": "019",
+    "title": "The Moon",
+    "v3": "assets/cards/v3/019_The_Moon.png"
+  },
+  {
+    "id": "020_The_Sun",
+    "num": "020",
+    "title": "The Sun",
+    "v3": "assets/cards/v3/020_The_Sun.png"
+  },
+  {
+    "id": "021_Judgement",
+    "num": "021",
+    "title": "Judgement",
+    "v3": "assets/cards/v3/021_Judgement.png"
+  },
+  {
+    "id": "022_The_World",
+    "num": "022",
+    "title": "The World",
+    "v3": "assets/cards/v3/022_The_World.png"
+  },
+  {
+    "id": "023_Ace_of_Wands",
+    "num": "023",
+    "title": "Ace of Wands",
+    "v3": "assets/cards/v3/023_Ace_of_Wands.png"
+  },
+  {
+    "id": "024_Two_of_Wands",
+    "num": "024",
+    "title": "Two of Wands",
+    "v3": "assets/cards/v3/024_Two_of_Wands.png"
+  },
+  {
+    "id": "025_Three_of_Wands",
+    "num": "025",
+    "title": "Three of Wands",
+    "v3": "assets/cards/v3/025_Three_of_Wands.png"
+  },
+  {
+    "id": "026_Four_of_Wands",
+    "num": "026",
+    "title": "Four of Wands",
+    "v3": "assets/cards/v3/026_Four_of_Wands.png"
+  },
+  {
+    "id": "027_Five_of_Wands",
+    "num": "027",
+    "title": "Five of Wands",
+    "v3": "assets/cards/v3/027_Five_of_Wands.png"
+  },
+  {
+    "id": "028_Six_of_Wands",
+    "num": "028",
+    "title": "Six of Wands",
+    "v3": "assets/cards/v3/028_Six_of_Wands.png"
+  },
+  {
+    "id": "029_Seven_of_Wands",
+    "num": "029",
+    "title": "Seven of Wands",
+    "v3": "assets/cards/v3/029_Seven_of_Wands.png"
+  },
+  {
+    "id": "030_Eight_of_Wands",
+    "num": "030",
+    "title": "Eight of Wands",
+    "v3": "assets/cards/v3/030_Eight_of_Wands.png"
+  },
+  {
+    "id": "031_Nine_of_Wands",
+    "num": "031",
+    "title": "Nine of Wands",
+    "v3": "assets/cards/v3/031_Nine_of_Wands.png"
+  },
+  {
+    "id": "032_Ten_of_Wands",
+    "num": "032",
+    "title": "Ten of Wands",
+    "v3": "assets/cards/v3/032_Ten_of_Wands.png"
+  },
+  {
+    "id": "033_Page_of_Wands",
+    "num": "033",
+    "title": "Page of Wands",
+    "v3": "assets/cards/v3/033_Page_of_Wands.png"
+  },
+  {
+    "id": "034_Knight_of_Wands",
+    "num": "034",
+    "title": "Knight of Wands",
+    "v3": "assets/cards/v3/034_Knight_of_Wands.png"
+  },
+  {
+    "id": "035_Queen_of_Wands",
+    "num": "035",
+    "title": "Queen of Wands",
+    "v3": "assets/cards/v3/035_Queen_of_Wands.png"
+  },
+  {
+    "id": "036_King_of_Wands",
+    "num": "036",
+    "title": "King of Wands",
+    "v3": "assets/cards/v3/036_King_of_Wands.png"
+  },
+  {
+    "id": "037_Ace_of_Cups",
+    "num": "037",
+    "title": "Ace of Cups",
+    "v3": "assets/cards/v3/037_Ace_of_Cups.png"
+  },
+  {
+    "id": "038_Two_of_Cups",
+    "num": "038",
+    "title": "Two of Cups",
+    "v3": "assets/cards/v3/038_Two_of_Cups.png"
+  },
+  {
+    "id": "039_Three_of_Cups",
+    "num": "039",
+    "title": "Three of Cups",
+    "v3": "assets/cards/v3/039_Three_of_Cups.png"
+  },
+  {
+    "id": "040_Four_of_Cups",
+    "num": "040",
+    "title": "Four of Cups",
+    "v3": "assets/cards/v3/040_Four_of_Cups.png"
+  },
+  {
+    "id": "041_Five_of_Cups",
+    "num": "041",
+    "title": "Five of Cups",
+    "v3": "assets/cards/v3/041_Five_of_Cups.png"
+  },
+  {
+    "id": "042_Six_of_Cups",
+    "num": "042",
+    "title": "Six of Cups",
+    "v3": "assets/cards/v3/042_Six_of_Cups.png"
+  },
+  {
+    "id": "043_Seven_of_Cups",
+    "num": "043",
+    "title": "Seven of Cups",
+    "v3": "assets/cards/v3/043_Seven_of_Cups.png"
+  },
+  {
+    "id": "044_Eight_of_Cups",
+    "num": "044",
+    "title": "Eight of Cups",
+    "v3": "assets/cards/v3/044_Eight_of_Cups.png"
+  },
+  {
+    "id": "045_Nine_of_Cups",
+    "num": "045",
+    "title": "Nine of Cups",
+    "v3": "assets/cards/v3/045_Nine_of_Cups.png"
+  },
+  {
+    "id": "046_Ten_of_Cups",
+    "num": "046",
+    "title": "Ten of Cups",
+    "v3": "assets/cards/v3/046_Ten_of_Cups.png"
+  },
+  {
+    "id": "047_Page_of_Cups",
+    "num": "047",
+    "title": "Page of Cups",
+    "v3": "assets/cards/v3/047_Page_of_Cups.png"
+  },
+  {
+    "id": "048_Knight_of_Cups",
+    "num": "048",
+    "title": "Knight of Cups",
+    "v3": "assets/cards/v3/048_Knight_of_Cups.png"
+  },
+  {
+    "id": "049_Queen_of_Cups",
+    "num": "049",
+    "title": "Queen of Cups",
+    "v3": "assets/cards/v3/049_Queen_of_Cups.png"
+  },
+  {
+    "id": "050_King_of_Cups",
+    "num": "050",
+    "title": "King of Cups",
+    "v3": "assets/cards/v3/050_King_of_Cups.png"
+  },
+  {
+    "id": "051_Ace_of_Swords",
+    "num": "051",
+    "title": "Ace of Swords",
+    "v3": "assets/cards/v3/051_Ace_of_Swords.png"
+  },
+  {
+    "id": "052_Two_of_Swords",
+    "num": "052",
+    "title": "Two of Swords",
+    "v3": "assets/cards/v3/052_Two_of_Swords.png"
+  },
+  {
+    "id": "053_Three_of_Swords",
+    "num": "053",
+    "title": "Three of Swords",
+    "v3": "assets/cards/v3/053_Three_of_Swords.png"
+  },
+  {
+    "id": "054_Four_of_Swords",
+    "num": "054",
+    "title": "Four of Swords",
+    "v3": "assets/cards/v3/054_Four_of_Swords.png"
+  },
+  {
+    "id": "055_Five_of_Swords",
+    "num": "055",
+    "title": "Five of Swords",
+    "v3": "assets/cards/v3/055_Five_of_Swords.png"
+  },
+  {
+    "id": "056_Six_of_Swords",
+    "num": "056",
+    "title": "Six of Swords",
+    "v3": "assets/cards/v3/056_Six_of_Swords.png"
+  },
+  {
+    "id": "057_Seven_of_Swords",
+    "num": "057",
+    "title": "Seven of Swords",
+    "v3": "assets/cards/v3/057_Seven_of_Swords.png"
+  },
+  {
+    "id": "058_Eight_of_Swords",
+    "num": "058",
+    "title": "Eight of Swords",
+    "v3": "assets/cards/v3/058_Eight_of_Swords.png"
+  },
+  {
+    "id": "059_Nine_of_Swords",
+    "num": "059",
+    "title": "Nine of Swords",
+    "v3": "assets/cards/v3/059_Nine_of_Swords.png"
+  },
+  {
+    "id": "060_Ten_of_Swords",
+    "num": "060",
+    "title": "Ten of Swords",
+    "v3": "assets/cards/v3/060_Ten_of_Swords.png"
+  },
+  {
+    "id": "061_Page_of_Swords",
+    "num": "061",
+    "title": "Page of Swords",
+    "v3": "assets/cards/v3/061_Page_of_Swords.png"
+  },
+  {
+    "id": "062_Knight_of_Swords",
+    "num": "062",
+    "title": "Knight of Swords",
+    "v3": "assets/cards/v3/062_Knight_of_Swords.png"
+  },
+  {
+    "id": "063_Queen_of_Swords",
+    "num": "063",
+    "title": "Queen of Swords",
+    "v3": "assets/cards/v3/063_Queen_of_Swords.png"
+  },
+  {
+    "id": "064_King_of_Swords",
+    "num": "064",
+    "title": "King of Swords",
+    "v3": "assets/cards/v3/064_King_of_Swords.png"
+  },
+  {
+    "id": "065_Ace_of_Pentacles",
+    "num": "065",
+    "title": "Ace of Pentacles",
+    "v3": "assets/cards/v3/065_Ace_of_Pentacles.png"
+  },
+  {
+    "id": "066_Two_of_Pentacles",
+    "num": "066",
+    "title": "Two of Pentacles",
+    "v3": "assets/cards/v3/066_Two_of_Pentacles.png"
+  },
+  {
+    "id": "067_Three_of_Pentacles",
+    "num": "067",
+    "title": "Three of Pentacles",
+    "v3": "assets/cards/v3/067_Three_of_Pentacles.png"
+  },
+  {
+    "id": "068_Four_of_Pentacles",
+    "num": "068",
+    "title": "Four of Pentacles",
+    "v3": "assets/cards/v3/068_Four_of_Pentacles.png"
+  },
+  {
+    "id": "069_Five_of_Pentacles",
+    "num": "069",
+    "title": "Five of Pentacles",
+    "v3": "assets/cards/v3/069_Five_of_Pentacles.png"
+  },
+  {
+    "id": "070_Six_of_Pentacles",
+    "num": "070",
+    "title": "Six of Pentacles",
+    "v3": "assets/cards/v3/070_Six_of_Pentacles.png"
+  },
+  {
+    "id": "071_Seven_of_Pentacles",
+    "num": "071",
+    "title": "Seven of Pentacles",
+    "v3": "assets/cards/v3/071_Seven_of_Pentacles.png"
+  },
+  {
+    "id": "072_Eight_of_Pentacles",
+    "num": "072",
+    "title": "Eight of Pentacles",
+    "v3": "assets/cards/v3/072_Eight_of_Pentacles.png"
+  },
+  {
+    "id": "073_Nine_of_Pentacles",
+    "num": "073",
+    "title": "Nine of Pentacles",
+    "v3": "assets/cards/v3/073_Nine_of_Pentacles.png"
+  },
+  {
+    "id": "074_Ten_of_Pentacles",
+    "num": "074",
+    "title": "Ten of Pentacles",
+    "v3": "assets/cards/v3/074_Ten_of_Pentacles.png"
+  },
+  {
+    "id": "075_Page_of_Pentacles",
+    "num": "075",
+    "title": "Page of Pentacles",
+    "v3": "assets/cards/v3/075_Page_of_Pentacles.png"
+  },
+  {
+    "id": "076_Knight_of_Pentacles",
+    "num": "076",
+    "title": "Knight of Pentacles",
+    "v3": "assets/cards/v3/076_Knight_of_Pentacles.png"
+  },
+  {
+    "id": "077_Queen_of_Pentacles",
+    "num": "077",
+    "title": "Queen of Pentacles",
+    "v3": "assets/cards/v3/077_Queen_of_Pentacles.png"
+  },
+  {
+    "id": "078_King_of_Pentacles",
+    "num": "078",
+    "title": "King of Pentacles",
+    "v3": "assets/cards/v3/078_King_of_Pentacles.png"
+  }
+]
