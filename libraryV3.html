@@ -1,173 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tarot Library V3 — Stardust Astrology</title>
-  <link rel="stylesheet" href="assets/css/styles.css" />
-  <style>
-    .v3-wrap { max-width: 1280px; margin: 0 auto; padding: 1.5rem; }
-    .v3-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-    .v3-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.5rem; }
-    .v3-search { flex: 1 1 240px; min-width: 200px; padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(20,24,38,0.85); color: #fff; }
-    .v3-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .v3-chip { padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); color: #eee; cursor: pointer; font-size: 0.9rem; }
-    .v3-chip.active { background: #c9a24d; color: #111; border-color: #c9a24d; font-weight: 600; }
-    .v3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.1rem; }
-    .v3-card { background: rgba(20,24,38,0.8); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; display: flex; flex-direction: column; }
-    .v3-card:hover { transform: translateY(-3px); border-color: #c9a24d; }
-    .v3-card img { width: 100%; aspect-ratio: 3 / 5; object-fit: cover; display: block; background: #0d101b; }
-    .v3-meta { padding: 0.6rem 0.7rem; font-size: 0.88rem; }
-    .v3-num { color: #c9a24d; font-size: 0.78rem; margin-right: 0.35rem; }
-    .v3-status { opacity: 0.8; font-size: 0.9rem; margin-bottom: 1rem; }
-    dialog.v3-modal { max-width: 540px; width: calc(100% - 2rem); border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; background: #121624; color: #fff; padding: 1.25rem; }
-    dialog.v3-modal::backdrop { background: rgba(0,0,0,0.75); }
-    .v3-modal img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; margin-bottom: 0.9rem; }
-    .v3-modal-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
-    .v3-close { padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <main class="v3-wrap">
-    <header class="v3-header">
-      <h1>Tarot Library — V3 Remastered</h1>
-      <a href="library.html">Classic Library</a>
-    </header>
-
-    <div class="v3-controls">
-      <input id="v3Search" class="v3-search" type="search" placeholder="Search card title or number..." aria-label="Search V3 cards" />
-      <div id="v3Chips" class="v3-chips" role="group" aria-label="Filter by suit or arcana">
-        <button class="v3-chip active" data-filter="all">All</button>
-        <button class="v3-chip" data-filter="major">Major Arcana</button>
-        <button class="v3-chip" data-filter="wands">Wands</button>
-        <button class="v3-chip" data-filter="cups">Cups</button>
-        <button class="v3-chip" data-filter="swords">Swords</button>
-        <button class="v3-chip" data-filter="pentacles">Pentacles</button>
-      </div>
-    </div>
-
-    <div id="v3Status" class="v3-status">Loading V3 manifest...</div>
-    <section id="v3Grid" class="v3-grid" aria-live="polite"></section>
-  </main>
-
-  <dialog id="v3Modal" class="v3-modal">
-    <div class="v3-modal-top">
-      <h2 id="v3ModalTitle"></h2>
-      <button id="v3CloseBtn" class="v3-close" type="button">Close</button>
-    </div>
-    <img id="v3ModalImg" alt="" />
-    <div id="v3ModalPath" class="v3-status"></div>
-  </dialog>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting to Remastered Card Library — Stardust Astrology</title>
+  <link rel="canonical" href="./library.html?edition=v3">
+  <meta http-equiv="refresh" content="0; url=./library.html?edition=v3">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
   <script>
-    const MANIFEST_URL = 'assets/cards/v3-manifest.json';
-    const gridEl = document.getElementById('v3Grid');
-    const statusEl = document.getElementById('v3Status');
-    const searchEl = document.getElementById('v3Search');
-    const chipsEl = document.getElementById('v3Chips');
-    const modalEl = document.getElementById('v3Modal');
-    const modalTitleEl = document.getElementById('v3ModalTitle');
-    const modalImgEl = document.getElementById('v3ModalImg');
-    const modalPathEl = document.getElementById('v3ModalPath');
-    const closeBtn = document.getElementById('v3CloseBtn');
-
-    let cards = [];
-    let activeFilter = 'all';
-
-    function classifyCard(card) {
-      const hay = `${card.id || ''} ${card.title || ''} ${card.v3 || ''}`.toLowerCase();
-      if (hay.includes('wand')) return 'wands';
-      if (hay.includes('cup')) return 'cups';
-      if (hay.includes('sword')) return 'swords';
-      if (hay.includes('pentacle') || hay.includes('coin') || hay.includes('disk')) return 'pentacles';
-      const n = parseInt(card.num, 10);
-      if (!Number.isNaN(n) && n >= 0 && n <= 22) return 'major';
-      return 'other';
-    }
-
-    function render() {
-      const q = searchEl.value.trim().toLowerCase();
-      const filtered = cards.filter((c) => {
-        const group = classifyCard(c);
-        const matchesFilter = activeFilter === 'all' || group === activeFilter;
-        const matchesQuery =
-          !q ||
-          String(c.title || '').toLowerCase().includes(q) ||
-          String(c.num || '').toLowerCase().includes(q) ||
-          String(c.id || '').toLowerCase().includes(q);
-        return matchesFilter && matchesQuery;
-      });
-
-      statusEl.textContent = `Showing ${filtered.length} of ${cards.length} V3 cards`;
-      gridEl.innerHTML = '';
-
-      for (const c of filtered) {
-        const article = document.createElement('article');
-        article.className = 'v3-card';
-        article.tabIndex = 0;
-
-        const img = document.createElement('img');
-        img.src = c.v3;
-        img.alt = c.title || c.id || 'Tarot Card';
-        img.loading = 'lazy';
-
-        const meta = document.createElement('div');
-        meta.className = 'v3-meta';
-        if (c.num) {
-          const numSpan = document.createElement('span');
-          numSpan.className = 'v3-num';
-          numSpan.textContent = `#${c.num}`;
-          meta.appendChild(numSpan);
-        }
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = c.title || c.id;
-        meta.appendChild(titleSpan);
-
-        article.append(img, meta);
-        const openCard = () => {
-          modalTitleEl.textContent = c.num ? `#${c.num} — ${c.title || c.id}` : (c.title || c.id);
-          modalImgEl.src = c.v3;
-          modalImgEl.alt = c.title || c.id;
-          modalPathEl.textContent = c.v3;
-          modalEl.showModal();
-        };
-        article.addEventListener('click', openCard);
-        article.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openCard();
-          }
-        });
-
-        gridEl.appendChild(article);
-      }
-    }
-
-    chipsEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-filter]');
-      if (!btn) return;
-      activeFilter = btn.dataset.filter;
-      chipsEl.querySelectorAll('.v3-chip').forEach((b) => b.classList.toggle('active', b === btn));
-      render();
-    });
-
-    searchEl.addEventListener('input', render);
-    closeBtn.addEventListener('click', () => modalEl.close());
-    modalEl.addEventListener('click', (e) => {
-      if (e.target === modalEl) modalEl.close();
-    });
-
-    (async function init() {
-      try {
-        const res = await fetch(MANIFEST_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        cards = Array.isArray(data) ? data : (data.cards || []);
-        render();
-      } catch (err) {
-        statusEl.textContent = `Could not load ${MANIFEST_URL}: ${err.message}`;
-      }
+    (function () {
+      var target = new URL('./library.html', window.location.href);
+      target.searchParams.set('edition', 'v3');
+      if (window.location.hash) target.hash = window.location.hash;
+      window.location.replace(target.toString());
     })();
   </script>
+</head>
+<body>
+  <main class="container" style="padding:3rem 1.25rem;text-align:center;">
+    <h1>Remastered Card Library</h1>
+    <p>This page has moved into the unified library switcher.</p>
+    <p><a class="btn btn-primary" href="./library.html?edition=v3">Continue to Remastered Card Library</a></p>
+  </main>
 </body>
 </html>
