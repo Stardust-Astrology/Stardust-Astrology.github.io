@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Card Library — Stardust Tarot</title>
-  <meta name="description" content="Browse all 78 cards of Stardust Tarot — Sovereign Luminary Edition with astrology and mineral correspondence lookup." />
-  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png" />
-  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <meta name="description" content="Browse all 78 cards of Stardust Tarot — Sovereign Luminary Edition with astrology and mineral correspondence lookup.">
+  <link rel="icon" type="image/png" href="./assets/img/sunburst-ornament.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary navigation">
       <a class="brand-link" href="./index.html">
-        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true" />
+        <img class="brand-ornament" src="./assets/img/sunburst-ornament.png" alt="" aria-hidden="true">
         <span class="brand-text">
           <span class="brand-title">Stardust Tarot</span>
           <span class="brand-sub">Sovereign Luminary Edition</span>
@@ -22,11 +22,10 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul id="nav-links" class="nav-links">
         <li><a href="./index.html">Home</a></li>
-        <li><a href="./vbooks.html">Books</a></li>
+        <li><a href="./book.html">Books</a></li>
         <li><a href="./library.html" aria-current="page">Card Library</a></li>
         <li><a href="./draw.html">Card Draw</a></li>
         <li><a href="./spreads.html">Spreads</a></li>
-        <li><a href="./stellarcartography.html">Space Weather</a></li>
         <li><a href="./musings.html">Musings</a></li>
         <li><a href="./socials.html">Socials</a></li>
         <li><a href="./downloads.html">Downloads</a></li>
@@ -44,6 +43,10 @@
     <section class="container">
       <div class="filter-bar" role="search" aria-label="Filter tarot cards">
         <div class="filter-row">
+          <div class="chip-group" id="edition-switch" role="group" aria-label="Select deck edition">
+            <button class="chip active" type="button" data-edition="v1" aria-pressed="true">Edition 1</button>
+            <button class="chip" type="button" data-edition="v3" aria-pressed="false">Remastered</button>
+          </div>
           <div class="chip-group" id="suit-filters" role="group" aria-label="Filter by Arcana or Suit">
             <button class="chip active" type="button" data-suit="All" aria-pressed="true">All (78)</button>
             <button class="chip" type="button" data-suit="Major" aria-pressed="false">Major Arcana (22)</button>
@@ -57,7 +60,7 @@
         <div class="filter-row">
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;flex:1 1 auto;">
             <label for="lib-search" class="skip-link">Search cards</label>
-            <input id="lib-search" class="input" type="search" placeholder="Search title, meaning, symbolism, astrology, or stone..." style="min-width:240px;flex:1 1 240px;" />
+            <input id="lib-search" class="input" type="search" placeholder="Search title, meaning, symbolism, astrology, or stone..." style="min-width:240px;flex:1 1 240px;">
             <label for="astro-filter" class="skip-link">Filter by astrological correspondence</label>
             <select id="astro-filter" class="select">
               <option value="All">All Astrology</option>
@@ -74,7 +77,7 @@
         </div>
       </div>
 
-      <div id="lib-status" aria-live="polite" style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Showing 78 of 78 cards</div>
+      <div id="lib-status" aria-live="polite" style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Showing 78 of 78 cards · Edition 1</div>
       <div id="gallery-grid" class="library-suit-sections"></div>
     </section>
 
@@ -84,7 +87,7 @@
         <div class="modal-grid">
           <div>
             <div class="modal-art">
-              <img id="modal-img" src="./assets/img/card-back.webp" alt="" />
+              <img id="modal-img" src="./assets/img/card-back.webp" alt="">
             </div>
             <div style="display:flex;gap:0.5rem;justify-content:space-between;margin-top:0.75rem;">
               <button id="modal-prev" class="btn btn-secondary btn-sm" type="button">&larr; Prev</button>
@@ -95,6 +98,7 @@
           <div>
             <span id="modal-badge" class="badge">Major</span>
             <h2 id="modal-title" style="margin:0.4rem 0 0.75rem;font-size:1.65rem;"></h2>
+            <p style="color:var(--muted);font-size:0.85rem;"><strong>Edition:</strong> <span id="modal-edition">Edition 1</span></p>
             <p><strong>Upright:</strong> <span id="modal-upright"></span></p>
             <p><strong>Reversed:</strong> <span id="modal-reversed"></span></p>
             <p><strong>Astrological Correspondence:</strong> <span id="modal-astro"></span></p>
@@ -127,12 +131,21 @@
   (function () {
     'use strict';
     const C = window.StardustCommon;
+    const V3_MANIFEST_URL = './assets/cards/v3-manifest.json';
+    const EDITION_STORAGE_KEY = 'stardust_library_edition';
+
     let allCards = [];
     let filtered = [];
     let activeSuit = 'All';
+    let activeEdition = 'v1';
     let isReversed = false;
     let modalIndex = -1;
     let modalReversed = false;
+
+    let v3Loaded = false;
+    let v3ById = new Map();
+    let v3ByNum = new Map();
+    let v3ByTitle = new Map();
 
     const SUIT_SECTIONS = [
       { key: 'Major', title: 'Major Arcana', subtitle: '22 · Archetypal Thresholds', symbol: '✦' },
@@ -148,7 +161,103 @@
     const astroEl = document.getElementById('astro-filter');
     const mineralEl = document.getElementById('mineral-filter');
     const orientBtn = document.getElementById('orient-toggle');
+    const editionSwitch = document.getElementById('edition-switch');
     const modal = document.getElementById('card-modal');
+
+    function normKey(v) {
+      return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function normalizeAssetUrl(path) {
+      if (!path) return '';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(path)) return path;
+      return './' + path;
+    }
+
+    function getInitialEdition() {
+      const params = new URLSearchParams(window.location.search);
+      const paramEdition = (params.get('edition') || params.get('deck') || '').toLowerCase();
+      if (paramEdition === 'v3' || paramEdition === 'remastered') return 'v3';
+      if (paramEdition === 'v1' || paramEdition === 'edition1') return 'v1';
+      try {
+        const saved = localStorage.getItem(EDITION_STORAGE_KEY);
+        if (saved === 'v3' || saved === 'v1') return saved;
+      } catch (_) {}
+      return 'v1';
+    }
+
+    function syncEditionQuery(edition) {
+      try {
+        localStorage.setItem(EDITION_STORAGE_KEY, edition);
+      } catch (_) {}
+      if (history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('edition', edition);
+        history.replaceState(null, '', url.pathname + url.search + window.location.hash);
+      }
+    }
+
+    function updateEditionButtons() {
+      editionSwitch.querySelectorAll('button[data-edition]').forEach(btn => {
+        const act = btn.dataset.edition === activeEdition;
+        btn.classList.toggle('active', act);
+        btn.setAttribute('aria-pressed', act ? 'true' : 'false');
+      });
+    }
+
+    async function ensureV3Manifest() {
+      if (v3Loaded) return;
+      try {
+        const res = await fetch(V3_MANIFEST_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const entries = Array.isArray(data) ? data : (data.cards || []);
+        for (const entry of entries) {
+          const src = normalizeAssetUrl(entry.v3 || entry.image || entry.full_image || entry.thumb_image);
+          if (!src) continue;
+          if (entry.id) v3ById.set(normKey(entry.id), src);
+          if (entry.num !== undefined && entry.num !== null && String(entry.num).trim() !== '') {
+            v3ByNum.set(normKey(entry.num), src);
+          }
+          if (entry.title) v3ByTitle.set(normKey(entry.title), src);
+        }
+        v3Loaded = true;
+      } catch (err) {
+        console.warn('V3 manifest unavailable, falling back to Edition 1:', err);
+      }
+    }
+
+    function resolveCardImage(card, kind) {
+      const fallback = normalizeAssetUrl(kind === 'full' ? card.full_image : card.thumb_image) || './assets/img/card-back.webp';
+      if (activeEdition !== 'v3') return fallback;
+      const v3Src =
+        v3ById.get(normKey(card.card_id)) ||
+        v3ById.get(normKey(card.id)) ||
+        v3ByNum.get(normKey(card.roman_numeral)) ||
+        v3ByNum.get(normKey(card.card_number)) ||
+        v3ByTitle.get(normKey(card.title));
+      return v3Src || fallback;
+    }
+
+    function editionLabel() {
+      return activeEdition === 'v3' ? 'Remastered' : 'Edition 1';
+    }
+
+    async function setEdition(edition, updateUrl = true) {
+      activeEdition = edition === 'v3' ? 'v3' : 'v1';
+      updateEditionButtons();
+      if (updateUrl) syncEditionQuery(activeEdition);
+      if (activeEdition === 'v3') {
+        await ensureV3Manifest();
+      }
+      renderGrid();
+      if (modal.classList.contains('open') && modalIndex >= 0 && filtered[modalIndex]) {
+        const c = filtered[modalIndex];
+        const img = document.getElementById('modal-img');
+        img.src = resolveCardImage(c, 'full');
+        document.getElementById('modal-edition').textContent = editionLabel();
+      }
+    }
 
     function populateAstroOptions() {
       const set = new Set();
@@ -181,7 +290,7 @@
     }
 
     function renderGrid() {
-      status.textContent = `Showing ${filtered.length} of ${allCards.length} cards`;
+      status.textContent = `Showing ${filtered.length} of ${allCards.length} cards · ${editionLabel()}`;
       const indexed = filtered.map((card, idx) => ({ card, idx }));
       grid.innerHTML = SUIT_SECTIONS.map(sec => {
         const items = indexed.filter(entry => entry.card.suit === sec.key);
@@ -189,7 +298,7 @@
         const cardsHtml = items.map(({ card: c, idx }) => `
           <button class="card-tile" type="button" data-idx="${idx}" aria-label="Inspect ${C.esc(c.title)}">
             <div class="card-img-wrap">
-              <img src="./${C.esc(c.thumb_image)}" alt="${C.esc(c.title)}" loading="lazy" class="${isReversed ? 'reversed' : ''}" />
+              <img src="${C.esc(resolveCardImage(c, 'thumb'))}" alt="${C.esc(c.title)}" loading="lazy" class="${isReversed ? 'reversed' : ''}">
             </div>
             <div class="card-meta">
               <div class="card-title">${c.roman_numeral ? C.esc(c.roman_numeral) + '. ' : ''}${C.esc(c.title)}</div>
@@ -221,8 +330,9 @@
       document.getElementById('modal-badge').className = C.suitBadgeClass(c.suit);
       document.getElementById('modal-badge').textContent = c.suit;
       document.getElementById('modal-title').textContent = (c.roman_numeral ? c.roman_numeral + '. ' : '') + c.title;
+      document.getElementById('modal-edition').textContent = editionLabel();
       const img = document.getElementById('modal-img');
-      img.src = './' + c.full_image;
+      img.src = resolveCardImage(c, 'full');
       img.alt = c.title + ' — Stardust Tarot';
       img.className = modalReversed ? 'reversed' : '';
       document.getElementById('modal-upright').textContent = c.upright_meaning;
@@ -235,15 +345,29 @@
       document.getElementById('modal-guidance').textContent = c.basic_guidance;
       document.getElementById('modal-reflection').textContent = c.reflection_prompt;
       document.getElementById('modal-companion-link').href = './companion.html#' + encodeURIComponent(c.card_id);
-      if (history.replaceState) history.replaceState(null, '', '#' + c.card_id);
+      if (history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('edition', activeEdition);
+        url.hash = '#' + c.card_id;
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
       modal.classList.add('open');
       document.getElementById('modal-close').focus();
     }
 
     function closeModal() {
       modal.classList.remove('open');
-      if (history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (history.replaceState) {
+        const url = new URL(window.location.href);
+        history.replaceState(null, '', window.location.pathname + url.search);
+      }
     }
+
+    editionSwitch.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-edition]');
+      if (!btn) return;
+      setEdition(btn.dataset.edition);
+    });
 
     grid.addEventListener('click', e => {
       const btn = e.target.closest('.card-tile');
@@ -279,6 +403,7 @@
         b.classList.toggle('active', i === 0);
         b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
       });
+      setEdition('v1');
       applyFilters();
     });
 
@@ -306,10 +431,15 @@
       if (e.key === 'ArrowRight') openModal((modalIndex + 1) % filtered.length);
     });
 
-    C.loadStardustData().then(data => {
+    C.loadStardustData().then(async data => {
       allCards = data.cards;
       filtered = allCards.slice();
       populateAstroOptions();
+      activeEdition = getInitialEdition();
+      updateEditionButtons();
+      if (activeEdition === 'v3') {
+        await ensureV3Manifest();
+      }
       renderGrid();
       const hash = window.location.hash.replace(/^#/, '');
       if (hash) {
